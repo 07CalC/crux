@@ -2,7 +2,18 @@ import Link from 'next/link'
 import { logoutAction } from '@/lib/actions/admin'
 import { LayoutDashboard, GraduationCap, FileSpreadsheet, Image as ImageIcon, MessageSquare, LogOut } from 'lucide-react'
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies()
+  const token = cookieStore.get('admin_token')?.value
+  const expectedPassword = process.env.ADMIN_PASSWORD
+
+  if (!expectedPassword || token !== expectedPassword) {
+    redirect('/admin/login')
+  }
+
   return (
     <div className="flex h-screen bg-gray-100 text-black">
       {/* Sidebar */}

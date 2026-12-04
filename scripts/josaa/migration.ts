@@ -168,6 +168,10 @@ export function createMigration(
 -- CSV SHA-256 manifest revision: ${revision}
 BEGIN;
 
+INSERT INTO disciplines (id, slug, name)
+VALUES (${literal(id("dsc", 8))}, 'engineering', 'Engineering')
+ON CONFLICT (slug) DO NOTHING;
+
 INSERT INTO counsellings (id, slug, name, authority, website)
 VALUES (${literal(id("csl", 8))}, 'josaa', 'JoSAA', 'Joint Seat Allocation Authority', 'https://josaa.nic.in/')
 ON CONFLICT (slug) DO NOTHING;
@@ -208,11 +212,16 @@ FROM ${records([...institutions.values()], "id text, slug text, name text, type 
 ON CONFLICT (slug) DO UPDATE
 SET institution_type = COALESCE(institutions.institution_type, EXCLUDED.institution_type);
 
-INSERT INTO institution_programmes (id, institution_id, slug, name)
-SELECT data.id, i.id, data.slug, data.name
+-- Match technology degrees in the published duration and degree label.
+INSERT INTO institution_programmes (id, institution_id, discipline_id, slug, name)
+SELECT data.id, i.id, d.id, data.slug, data.name
 FROM ${records([...programmes.values()], "id text, institution text, slug text, name text")}
 JOIN institutions i ON i.slug = data.institution
-ON CONFLICT (institution_id, slug) DO NOTHING;
+LEFT JOIN disciplines d ON d.slug = 'engineering'
+    AND data.name ~* '[(][0-9]+ years?, [^)]*(of technology|in technology|[bm][.] *tech)'
+ON CONFLICT (institution_id, slug) DO UPDATE
+SET discipline_id = EXCLUDED.discipline_id
+WHERE institution_programmes.discipline_id IS NULL AND EXCLUDED.discipline_id IS NOT NULL;
 
 INSERT INTO seat_pools (id, admission_cycle_id, track_key, category, quota, gender_pool, pwd_status)
 SELECT data.id, s.admission_cycle_id, s.track_key, data.category, data.quota, data.gender, data.pwd

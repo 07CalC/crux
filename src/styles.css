@@ -207,6 +207,23 @@ main { min-height: 65vh; }
 .results-placeholder { background: var(--surface); border: 1px solid var(--border); padding: 1.6rem; }
 .results-placeholder p { margin-block: .5rem; color: var(--muted); }
 .results-placeholder .button { margin-top: .5rem; }
+.state-page { display: grid; align-content: center; max-width: 60rem; padding-block: clamp(1.25rem, 5vw, 3rem); }
+.loading-state { min-width: 0; border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
+.loading-message { display: block; border-bottom: 1px solid var(--border); padding: .55rem .75rem; background: var(--crux-blue); color: var(--crux-black); font-size: .9rem; font-weight: 750; }
+.loading-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: .6rem; min-height: 2.25rem; padding: .45rem .75rem; }
+.loading-row + .loading-row { border-top: 1px solid var(--divider); }
+.loading-row span { display: block; width: 65%; height: .55rem; background: var(--divider); }
+.loading-row:nth-child(even) span:first-child { width: 48%; }
+.loading-state[data-layout="table"] .loading-row { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.loading-state[data-layout="table"] .loading-row span + span { justify-self: end; width: 42%; }
+.not-found-state { min-width: 0; border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
+.not-found-copy { padding: .9rem; }
+.not-found-copy p { max-width: 44ch; margin-top: .4rem; color: var(--muted); }
+.not-found-state[data-layout="page"] { display: grid; grid-template-columns: minmax(10rem, 1fr) 2.3fr; box-shadow: 5px 5px var(--shadow); }
+.not-found-code { display: grid; place-items: center; border-right: 2px solid var(--border); padding: .75rem; background: var(--crux-coral); color: var(--crux-black); font-size: clamp(2.8rem, 9vw, 6.3rem); font-weight: 850; line-height: 1; letter-spacing: -.08em; font-variant-numeric: tabular-nums; }
+.not-found-state[data-layout="page"] .not-found-copy { padding: clamp(1rem, 4vw, 2.6rem); }
+.not-found-copy h1 { font-size: clamp(1.7rem, 5vw, 3rem); letter-spacing: -.04em; }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--border); background: var(--surface); }
 .cutoff-table { width: 100%; min-width: 49rem; border-collapse: collapse; text-align: left; font-size: .875rem; }
 .cutoff-table th { background: var(--subtle); border-bottom: 1px solid var(--border); font-size: .875rem; font-weight: 750; line-height: 1.3; white-space: nowrap; }
@@ -297,6 +314,8 @@ main { min-height: 65vh; }
   .filter-actions .button { width: auto; }
 }
 @media (max-width: 32rem) {
+  .not-found-state[data-layout="page"] { grid-template-columns: minmax(0, 1fr); }
+  .not-found-code { justify-items: start; border-right: 0; border-bottom: 2px solid var(--border); padding-inline: 1rem; }
   .college-cutoff-filters search { grid-column: 1 / -1; }
   .exam-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 0; }
   .exam-card-mark { grid-row: 1 / 3; width: 3.6rem; height: 3.6rem; }

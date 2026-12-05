@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { NotFoundState } from "../../components/NotFoundState";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
 import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
@@ -319,7 +320,10 @@ function CollegeDirectory({ page }: { page: CollegeDirectoryPage }) {
 				/>
 			</label>
 			{colleges.length === 0 ? (
-				<p>No colleges match your search.</p>
+				<NotFoundState
+					title="No matching colleges"
+					description="Try another name or location."
+				/>
 			) : (
 				<ul className="catalog-list">
 					{colleges.map((college) => (

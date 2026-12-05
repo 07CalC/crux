@@ -1,5 +1,7 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { LoadingState } from "../../components/LoadingState";
+import { NotFoundState } from "../../components/NotFoundState";
 import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
 import { CutoffValue } from "../explorer/CutoffValue";
 import { label } from "../explorer/labels";
@@ -110,7 +112,10 @@ export function CollegeCutoffs({
 		>
 			<h2 id="college-cutoffs-heading">Programme cutoffs</h2>
 			{year === undefined ? (
-				<p>No published cutoffs are available for this college.</p>
+				<NotFoundState
+					title="Coverage unavailable"
+					description="No cutoffs have been published for this college in Crux."
+				/>
 			) : (
 				<>
 					<fieldset className="college-counselling-switch">
@@ -227,9 +232,7 @@ export function CollegeCutoffs({
 						</search>
 					</div>
 					{!current ? (
-						<output className="results-placeholder">
-							Loading {year} cutoffs…
-						</output>
+						<LoadingState message={`Loading ${year} cutoffs…`} layout="table" />
 					) : !current.rows ? (
 						<div className="results-placeholder" role="alert">
 							<p>Cutoffs for {year} couldn’t be loaded.</p>
@@ -245,11 +248,18 @@ export function CollegeCutoffs({
 							</button>
 						</div>
 					) : !visibleRows.length ? (
-						<p className="results-placeholder">
-							{roundRows.length
-								? "No programmes match these filters."
-								: "No cutoffs are available for this selection."}
-						</p>
+						<NotFoundState
+							title={
+								roundRows.length
+									? "No matching programmes"
+									: "Coverage unavailable"
+							}
+							description={
+								roundRows.length
+									? "Try a different programme search or seat pool."
+									: "No cutoffs are available for this selection. Try a different year, round or counselling process."
+							}
+						/>
 					) : (
 						<ProgrammeMatrix
 							exam={exam.slug}

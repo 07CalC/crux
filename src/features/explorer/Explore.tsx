@@ -1,5 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadingState } from "../../components/LoadingState";
+import { NotFoundState } from "../../components/NotFoundState";
 import { CutoffTable } from "./CutoffTable";
 import type { ExplorerData } from "./explorer.server";
 import { Filters } from "./Filters";
@@ -15,7 +17,7 @@ import {
 export function ExplorePending() {
 	return (
 		<main className="page-wrap explore">
-			<output className="results-placeholder">Loading cutoffs…</output>
+			<LoadingState message="Loading cutoffs…" layout="table" />
 		</main>
 	);
 }
@@ -236,21 +238,22 @@ export function Explore({
 					{rows.length > 0 ? (
 						<CutoffTable rows={rows} exam={exam} />
 					) : (
-						<div className="results-placeholder">
-							<h3>
-								{!covered
+						<NotFoundState
+							title={
+								!covered
 									? "Coverage unavailable"
 									: total > 0
 										? "Page unavailable"
-										: "No matching cutoffs"}
-							</h3>
-							<p>
-								{!covered
+										: "No matching cutoffs"
+							}
+							description={
+								!covered
 									? "Crux has no published coverage for this selection. Try a different exam, year or round."
 									: total > 0
 										? "This page is past the end of the matching results."
-										: "Try changing your search or removing a filter."}
-							</p>
+										: "Try changing your search or removing a filter."
+							}
+						>
 							{total > 0 && (
 								<Link
 									className="button"
@@ -261,7 +264,7 @@ export function Explore({
 									First page
 								</Link>
 							)}
-						</div>
+						</NotFoundState>
 					)}
 					{rows.length > 0 && (
 						<nav className="pagination" aria-label="Results pages">

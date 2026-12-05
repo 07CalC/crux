@@ -223,6 +223,7 @@ Use compact stacked results or a horizontally scrollable table with clear overfl
 - Filter updates: preserve previous results where practical, indicate fetching and avoid presenting stale data as the new result.
 - No matches: explain that filters returned no records and offer reset or adjustment.
 - Missing coverage: explain that the selected dataset/year/round is not available; do not imply zero admissions.
+- Page not found: keep the site header and offer a direct link to browse exams. Use the shared inline state for unavailable data or empty results.
 - Missing cutoff value: show an em dash or explicit unavailable label, never zero.
 - Errors: provide a concise message and retry action; do not expose internal database errors.
 

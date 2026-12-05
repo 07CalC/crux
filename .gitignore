@@ -4,6 +4,7 @@ dist
 dist-ssr
 *.local
 .crux/
+.env.prod
 .env
 .nitro
 .tanstack

@@ -2,14 +2,16 @@ import { label } from "./labels";
 
 export function CutoffValue({
 	value,
-	rankList,
+	rankList = null,
 	kind,
 	scale,
+	showRankList = true,
 }: {
 	value: string | null;
-	rankList: string | null;
+	rankList?: string | null;
 	kind: string | null;
 	scale: string | null;
+	showRankList?: boolean;
 }) {
 	if (value === null)
 		return (
@@ -32,10 +34,12 @@ export function CutoffValue({
 	return (
 		<>
 			<strong>{formatted}</strong>
-			<span className="cell-note">
-				{metric}
-				{kind === "score" && scale ? ` / ${scale}` : ""}
-			</span>
+			{(kind !== "rank" || showRankList) && (
+				<span className="cell-note">
+					{metric}
+					{kind === "score" && scale ? ` / ${scale}` : ""}
+				</span>
+			)}
 		</>
 	);
 }

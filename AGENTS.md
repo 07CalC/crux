@@ -68,7 +68,7 @@ Students can explore all available counselling processes and admission years for
 
 Institution pages focus on admissions data rather than becoming general college profiles.
 
-Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and each seat pool one column with the closing value above the opening value. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
+Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and show the closing cutoff slightly larger and in bold above the opening cutoff in each seat-pool cell. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
 
 ### Programme pages and historical trends
 

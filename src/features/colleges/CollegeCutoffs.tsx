@@ -325,11 +325,38 @@ export function CollegeCutoffs({
 							}
 						/>
 					) : (
-						<ProgrammeMatrix
-							exam={exam.slug}
-							institution={institution}
-							rows={visibleRows}
-						/>
+						<>
+							<p className="college-cutoff-key">
+								<strong>Closing</strong> above opening
+							</p>
+							<ProgrammeMatrix
+								exam={exam.slug}
+								institution={institution}
+								rows={visibleRows}
+							/>
+							<Link
+								className="college-cutoff-details"
+								to="/exams/$exam/cutoffs"
+								params={{ exam: exam.slug }}
+								search={{
+									institution,
+									year,
+									counselling: counselling?.slug,
+									round: visibleRows[0].round_slug,
+									gender: gender ?? undefined,
+									quota: quota ?? undefined,
+									category: seat
+										? (visibleRows[0].category ?? undefined)
+										: undefined,
+									pwd: seat
+										? (visibleRows[0].pwd_status ?? undefined)
+										: undefined,
+									q: search.q || undefined,
+								}}
+							>
+								Sources and rank lists
+							</Link>
+						</>
 					)}
 				</>
 			)}
@@ -402,55 +429,42 @@ function ProgrammeMatrix({
 									{programme.name}
 								</Link>
 							</th>
-							{columns.map(([id]) => {
-								const cutoff = programme.cutoffs.get(id);
-								return (
-									<td key={id} headers={`programme-${slug} pool-${id}`}>
-										{cutoff ? (
-											<>
-												<dl className="college-cutoff-values">
-													{(["closing", "opening"] as const).map((end) => (
-														<div key={end} data-end={end}>
-															<dt className="sr-only">
-																{end === "opening" ? "Opening" : "Closing"}
-															</dt>
-															<dd>
-																<CutoffValue
-																	value={cutoff[`${end}_value`]}
-																	rankList={cutoff[`${end}_rank_list`]}
-																	kind={cutoff.cutoff_kind}
-																	scale={cutoff.max_marks}
-																/>
-															</dd>
-														</div>
-													))}
-												</dl>
-												<a
-													className="college-cutoff-source"
-													href={cutoff.source_url}
-													target="_blank"
-													rel="noreferrer"
-													title={cutoff.source_locator ?? undefined}
-													aria-label={`${cutoff.source_label} (opens in a new tab)`}
-												>
-													Official source
-												</a>
-											</>
-										) : (
-											<CutoffValue
-												value={null}
-												rankList={null}
-												kind={null}
-												scale={null}
-											/>
-										)}
-									</td>
-								);
-							})}
+							{columns.map(([id]) => (
+								<td key={id} headers={`programme-${slug} pool-${id}`}>
+									<CollegeCutoffCell cutoff={programme.cutoffs.get(id)} />
+								</td>
+							))}
 						</tr>
 					))}
 				</tbody>
 			</table>
 		</section>
+	);
+}
+
+function CollegeCutoffCell({ cutoff }: { cutoff?: CollegeCutoff }) {
+	if (
+		!cutoff ||
+		(cutoff.opening_value === null && cutoff.closing_value === null)
+	) {
+		return <CutoffValue value={null} kind={null} scale={null} />;
+	}
+
+	return (
+		<div className="college-cutoff-values">
+			{(["closing", "opening"] as const).map((end) => (
+				<span key={end} data-end={end}>
+					<span className="sr-only">
+						{end === "closing" ? "Closing " : "Opening "}
+					</span>
+					<CutoffValue
+						value={cutoff[`${end}_value`]}
+						kind={cutoff.cutoff_kind}
+						scale={cutoff.max_marks}
+						showRankList={false}
+					/>
+				</span>
+			))}
+		</div>
 	);
 }

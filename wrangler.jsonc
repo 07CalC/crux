@@ -15,5 +15,14 @@
       "id": "97b9d9b993014a928f7b5197977c059b",
       "localConnectionString": "postgresql://crux-admin:crux@localhost:5432/dev"
     }
-  ]
+  ],
+  "previews": {
+    "hyperdrive": [
+      {
+        "binding": "HYPERDRIVE",
+        "id": "97b9d9b993014a928f7b5197977c059b",
+        "localConnectionString": "postgresql://crux-admin:crux@localhost:5432/dev"
+      }
+    ],
+  }
 }

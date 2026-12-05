@@ -19,17 +19,17 @@ For v1, Crux will support the following examinations and counselling processes:
 | WBJEE | WBJEE, JEE Main |
 | BITSAT (BITS admissions) | BITSAT |
 
-Coverage will expand as more official datasets are collected and validated. Available years, rounds, examination relationships and filters must reflect actual imported data. Medical admissions and other disciplines are future extensions, not v1 requirements.
+Coverage will expand as more official datasets are collected and validated. Each build publishes sections for exams with imported data. Available years, rounds, examination relationships and filters must reflect that data. Medical admissions and other disciplines are future extensions, not v1 requirements.
 
 ## Features
 
-### Unified cutoff explorer
+### Exam cutoff explorer
 
-The Explore page is the core of Crux. Students can browse, search, filter and sort historical cutoff records through one interface, regardless of the counselling authority.
+Each exam section has a cutoff explorer. Students can browse, search, filter and sort its historical cutoff records across all covered counselling processes. Reuse the same explorer across exams.
 
 Filters include:
 
-- Discipline, examination and counselling
+- Counselling within the selected exam
 - Admission year and round
 - Institution, institution type and location
 - Programme, degree and academic level
@@ -45,7 +45,7 @@ Provide a separate View or Columns control that lets students select and deselec
 
 ### Examination and counselling discovery
 
-Students can enter the explorer through an examination, a counselling process or an institution. None of these entry points is mandatory.
+Exams organize discovery and cutoff browsing. Each exam has a section with Colleges, Counsellings and Cutoffs pages. Students can also enter through global search or a shared link to a page within an exam section.
 
 Examinations and counselling processes are distinct concepts. JoSAA, for example, uses JEE Advanced ranks for IIT admissions and JEE Main ranks for NITs, IIITs and other participating GFTIs. JEE Main is also used by other counselling processes, including CSAB.
 
@@ -62,15 +62,15 @@ For rank systems where lower is better, a historical closing rank greater than o
 
 ### Institution pages
 
-Every institution has a permanent, shareable page with its name, location, institution type, available programmes and historical admission cutoffs.
+Every institution with coverage in an exam has a permanent, shareable page in that exam’s section. Show its name, location, institution type, available programmes and historical admission cutoffs for the selected exam.
 
-Students can explore all available counselling processes and admission years for that institution without searching for it repeatedly.
+Students can explore all available counselling processes and admission years for that institution within the exam without searching for it repeatedly.
 
 Institution pages focus on admissions data rather than becoming general college profiles.
 
 ### Programme pages and historical trends
 
-Each institutional programme has a dedicated page for exploring its cutoff history.
+Each institutional programme with coverage in an exam has a dedicated page in that exam’s section for exploring its cutoff history.
 
 Students can compare opening and closing cutoffs across years and rounds using tables and charts. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
 
@@ -94,19 +94,19 @@ Missing data must be distinguished from zero values and empty search results. Cr
 
 ## Website map
 
-Use the following proposed route structure. Reuse the same explorer and query logic across entry points rather than building a separate cutoff tool for each counselling authority.
+Use the following exam-first route structure. Reuse the same page components and explorer logic across sections.
 
 ```text
 /
-├── /explore
 ├── /exams
 │   └── /:exam
-├── /counselling
-│   └── /:counselling
-│       └── /:year
-├── /colleges
-│   └── /:institution
-│       └── /:programme
+│       ├── /colleges
+│       │   └── /:institution
+│       │       └── /:programme
+│       ├── /counsellings
+│       │   └── /:counselling
+│       │       └── /:year
+│       └── /cutoffs
 ├── /sources
 └── /about
 ```
@@ -114,19 +114,19 @@ Use the following proposed route structure. Reuse the same explorer and query lo
 | Route | Purpose |
 | --- | --- |
 | `/` | Search-first homepage and discovery entry points |
-| `/explore` | Unified cutoff explorer |
 | `/exams` | Browse supported examinations |
-| `/exams/:exam` | Examination overview, available counselling systems and prefiltered cutoffs |
-| `/counselling` | Browse supported counselling processes |
-| `/counselling/:counselling` | Counselling overview, examinations and available years |
-| `/counselling/:counselling/:year` | Year-specific dataset, rounds and cutoffs |
-| `/colleges` | Searchable institution directory |
-| `/colleges/:institution` | Institution programmes and historical cutoffs |
-| `/colleges/:institution/:programme` | Institutional programme cutoff history |
+| `/exams/:exam` | Exam overview with counselling badges, up to ten colleges ordered by published programme coverage, a link to all colleges, and the Cutoffs action |
+| `/exams/:exam/colleges` | Searchable directory of colleges with coverage for the exam |
+| `/exams/:exam/colleges/:institution` | Institution programmes and cutoffs for the exam |
+| `/exams/:exam/colleges/:institution/:programme` | Institutional programme cutoff history for the exam |
+| `/exams/:exam/counsellings` | Counselling processes that use the exam |
+| `/exams/:exam/counsellings/:counselling` | Counselling overview and covered years for the exam |
+| `/exams/:exam/counsellings/:counselling/:year` | Published rounds and cutoffs for the exam, counselling and year |
+| `/exams/:exam/cutoffs` | Filterable cutoff explorer for the exam |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |
 
-Use stable slugs and meaningful page titles. Discovery pages should offer direct links to the corresponding explorer state. Do not create empty pages for unsupported datasets.
+Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Keep cutoff browsing inside exam sections. Generate sections and their public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
 
 ## Design philosophy
 
@@ -136,6 +136,7 @@ Crux retains its existing neo-brutalist identity while removing unnecessary prod
 - Use colour to identify entities and communicate context, not merely to decorate.
 - Keep the homepage expressive and the explorer compact, calm and readable.
 - Prioritize actual cutoff data over illustrations, marketing copy and decorative cards.
+- Keep the interface lightweight and easy to scan. Show only copy that helps students understand the data, find a control or take the next step. Preserve clear labels, instructions and accessible page structure.
 - Retain the hashtag-inspired Crux logo; remove the old purple-to-pink gradient treatment.
 - Avoid gradients, glassmorphism, glowing effects, excessive pills, blurred shadows and unnecessary animations.
 - Subtle dotted backgrounds are acceptable in discovery areas, but not behind dense tables.
@@ -182,17 +183,19 @@ Use approximately 2px borders, 4px hard offset shadows and 0–4px corner radii 
 
 ### Global navigation and homepage
 
-Keep the header small: Crux logo, Explore, Colleges, examination/counselling discovery, global search and theme control. Secondary navigation and About/Sources can live in the footer or a compact menu.
+Keep the global header small with the Crux logo, exam discovery, global search and theme control. The exam overview uses links in the page for Colleges, Counsellings and Cutoffs. Keep the exam navigation visible on the child pages. Secondary navigation and About/Sources can live in the footer or a compact menu.
 
-The homepage should immediately explain what Crux does and expose global search and an Explore action. Provide coloured examination and counselling discovery cards based on available coverage. Institution discovery should be easy to reach. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
+The homepage should immediately explain what Crux does and offer a direct choice of exams with published coverage. Keep college and counselling discovery within the relevant exam. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
 
 ### Explorer layout
 
-On desktop, prefer a data-browser layout with a persistent, collapsible filter sidebar and a wide results area. This is a proposed layout default; keep components adaptable if testing favours a top filter bar.
+Start each exam’s Cutoffs page directly with filters and search under the site header. Keep the selected exam clear in navigation and provide an accessible heading.
 
-The results toolbar contains institution/programme search, active-filter summary, result count, column visibility, compatible sorting and share/reset controls. Keep dataset selection easy to access. Group filters by dataset, eligibility and preferences. Support clearing individual filters and resetting all filters. Use searchable selectors for large option sets.
+On wide desktop viewports, fill the screen below the site header with a filter sidebar on the left and a wide results pane on the right. Scroll the filter options and cutoff rows independently. Keep Apply filters, the results toolbar, table headers and pagination visible while browsing. Keep the footer below the explorer so continued scrolling at a pane's boundary can reach it. Use normal page scrolling when the viewport is too narrow or short for both panes.
 
-Allow broad browsing without requiring an exam or counselling selection. When a numeric filter is requested, require a compatible ranking system. When an upstream selection changes, preserve compatible filters and clear incompatible ones explicitly. Do not silently apply hidden stale filters. Derive available options from matching data and metadata; distinguish unavailable options from unselected ones.
+The results toolbar contains institution/programme search, Add filter, active-filter summary, result count, column visibility, compatible sorting and share/reset controls. Press Enter or select Add filter to apply the text alongside the current filters. Each search entry narrows the results and can be removed individually. Keep dataset selection easy to access. Group filters by dataset, eligibility and preferences. Support clearing individual filters and resetting all filters. Use searchable selectors for large option sets.
+
+Allow broad browsing within the selected exam without requiring a counselling selection. When a numeric filter is requested, require a compatible ranking system. When an upstream selection changes, preserve compatible filters and clear incompatible ones explicitly. Do not silently apply hidden stale filters. Derive available options from matching data and metadata; distinguish unavailable options from unselected ones.
 
 Use a compact table with clear headers, right-aligned numeric columns and readable institution/programme links. Show examination, counselling, year, round, ranking system and seat-pool context when needed to disambiguate results. If a context column is hidden, keep essential context accessible in the row details or surrounding dataset summary. Use server-side pagination, deterministic sorting with a tie-breaker and clear page controls. Reset pagination when filters change. Do not load the entire dataset into the browser.
 
@@ -252,7 +255,7 @@ Use TanStack Start server functions and server routes for the application backen
 
 ### Routing and state
 
-Validate URL search parameters with Zod and TanStack Router. Use the URL for dataset, filters, sort and pagination; use local state for transient UI such as open dialogs. Local preferences may hold theme and column visibility. Avoid duplicating filter state in a global store. Use canonical slugs and encode URLs correctly. Shared links must reconstruct the same data selection.
+Validate URL search parameters with Zod and TanStack Router. Use the exam slug in the path and query parameters for filters, sort and pagination. Use local state for transient UI such as open dialogs. Local preferences may hold theme and column visibility. Avoid duplicating filter state in a global store. Use canonical slugs and encode URLs correctly. Shared links must reconstruct the same data selection.
 
 ### Data access and performance
 
@@ -264,7 +267,7 @@ Use prefixed random IDs in place of UUIDs. Give each table a stable, distinct pr
 
 ### SEO and rendering
 
-Server-render meaningful public pages, including institution and programme pages. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
+Prerender public exam pages at build time, including the Colleges, Counsellings and Cutoffs pages and their supported detail routes. Build the college, programme, counselling, year and round lists from imported coverage. Serve those lists from the build snapshot. Cutoff filtering and pagination can query the runtime database. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
 
 ### Maintainability
 

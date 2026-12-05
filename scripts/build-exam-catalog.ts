@@ -1,0 +1,157 @@
+import { writeFile } from "node:fs/promises";
+import { Client } from "pg";
+import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
+
+type CollegeSummary = Pick<CatalogCollege, "coverage" | "rankAverages">;
+
+export async function buildExamCatalog(databaseUrl: string) {
+	const client = new Client({
+		connectionString: databaseUrl,
+		connectionTimeoutMillis: 10_000,
+		statement_timeout: 60_000,
+	});
+	let exams: CatalogExam[];
+	try {
+		await client.connect();
+		await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+
+		const catalog = await client.query<Omit<CatalogExam, "colleges"> & {
+			colleges: Omit<CatalogCollege, keyof CollegeSummary>[];
+		}>(`
+			WITH programmes AS (
+				SELECT DISTINCT cutoff.examination_id, cutoff.institution_programme_id
+				FROM cutoffs AS cutoff
+			), colleges AS (
+				SELECT programmes.examination_id, institution.slug, institution.name,
+					institution.institution_type AS type, institution.city, institution.region,
+					json_agg(json_build_object('slug', programme.slug, 'name', programme.name)
+						ORDER BY programme.name, programme.slug) AS programmes
+				FROM programmes
+				JOIN institution_programmes AS programme ON programme.id = programmes.institution_programme_id
+				JOIN institutions AS institution ON institution.id = programme.institution_id
+				GROUP BY programmes.examination_id, institution.id
+			)
+			SELECT exam.slug, exam.name,
+				json_agg(json_build_object('slug', colleges.slug, 'name', colleges.name,
+					'type', colleges.type, 'city', colleges.city, 'region', colleges.region,
+					'programmes', colleges.programmes) ORDER BY colleges.name, colleges.slug) AS colleges
+			FROM colleges
+			JOIN examinations AS exam ON exam.id = colleges.examination_id
+			GROUP BY exam.id
+			ORDER BY exam.name, exam.slug
+		`);
+		const coverage = await client.query<{
+			exam: string;
+			counselling: CatalogExam["counsellings"][number];
+		}>(`
+			WITH published_rounds AS (
+				SELECT DISTINCT coverage.examination_id, coverage.round_id
+				FROM source_coverage AS coverage
+			), years AS (
+				SELECT published_rounds.examination_id, cycle.counselling_id, cycle.admission_year,
+					json_agg(json_build_object('slug', round.slug, 'name', round.label, 'track', round.track_key)
+						ORDER BY round.display_order, round.track_key, round.slug) AS rounds
+				FROM published_rounds
+				JOIN rounds AS round ON round.id = published_rounds.round_id
+				JOIN admission_cycles AS cycle ON cycle.id = round.admission_cycle_id
+				GROUP BY published_rounds.examination_id, cycle.counselling_id, cycle.admission_year
+			)
+			SELECT exam.slug AS exam,
+				json_build_object('slug', counselling.slug, 'name', counselling.name,
+					'years', json_agg(json_build_object('year', years.admission_year, 'rounds', years.rounds)
+						ORDER BY years.admission_year DESC)) AS counselling
+			FROM years
+			JOIN examinations AS exam ON exam.id = years.examination_id
+			JOIN counsellings AS counselling ON counselling.id = years.counselling_id
+			GROUP BY exam.id, counselling.id
+			ORDER BY exam.slug, counselling.name, counselling.slug
+		`);
+		const counsellings = new Map<string, CatalogExam["counsellings"]>();
+		for (const { exam, counselling } of coverage.rows) {
+			const entries = counsellings.get(exam) ?? [];
+			entries.push(counselling);
+			counsellings.set(exam, entries);
+		}
+		const collegeCoverage = await client.query<{
+			exam: string;
+			college: string;
+			coverage: CollegeSummary["coverage"];
+		}>(`
+			SELECT exam, college, json_agg(json_build_object('slug', counselling,
+				'name', name, 'year', year) ORDER BY year DESC, name, counselling) AS coverage
+			FROM (
+				SELECT DISTINCT examination_slug AS exam, institution_slug AS college,
+					counselling_slug AS counselling, counselling_name AS name, admission_year AS year
+				FROM cutoff_details
+			) AS published
+			GROUP BY exam, college
+		`);
+		const rankAverages = await client.query<{
+			exam: string;
+			college: string;
+			averages: CollegeSummary["rankAverages"];
+		}>(`
+			WITH averages AS (
+				SELECT examination_slug AS exam, institution_slug AS college, endpoint.rank_list,
+					round(avg(endpoint.value) FILTER (WHERE endpoint.opening), 1)::text AS opening,
+					round(avg(endpoint.value) FILTER (WHERE NOT endpoint.opening), 1)::text AS closing
+				FROM cutoff_details
+				CROSS JOIN LATERAL (VALUES
+					(opening_rank_list, opening_value, true),
+					(closing_rank_list, closing_value, false)
+				) AS endpoint(rank_list, value, opening)
+				WHERE cutoff_kind = 'rank' AND endpoint.rank_list IS NOT NULL AND endpoint.value IS NOT NULL
+				GROUP BY exam, college, endpoint.rank_list
+			)
+			SELECT exam, college, json_agg(json_build_object('rankList', rank_list,
+				'opening', opening, 'closing', closing)
+				ORDER BY (rank_list = 'crl') DESC, rank_list) AS averages
+			FROM averages
+			GROUP BY exam, college
+		`);
+		const coverageByCollege = new Map(
+			collegeCoverage.rows.map(({ exam, college, coverage }) => [`${exam}/${college}`, coverage]),
+		);
+		const averagesByCollege = new Map(
+			rankAverages.rows.map(({ exam, college, averages }) => [`${exam}/${college}`, averages]),
+		);
+		exams = catalog.rows.map((exam) => ({
+			...exam,
+			counsellings: counsellings.get(exam.slug) ?? [],
+			colleges: exam.colleges.map((college) => ({
+				...college,
+				coverage: coverageByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+				rankAverages: averagesByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+			})),
+		}));
+		await client.query("COMMIT");
+	} finally {
+		await client.end();
+	}
+
+	if (!exams.length) throw new Error("The database has no imported cutoff records to publish.");
+	await writeFile(new URL("../src/features/exams/exam-catalog.generated.json", import.meta.url), JSON.stringify(exams));
+
+	return examPagePaths(exams);
+}
+
+function examPagePaths(exams: CatalogExam[]) {
+	const paths = ["/", "/exams"];
+	for (const exam of exams) {
+		const base = `/exams/${encodeURIComponent(exam.slug)}`;
+		paths.push(base, `${base}/colleges`, `${base}/counsellings`, `${base}/cutoffs`);
+		for (const college of exam.colleges) {
+			const collegePath = `${base}/colleges/${encodeURIComponent(college.slug)}`;
+			paths.push(collegePath);
+			for (const programme of college.programmes) {
+				paths.push(`${collegePath}/${encodeURIComponent(programme.slug)}`);
+			}
+		}
+		for (const counselling of exam.counsellings) {
+			const counsellingPath = `${base}/counsellings/${encodeURIComponent(counselling.slug)}`;
+			paths.push(counsellingPath);
+			for (const year of counselling.years) paths.push(`${counsellingPath}/${year.year}`);
+		}
+	}
+	return paths.map((path) => ({ path }));
+}

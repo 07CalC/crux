@@ -13,3 +13,4 @@ dist-ssr
 __unconfig*
 todos.json
 .archive
+/src/features/exams/exam-catalog.generated.json

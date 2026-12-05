@@ -3,7 +3,12 @@
   "name": "crux",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "./src/server.ts",
+  "assets": {
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/exams/*/cutoffs", "/exams/*/cutoffs/"]
+  },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

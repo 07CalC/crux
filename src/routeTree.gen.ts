@@ -11,6 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ExamsIndexRouteImport } from './routes/exams.index'
+import { Route as ExamsExamRouteImport } from './routes/exams.$exam'
+import { Route as ExamsExamIndexRouteImport } from './routes/exams.$exam.index'
+import { Route as ExamsExamCutoffsRouteImport } from './routes/exams.$exam.cutoffs'
+import { Route as ExamsExamCollegesIndexRouteImport } from './routes/exams.$exam.colleges.index'
+import { Route as ExamsExamCounsellingsIndexRouteImport } from './routes/exams.$exam.counsellings.index'
+import { Route as ExamsExamCollegesInstitutionIndexRouteImport } from './routes/exams.$exam.colleges.$institution.index'
+import { Route as ExamsExamCollegesInstitutionProgrammeRouteImport } from './routes/exams.$exam.colleges.$institution.$programme'
+import { Route as ExamsExamCounsellingsCounsellingIndexRouteImport } from './routes/exams.$exam.counsellings.$counselling.index'
+import { Route as ExamsExamCounsellingsCounsellingYearRouteImport } from './routes/exams.$exam.counsellings.$counselling.$year'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +32,153 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExamsIndexRoute = ExamsIndexRouteImport.update({
+  id: '/exams/',
+  path: '/exams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamsExamRoute = ExamsExamRouteImport.update({
+  id: '/exams/$exam',
+  path: '/exams/$exam',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamsExamIndexRoute = ExamsExamIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExamsExamRoute,
+} as any)
+const ExamsExamCutoffsRoute = ExamsExamCutoffsRouteImport.update({
+  id: '/cutoffs',
+  path: '/cutoffs',
+  getParentRoute: () => ExamsExamRoute,
+} as any)
+const ExamsExamCollegesIndexRoute = ExamsExamCollegesIndexRouteImport.update({
+  id: '/colleges/',
+  path: '/colleges/',
+  getParentRoute: () => ExamsExamRoute,
+} as any)
+const ExamsExamCounsellingsIndexRoute =
+  ExamsExamCounsellingsIndexRouteImport.update({
+    id: '/counsellings/',
+    path: '/counsellings/',
+    getParentRoute: () => ExamsExamRoute,
+  } as any)
+const ExamsExamCollegesInstitutionIndexRoute =
+  ExamsExamCollegesInstitutionIndexRouteImport.update({
+    id: '/colleges/$institution/',
+    path: '/colleges/$institution/',
+    getParentRoute: () => ExamsExamRoute,
+  } as any)
+const ExamsExamCollegesInstitutionProgrammeRoute =
+  ExamsExamCollegesInstitutionProgrammeRouteImport.update({
+    id: '/colleges/$institution/$programme',
+    path: '/colleges/$institution/$programme',
+    getParentRoute: () => ExamsExamRoute,
+  } as any)
+const ExamsExamCounsellingsCounsellingIndexRoute =
+  ExamsExamCounsellingsCounsellingIndexRouteImport.update({
+    id: '/counsellings/$counselling/',
+    path: '/counsellings/$counselling/',
+    getParentRoute: () => ExamsExamRoute,
+  } as any)
+const ExamsExamCounsellingsCounsellingYearRoute =
+  ExamsExamCounsellingsCounsellingYearRouteImport.update({
+    id: '/counsellings/$counselling/$year',
+    path: '/counsellings/$counselling/$year',
+    getParentRoute: () => ExamsExamRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/exams/': typeof ExamsIndexRoute
+  '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/exams/$exam/': typeof ExamsExamIndexRoute
+  '/exams/$exam/colleges/': typeof ExamsExamCollegesIndexRoute
+  '/exams/$exam/counsellings/': typeof ExamsExamCounsellingsIndexRoute
+  '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
+  '/exams/$exam/counsellings/$counselling/$year': typeof ExamsExamCounsellingsCounsellingYearRoute
+  '/exams/$exam/colleges/$institution/': typeof ExamsExamCollegesInstitutionIndexRoute
+  '/exams/$exam/counsellings/$counselling/': typeof ExamsExamCounsellingsCounsellingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/exams': typeof ExamsIndexRoute
+  '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/exams/$exam': typeof ExamsExamIndexRoute
+  '/exams/$exam/colleges': typeof ExamsExamCollegesIndexRoute
+  '/exams/$exam/counsellings': typeof ExamsExamCounsellingsIndexRoute
+  '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
+  '/exams/$exam/counsellings/$counselling/$year': typeof ExamsExamCounsellingsCounsellingYearRoute
+  '/exams/$exam/colleges/$institution': typeof ExamsExamCollegesInstitutionIndexRoute
+  '/exams/$exam/counsellings/$counselling': typeof ExamsExamCounsellingsCounsellingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/exams/': typeof ExamsIndexRoute
+  '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/exams/$exam/': typeof ExamsExamIndexRoute
+  '/exams/$exam/colleges/': typeof ExamsExamCollegesIndexRoute
+  '/exams/$exam/counsellings/': typeof ExamsExamCounsellingsIndexRoute
+  '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
+  '/exams/$exam/counsellings/$counselling/$year': typeof ExamsExamCounsellingsCounsellingYearRoute
+  '/exams/$exam/colleges/$institution/': typeof ExamsExamCollegesInstitutionIndexRoute
+  '/exams/$exam/counsellings/$counselling/': typeof ExamsExamCounsellingsCounsellingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/exams/$exam'
+    | '/exams/'
+    | '/exams/$exam/cutoffs'
+    | '/exams/$exam/'
+    | '/exams/$exam/colleges/'
+    | '/exams/$exam/counsellings/'
+    | '/exams/$exam/colleges/$institution/$programme'
+    | '/exams/$exam/counsellings/$counselling/$year'
+    | '/exams/$exam/colleges/$institution/'
+    | '/exams/$exam/counsellings/$counselling/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about'
-  id: '__root__' | '/' | '/about'
+  to:
+    | '/'
+    | '/about'
+    | '/exams'
+    | '/exams/$exam/cutoffs'
+    | '/exams/$exam'
+    | '/exams/$exam/colleges'
+    | '/exams/$exam/counsellings'
+    | '/exams/$exam/colleges/$institution/$programme'
+    | '/exams/$exam/counsellings/$counselling/$year'
+    | '/exams/$exam/colleges/$institution'
+    | '/exams/$exam/counsellings/$counselling'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/exams/$exam'
+    | '/exams/'
+    | '/exams/$exam/cutoffs'
+    | '/exams/$exam/'
+    | '/exams/$exam/colleges/'
+    | '/exams/$exam/counsellings/'
+    | '/exams/$exam/colleges/$institution/$programme'
+    | '/exams/$exam/counsellings/$counselling/$year'
+    | '/exams/$exam/colleges/$institution/'
+    | '/exams/$exam/counsellings/$counselling/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ExamsExamRoute: typeof ExamsExamRouteWithChildren
+  ExamsIndexRoute: typeof ExamsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +197,114 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/exams/': {
+      id: '/exams/'
+      path: '/exams'
+      fullPath: '/exams/'
+      preLoaderRoute: typeof ExamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exams/$exam': {
+      id: '/exams/$exam'
+      path: '/exams/$exam'
+      fullPath: '/exams/$exam'
+      preLoaderRoute: typeof ExamsExamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exams/$exam/': {
+      id: '/exams/$exam/'
+      path: '/'
+      fullPath: '/exams/$exam/'
+      preLoaderRoute: typeof ExamsExamIndexRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/cutoffs': {
+      id: '/exams/$exam/cutoffs'
+      path: '/cutoffs'
+      fullPath: '/exams/$exam/cutoffs'
+      preLoaderRoute: typeof ExamsExamCutoffsRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/colleges/': {
+      id: '/exams/$exam/colleges/'
+      path: '/colleges'
+      fullPath: '/exams/$exam/colleges/'
+      preLoaderRoute: typeof ExamsExamCollegesIndexRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/counsellings/': {
+      id: '/exams/$exam/counsellings/'
+      path: '/counsellings'
+      fullPath: '/exams/$exam/counsellings/'
+      preLoaderRoute: typeof ExamsExamCounsellingsIndexRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/colleges/$institution/': {
+      id: '/exams/$exam/colleges/$institution/'
+      path: '/colleges/$institution'
+      fullPath: '/exams/$exam/colleges/$institution/'
+      preLoaderRoute: typeof ExamsExamCollegesInstitutionIndexRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/colleges/$institution/$programme': {
+      id: '/exams/$exam/colleges/$institution/$programme'
+      path: '/colleges/$institution/$programme'
+      fullPath: '/exams/$exam/colleges/$institution/$programme'
+      preLoaderRoute: typeof ExamsExamCollegesInstitutionProgrammeRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/counsellings/$counselling/': {
+      id: '/exams/$exam/counsellings/$counselling/'
+      path: '/counsellings/$counselling'
+      fullPath: '/exams/$exam/counsellings/$counselling/'
+      preLoaderRoute: typeof ExamsExamCounsellingsCounsellingIndexRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
+    '/exams/$exam/counsellings/$counselling/$year': {
+      id: '/exams/$exam/counsellings/$counselling/$year'
+      path: '/counsellings/$counselling/$year'
+      fullPath: '/exams/$exam/counsellings/$counselling/$year'
+      preLoaderRoute: typeof ExamsExamCounsellingsCounsellingYearRouteImport
+      parentRoute: typeof ExamsExamRoute
+    }
   }
 }
+
+interface ExamsExamRouteChildren {
+  ExamsExamCutoffsRoute: typeof ExamsExamCutoffsRoute
+  ExamsExamIndexRoute: typeof ExamsExamIndexRoute
+  ExamsExamCollegesIndexRoute: typeof ExamsExamCollegesIndexRoute
+  ExamsExamCounsellingsIndexRoute: typeof ExamsExamCounsellingsIndexRoute
+  ExamsExamCollegesInstitutionProgrammeRoute: typeof ExamsExamCollegesInstitutionProgrammeRoute
+  ExamsExamCounsellingsCounsellingYearRoute: typeof ExamsExamCounsellingsCounsellingYearRoute
+  ExamsExamCollegesInstitutionIndexRoute: typeof ExamsExamCollegesInstitutionIndexRoute
+  ExamsExamCounsellingsCounsellingIndexRoute: typeof ExamsExamCounsellingsCounsellingIndexRoute
+}
+
+const ExamsExamRouteChildren: ExamsExamRouteChildren = {
+  ExamsExamCutoffsRoute: ExamsExamCutoffsRoute,
+  ExamsExamIndexRoute: ExamsExamIndexRoute,
+  ExamsExamCollegesIndexRoute: ExamsExamCollegesIndexRoute,
+  ExamsExamCounsellingsIndexRoute: ExamsExamCounsellingsIndexRoute,
+  ExamsExamCollegesInstitutionProgrammeRoute:
+    ExamsExamCollegesInstitutionProgrammeRoute,
+  ExamsExamCounsellingsCounsellingYearRoute:
+    ExamsExamCounsellingsCounsellingYearRoute,
+  ExamsExamCollegesInstitutionIndexRoute:
+    ExamsExamCollegesInstitutionIndexRoute,
+  ExamsExamCounsellingsCounsellingIndexRoute:
+    ExamsExamCounsellingsCounsellingIndexRoute,
+}
+
+const ExamsExamRouteWithChildren = ExamsExamRoute._addFileChildren(
+  ExamsExamRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ExamsExamRoute: ExamsExamRouteWithChildren,
+  ExamsIndexRoute: ExamsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

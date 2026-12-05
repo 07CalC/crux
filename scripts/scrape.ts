@@ -1,12 +1,14 @@
 import { parseArgs } from "node:util";
+import { run as runCsab } from "./csab/index.ts";
 import { describeError } from "./errors.ts";
 import { run as runJosaa } from "./josaa/index.ts";
 
 const importers = new Map([
 	["jossa", runJosaa],
 	["josaa", runJosaa],
+	["csab", runCsab],
 ]);
-const usage = `Usage: bun scripts/index.ts jossa <year> <round> [--stage all|scrape|migration]
+const usage = `Usage: bun scripts/scrape.ts <josaa|csab> <year> <round> [--stage all|scrape|migration]
 
   all        Fetch official CSVs and generate the SQL migration (default).
   scrape     Fetch official data and write CSVs only.

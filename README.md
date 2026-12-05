@@ -19,13 +19,13 @@ Coverage will expand as more official datasets are collected and validated. Avai
 
 ## Features
 
-### Unified cutoff explorer
+### Exam cutoff pages
 
-The Explore page is the core of Crux. Students can browse, search, filter and sort historical cutoff records through one interface, regardless of the counselling authority.
+Each exam has its own Colleges, Counsellings and Cutoffs pages under `/exams/:exam`. Students can browse, search, filter and sort the exam's historical cutoff records across all covered counselling processes.
 
 Filters include:
 
-- Discipline, examination and counselling
+- Counselling within the selected exam
 - Admission year and round
 - Institution, institution type and location
 - Programme, degree and academic level
@@ -41,7 +41,7 @@ Their will be a view filter too, we can select/deselect the columns to be shown.
 
 ### Examination and counselling discovery
 
-Students can enter the explorer through an examination, a counselling process or an institution. None of these entry points is mandatory.
+Students can enter an exam section from the homepage or a shared link to its colleges, counselling processes or cutoff results.
 
 Examinations and counselling processes are distinct concepts. JoSAA, for example, uses JEE Advanced ranks for IIT admissions and JEE Main ranks for NITs, IIITs and other participating GFTIs. JEE Main is also used by other counselling processes, including CSAB.
 
@@ -85,3 +85,9 @@ No account is required.
 Every cutoff should be traceable to its official source. Crux should clearly identify the admission year, round, ranking system and applicable seat pool, and link to the original published data.
 
 Missing data must be distinguished from zero values and empty search results. Crux should never invent cutoffs or silently combine incompatible datasets.
+
+## Build
+
+Set `DATABASE_URL` to a PostgreSQL database with applied migrations and imported cutoff records. Run `bun run build` to generate the exam catalog and prerender the public exam pages. Rebuild after publishing new or corrected cutoff data so the pages reflect the new coverage.
+
+The build also writes the local catalog snapshot used by `bun run dev`. Cutoff filtering and pagination use the Worker’s Hyperdrive binding at runtime.

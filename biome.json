@@ -12,7 +12,9 @@
 			"**/.vscode/**/*",
 			"**/index.html",
 			"**/vite.config.ts",
+			"!**/dist",
 			"!**/src/routeTree.gen.ts",
+			"!**/src/features/exams/exam-catalog.generated.json",
 			"!**/src/styles.css"
 		]
 	},

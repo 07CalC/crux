@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
+import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
 import type { CatalogEntry } from "./catalog";
 import { type ExamPageData, examPageTitle } from "./exam-page";
@@ -57,33 +59,6 @@ export function ExamLinks({ exams }: { exams: ExamDirectory["exams"] }) {
 	);
 }
 
-export function ExamNavigation({ exam }: { exam: CatalogEntry }) {
-	const params = { exam: exam.slug };
-	return (
-		<nav className="exam-nav" aria-label={`${exam.name} navigation`}>
-			<div className="page-wrap exam-nav-links">
-				<Link
-					to="/exams/$exam"
-					params={params}
-					className="entity-tag"
-					data-entity={exam.slug}
-				>
-					{exam.name}
-				</Link>
-				<Link to="/exams/$exam/colleges" params={params}>
-					Colleges
-				</Link>
-				<Link to="/exams/$exam/counsellings" params={params}>
-					Counsellings
-				</Link>
-				<Link to="/exams/$exam/cutoffs" params={params} search={{}}>
-					Cutoffs
-				</Link>
-			</div>
-		</nav>
-	);
-}
-
 export function ExamPage({ page }: { page: ExamPageData }) {
 	if (page.kind === "overview") return <ExamOverview page={page} />;
 	return (
@@ -91,7 +66,9 @@ export function ExamPage({ page }: { page: ExamPageData }) {
 			className={
 				page.kind === "exams"
 					? "page-wrap exams-directory"
-					: "page-wrap catalog-page"
+					: page.kind === "college"
+						? "page-wrap catalog-page college-page"
+						: "page-wrap catalog-page"
 			}
 		>
 			<h1>{examPageTitle(page)}</h1>
@@ -117,31 +94,12 @@ function ExamPageContent({
 			return (
 				<>
 					<CollegeContext college={page.college} />
-					<Link
-						className="button"
-						to="/exams/$exam/cutoffs"
-						params={params}
-						search={{ institution: page.college.slug }}
-					>
-						View cutoffs
-					</Link>
-					<h2>Programmes</h2>
-					<ul className="catalog-list">
-						{page.college.programmes.map((programme) => (
-							<li key={programme.slug}>
-								<Link
-									to="/exams/$exam/colleges/$institution/$programme"
-									params={{
-										...params,
-										institution: page.college.slug,
-										programme: programme.slug,
-									}}
-								>
-									{programme.name}
-								</Link>
-							</li>
-						))}
-					</ul>
+					<CollegeSummary exam={page.exam} college={page.college} />
+					<CollegeCutoffs
+						key={`${page.exam.slug}/${page.college.slug}`}
+						exam={page.exam}
+						college={page.college}
+					/>
 				</>
 			);
 		case "programme":

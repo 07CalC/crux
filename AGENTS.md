@@ -68,6 +68,8 @@ Students can explore all available counselling processes and admission years for
 
 Institution pages focus on admissions data rather than becoming general college profiles.
 
+Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and each seat pool opening and closing columns. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, seat pool and programme search in the browser against the loaded year.
+
 ### Programme pages and historical trends
 
 Each institutional programme with coverage in an exam has a dedicated page in that exam’s section for exploring its cutoff history.
@@ -183,13 +185,13 @@ Use approximately 2px borders, 4px hard offset shadows and 0–4px corner radii 
 
 ### Global navigation and homepage
 
-Keep the global header small with the Crux logo, exam discovery, global search and theme control. The exam overview uses links in the page for Colleges, Counsellings and Cutoffs. Keep the exam navigation visible on the child pages. Secondary navigation and About/Sources can live in the footer or a compact menu.
+Keep the global header small with the Crux logo, exam discovery, global search and theme control. Use in-page links for Colleges, Counsellings and Cutoffs throughout the exam section. Secondary links such as About and Sources can live in the footer or a compact menu.
 
 The homepage should immediately explain what Crux does and offer a direct choice of exams with published coverage. Keep college and counselling discovery within the relevant exam. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
 
 ### Explorer layout
 
-Start each exam’s Cutoffs page directly with filters and search under the site header. Keep the selected exam clear in navigation and provide an accessible heading.
+Start each exam’s Cutoffs page directly with filters and search under the site header. Include the exam name in the accessible heading and show it in the cutoff data.
 
 On wide desktop viewports, fill the screen below the site header with a filter sidebar on the left and a wide results pane on the right. Scroll the filter options and cutoff rows independently. Keep Apply filters, the results toolbar, table headers and pagination visible while browsing. Keep the footer below the explorer so continued scrolling at a pane's boundary can reach it. Use normal page scrolling when the viewport is too narrow or short for both panes.
 

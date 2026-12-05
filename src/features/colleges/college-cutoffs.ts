@@ -4,14 +4,19 @@ import { slugValue } from "../explorer/search";
 import { readCollegeYear } from "./college-cutoffs.server";
 
 const year = z.coerce.number().int().min(1000).max(9999);
-const id = z.string().regex(/^[a-z]+_[0-9a-f]+$/).max(80).optional().catch(undefined);
+const id = z
+	.string()
+	.regex(/^[a-z]+_[0-9a-f]+$/)
+	.max(80)
+	.optional()
+	.catch(undefined);
 
 export const collegeSearch = z.object({
 	year: year.optional().catch(undefined),
 	counselling: slugValue.optional().catch(undefined),
 	round: id,
 	seat: id,
-	q: z.string().max(100).optional().catch(undefined),
+	q: z.string().trim().max(100).optional().catch(undefined),
 });
 
 export type CollegeSearch = z.infer<typeof collegeSearch>;

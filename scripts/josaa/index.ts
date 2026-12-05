@@ -6,7 +6,7 @@ import { scrape } from "./scrape.ts";
 export const run = createImporter({
 	root: ".crux/source/jossa",
 	label: "JoSAA",
-	filename: "JoSSA",
+	filename: (year, round) => `JoSSA-${year}-${round}.sql`,
 	urls: [archiveUrl, currentUrl],
 	scrape,
 	createMigration,

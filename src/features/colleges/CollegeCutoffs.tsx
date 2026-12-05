@@ -5,7 +5,11 @@ import { NotFoundState } from "../../components/NotFoundState";
 import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
 import { CutoffValue } from "../explorer/CutoffValue";
 import { label } from "../explorer/labels";
-import { type CollegeSearch, getCollegeYear } from "./college-cutoffs";
+import {
+	type CollegeSearch,
+	getCollegeYear,
+	poolNotApplicable,
+} from "./college-cutoffs";
 import type { CollegeCutoff } from "./college-cutoffs.server";
 
 const route = getRouteApi("/exams/$exam/colleges/$institution/");
@@ -16,7 +20,7 @@ interface YearResult {
 }
 
 function seatPoolLabel(row: CollegeCutoff) {
-	const parts = [row.category, row.quota, row.gender_pool, row.pwd_status]
+	const parts = [row.category, row.pwd_status]
 		.filter((value): value is string => value !== null)
 		.map(label);
 	const attributes: Record<string, unknown> = JSON.parse(
@@ -28,7 +32,49 @@ function seatPoolLabel(row: CollegeCutoff) {
 			typeof value === "string" ? label(value) : JSON.stringify(value);
 		parts.push(`${label(key.replaceAll("_", "-"))} ${display}`);
 	}
-	return parts.join(" · ") || "General seat pool";
+	return parts.join(" · ") || "Cutoffs";
+}
+
+function selectPoolValue(
+	options: (string | null)[],
+	value: string | undefined,
+	preferred: string,
+) {
+	const requested = value === poolNotApplicable ? null : value;
+	if (requested !== undefined && options.includes(requested)) return requested;
+	return options.includes(preferred) ? preferred : options[0];
+}
+
+function PoolFilter({
+	title,
+	options,
+	value,
+	onChange,
+}: {
+	title: string;
+	options: (string | null)[];
+	value: string | null | undefined;
+	onChange: (value: string) => void;
+}) {
+	if (!options.some((option) => option !== null)) return null;
+	return (
+		<label className="filter-field">
+			<span>{title}</span>
+			<select
+				value={value ?? poolNotApplicable}
+				onChange={(event) => onChange(event.currentTarget.value)}
+			>
+				{options.map((option) => (
+					<option
+						key={option ?? poolNotApplicable}
+						value={option ?? poolNotApplicable}
+					>
+						{option ? label(option) : "Not applicable"}
+					</option>
+				))}
+			</select>
+		</label>
+	);
 }
 
 function roundLabel(row: CollegeCutoff) {
@@ -90,12 +136,18 @@ export function CollegeCutoffs({
 			? search.round
 			: rounds.keys().next().value;
 	const roundRows = counsellingRows.filter((row) => row.round_id === round);
+	const genders = [...new Set(roundRows.map((row) => row.gender_pool))];
+	const gender = selectPoolValue(genders, search.gender, "gender-neutral");
+	const genderRows = roundRows.filter((row) => row.gender_pool === gender);
+	const quotas = [...new Set(genderRows.map((row) => row.quota))];
+	const quota = selectPoolValue(quotas, search.quota, "ai");
+	const quotaRows = genderRows.filter((row) => row.quota === quota);
 	const pools = new Map(
-		roundRows.map((row) => [row.seat_pool_id, seatPoolLabel(row)]),
+		quotaRows.map((row) => [row.seat_pool_id, seatPoolLabel(row)]),
 	);
 	const seat = search.seat && pools.has(search.seat) ? search.seat : "";
 	const query = (search.q ?? "").toLowerCase();
-	const visibleRows = roundRows.filter(
+	const visibleRows = quotaRows.filter(
 		(row) =>
 			(!seat || row.seat_pool_id === seat) &&
 			row.programme_name.toLowerCase().includes(query),
@@ -186,6 +238,18 @@ export function CollegeCutoffs({
 								))}
 							</select>
 						</label>
+						<PoolFilter
+							title="Gender"
+							options={genders}
+							value={gender}
+							onChange={(value) => update({ gender: value, seat: undefined })}
+						/>
+						<PoolFilter
+							title="Quota"
+							options={quotas}
+							value={quota}
+							onChange={(value) => update({ quota: value, seat: undefined })}
+						/>
 						<label className="filter-field">
 							<span>Seat pool</span>
 							<select
@@ -256,7 +320,7 @@ export function CollegeCutoffs({
 							}
 							description={
 								roundRows.length
-									? "Try a different programme search or seat pool."
+									? "Try another programme search, quota, or seat pool."
 									: "No cutoffs are available for this selection. Try a different year, round or counselling process."
 							}
 						/>
@@ -309,34 +373,18 @@ function ProgrammeMatrix({
 		>
 			<table className="college-matrix">
 				<caption className="sr-only">
-					Opening and closing cutoffs by programme and seat pool
+					Closing cutoff above opening cutoff for each programme and seat pool
 				</caption>
-				<colgroup>
-					<col className="college-matrix-programme" />
-				</colgroup>
-				{columns.map(([id]) => (
-					<colgroup key={id} span={2} />
-				))}
 				<thead>
 					<tr>
-						<th scope="col" rowSpan={2} className="college-matrix-first">
+						<th scope="col" className="college-matrix-first">
 							Programme
 						</th>
 						{columns.map(([id, name]) => (
-							<th key={id} scope="colgroup" colSpan={2} id={`pool-${id}`}>
+							<th key={id} scope="col" id={`pool-${id}`}>
 								{name}
 							</th>
 						))}
-					</tr>
-					<tr>
-						{columns.flatMap(([id]) => [
-							<th key={`${id}-opening`} scope="col" id={`pool-${id}-opening`}>
-								Opening
-							</th>,
-							<th key={`${id}-closing`} scope="col" id={`pool-${id}-closing`}>
-								Closing
-							</th>,
-						])}
 					</tr>
 				</thead>
 				<tbody>
@@ -354,44 +402,50 @@ function ProgrammeMatrix({
 									{programme.name}
 								</Link>
 							</th>
-							{columns.flatMap(([id]) => {
+							{columns.map(([id]) => {
 								const cutoff = programme.cutoffs.get(id);
-								return [
-									<td
-										key={`${id}-opening`}
-										headers={`programme-${slug} pool-${id} pool-${id}-opening`}
-									>
-										<CutoffValue
-											value={cutoff?.opening_value ?? null}
-											rankList={cutoff?.opening_rank_list ?? null}
-											kind={cutoff?.cutoff_kind ?? null}
-											scale={cutoff?.max_marks ?? null}
-										/>
-									</td>,
-									<td
-										key={`${id}-closing`}
-										headers={`programme-${slug} pool-${id} pool-${id}-closing`}
-									>
-										<CutoffValue
-											value={cutoff?.closing_value ?? null}
-											rankList={cutoff?.closing_rank_list ?? null}
-											kind={cutoff?.cutoff_kind ?? null}
-											scale={cutoff?.max_marks ?? null}
-										/>
-										{cutoff && (
-											<a
-												className="college-cutoff-source"
-												href={cutoff.source_url}
-												target="_blank"
-												rel="noreferrer"
-												title={cutoff.source_locator ?? undefined}
-												aria-label={`${cutoff.source_label} (opens in a new tab)`}
-											>
-												Official source
-											</a>
+								return (
+									<td key={id} headers={`programme-${slug} pool-${id}`}>
+										{cutoff ? (
+											<>
+												<dl className="college-cutoff-values">
+													{(["closing", "opening"] as const).map((end) => (
+														<div key={end} data-end={end}>
+															<dt className="sr-only">
+																{end === "opening" ? "Opening" : "Closing"}
+															</dt>
+															<dd>
+																<CutoffValue
+																	value={cutoff[`${end}_value`]}
+																	rankList={cutoff[`${end}_rank_list`]}
+																	kind={cutoff.cutoff_kind}
+																	scale={cutoff.max_marks}
+																/>
+															</dd>
+														</div>
+													))}
+												</dl>
+												<a
+													className="college-cutoff-source"
+													href={cutoff.source_url}
+													target="_blank"
+													rel="noreferrer"
+													title={cutoff.source_locator ?? undefined}
+													aria-label={`${cutoff.source_label} (opens in a new tab)`}
+												>
+													Official source
+												</a>
+											</>
+										) : (
+											<CutoffValue
+												value={null}
+												rankList={null}
+												kind={null}
+												scale={null}
+											/>
 										)}
-									</td>,
-								];
+									</td>
+								);
 							})}
 						</tr>
 					))}

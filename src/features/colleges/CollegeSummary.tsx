@@ -15,7 +15,7 @@ function AverageRank({
 	});
 	const [first, ...rest] = values;
 	const format = (value: string) =>
-		Number(value).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+		Number(value).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 	if (!first)
 		return <span className="college-stat-note">No published ranks</span>;
 

@@ -5,7 +5,7 @@ import {
 	selectField,
 	WebFormsSession,
 } from "../web-forms.ts";
-import { archiveUrl, csabQuota, currentUrl, isDasaQuota } from "./data.ts";
+import { archiveUrl, currentUrl } from "./data.ts";
 
 export async function scrape(year: number, round: number) {
 	let session = new WebFormsSession(archiveUrl, "CSAB");
@@ -71,17 +71,8 @@ export async function scrape(year: number, round: number) {
 			throw new Error(`CSAB result did not retain the selected ${field}`);
 	}
 
-	const groups = readCutoffTable(result, year, round, institutes, "CSAB");
-	for (const [type, rows] of groups) {
-		const csabRows = rows.filter((row) => {
-			if (isDasaQuota(row.quota)) return false;
-			csabQuota(row.quota);
-			return true;
-		});
-		if (csabRows.length) groups.set(type, csabRows);
-		else groups.delete(type);
-	}
-	if (!groups.size)
-		throw new Error(`CSAB returned no rows for ${year} round ${round}`);
-	return { source: session.url, groups };
+	return {
+		source: session.url,
+		groups: readCutoffTable(result, year, round, institutes, "CSAB"),
+	};
 }

@@ -6,7 +6,8 @@ import { scrape } from "./scrape.ts";
 export const run = createImporter({
 	root: ".crux/source/csab",
 	label: "CSAB",
-	filename: "CSAB",
+	filename: (year, round) =>
+		`CSAB-${year}-${round}.sql`,
 	urls: [archiveUrl, currentUrl],
 	scrape,
 	createMigration: (year, round, source, revision, rows) =>

@@ -68,7 +68,7 @@ Students can explore all available counselling processes and admission years for
 
 Institution pages focus on admissions data rather than becoming general college profiles.
 
-Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and each seat pool opening and closing columns. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, seat pool and programme search in the browser against the loaded year.
+Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and each seat pool one column with the closing value above the opening value. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
 
 ### Programme pages and historical trends
 
@@ -263,6 +263,12 @@ Validate URL search parameters with Zod and TanStack Router. Use the exam slug i
 ### Data access and performance
 
 Use parameterized queries, server-side filtering and pagination. Whitelist sortable fields and validate all inputs, including dynamic filter keys. Fetch only the fields required for a view. Avoid N+1 queries, unbounded queries and redundant counts. Benchmark representative queries against the existing roughly 260,000 records before introducing additional infrastructure. Use caching only where keys include all relevant query parameters and invalidation is understood. Keep public read credentials least-privileged where possible and separate ingestion/migration privileges.
+
+### Official cutoff ingestion
+
+- Treat the official results table as the source of truth for the selected year and round. Keep every published cutoff row, including DASA quotas on the combined CSAB portal. Exclude published rows only when an explicit product requirement calls for it.
+- Read quota, seat category and gender values from the source. Preserve the published labels in the source CSVs and derive database keys mechanically where possible. Do not use hardcoded lists to decide which published values to accept. Use documented mappings only to preserve meaning, such as the rank lists JoSAA defines for specific categories. If the rank list cannot be established, keep the cutoff and leave its rank list unknown.
+- Check the exported row counts against the official table when changing an importer. Verify a previously unseen quota or category and replay the migration against existing data to confirm it preserves college IDs and avoids duplicating or overwriting old cutoffs.
 
 ### Database IDs
 

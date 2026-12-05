@@ -39,26 +39,29 @@ export function slug(value: string) {
 		.replace(/^-|-$/g, "");
 }
 
-export function rank(raw: string, list: string) {
+export function rank(raw: string, list: string | null) {
 	if (/^(?:|[-–—]+|NA|N\/A)$/i.test(raw)) return { value: null, list: null };
 	const match = /^([1-9]\d*)(?:\.0+)?\s*(P)?$/i.exec(raw);
-	if (!match) throw new Error(`Unrecognized JoSAA rank ${JSON.stringify(raw)}`);
-	return { value: match[1], list: match[2] ? `${list}-preparatory` : list };
+	if (!match) throw new Error(`Unrecognized rank ${JSON.stringify(raw)}`);
+	return {
+		value: match[1],
+		list: list && match[2] ? `${list}-preparatory` : list,
+	};
 }
 
 export function seatCategory(value: string) {
-	const match = /^(OPEN|GEN-EWS|EWS|OBC-NCL|SC|ST)(\s*\(\s*PwD\s*\))?$/i.exec(
-		value,
-	);
-	if (!match)
-		throw new Error(
-			`Unrecognized JoSAA seat category ${JSON.stringify(value)}`,
-		);
-	const category = match[1].toLowerCase().replace(/^gen-ews$/, "ews");
-	const pwd = Boolean(match[2]);
+	const label = value.replace(/\s*\(\s*PwD\s*\)$/i, "");
+	const category = slug(label).replace(/^gen-ews$/, "ews");
+	if (!category)
+		throw new Error(`Missing seat category label in ${JSON.stringify(value)}`);
+	const pwd = label !== value;
+	// JoSAA documents rank lists for these categories. Other published
+	// labels still identify a seat pool, but do not establish a rank list.
+	const hasKnownRankList = /^(open|ews|obc-ncl|sc|st)$/.test(category);
+	const list = pwd ? `${category}-pwd` : category === "open" ? "crl" : category;
 	return {
 		category,
-		pwd_status: pwd ? "pwd" : "non-pwd",
-		list: pwd ? `${category}-pwd` : category === "open" ? "crl" : category,
+		pwd_status: pwd ? "pwd" : hasKnownRankList ? "non-pwd" : "unknown",
+		list: hasKnownRankList ? list : null,
 	};
 }

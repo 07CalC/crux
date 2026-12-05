@@ -153,15 +153,20 @@ main { min-height: 65vh; }
 .college-counselling-option:has(input:checked) { background: var(--crux-blue); color: var(--crux-black); box-shadow: 2px 2px var(--shadow); }
 .college-counselling-option:has(input:focus-visible) { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .college-counselling-option input { accent-color: var(--crux-black); }
-.college-cutoff-filters { display: grid; grid-template-columns: minmax(6rem, .55fr) minmax(8rem, 1fr) minmax(13rem, 1.4fr) minmax(13rem, 1.4fr); align-items: end; gap: .55rem; }
+.college-cutoff-filters { display: grid; grid-template-columns: minmax(6rem, .55fr) repeat(3, minmax(7rem, .9fr)) minmax(8rem, 1.1fr) minmax(12rem, 1.4fr); align-items: end; gap: .55rem; }
 .college-cutoff-filters .filter-field { min-width: 0; }
 .college-cutoff-filters select:disabled { color: var(--muted); }
 .college-matrix-scroll { position: relative; width: 100%; }
 .college-matrix { width: 100%; border-spacing: 0; font-size: .875rem; text-align: left; }
 .college-matrix th, .college-matrix td { border-inline-end: 1px solid var(--divider); border-block-end: 1px solid var(--divider); padding: .4rem .55rem; vertical-align: top; }
 .college-matrix thead th { background: var(--subtle); }
-.college-matrix thead th:not(.college-matrix-first) { min-width: 6rem; text-align: center; }
+.college-matrix thead th:not(.college-matrix-first) { min-width: 8.5rem; }
 .college-matrix td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.college-cutoff-values { display: grid; gap: .3rem; }
+.college-cutoff-values dd { line-height: 1.25; }
+.college-cutoff-values [data-end="closing"] strong { font-size: 1.1rem; }
+.college-cutoff-values [data-end="opening"] strong { font-size: 1rem; font-weight: 650; }
+.college-cutoff-values .cell-note { display: inline; margin: 0 0 0 .35rem; font-size: .75rem; }
 .college-matrix .college-matrix-first { position: sticky; left: 0; z-index: 1; min-width: clamp(9.5rem, 24vw, 18rem); max-width: 19rem; background: var(--surface); }
 .college-matrix thead .college-matrix-first { background: var(--subtle); }
 .college-cutoff-source { display: block; margin-top: .15rem; font-size: .75rem; }

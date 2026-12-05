@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { csabQuota, csabRank } from "./csab/data.ts";
+import { csabRank } from "./csab/data.ts";
 import type { SourceRow } from "./cutoff-data.ts";
 import {
 	institutionType,
@@ -133,9 +133,7 @@ export function createMigration(
 			pwd_status: pwd,
 			list,
 		} = readField("seat category", () => seatCategory(row.seat_category));
-		const quota = csab
-			? readField("quota", () => csabQuota(row.quota))
-			: slug(row.quota) || "unknown";
+		const quota = slug(row.quota) || "unknown";
 		const gender = slug(row.gender_pool) || null;
 		const pool = JSON.stringify([category, quota, gender, pwd]);
 		if (!pools.has(pool))
@@ -184,6 +182,12 @@ export function createMigration(
 	);
 	const cycle = `(SELECT ac.id FROM admission_cycles ac JOIN counsellings c ON c.id = ac.counselling_id
     WHERE c.slug = '${counselling}' AND ac.admission_year = ${year})`;
+
+	const cutoffData = records(
+		cutoffs,
+		`id text, exam text, institution text, programme text, category text, quota text, gender text, pwd text,
+    opening numeric, closing numeric, opening_raw text, closing_raw text, opening_list text, closing_list text, locator text`,
+	);
 
 	return `-- ${label} ${year}, round ${round}. Generated from ${source}
 -- CSV SHA-256 manifest revision: ${revision}
@@ -256,10 +260,44 @@ SET discipline_id = EXCLUDED.discipline_id
 WHERE institution_programmes.discipline_id IS NULL AND EXCLUDED.discipline_id IS NOT NULL`
 	};
 
-INSERT INTO seat_pools (id, admission_cycle_id, track_key, category, quota, gender_pool, pwd_status)
+${
+	csab
+		? `-- Earlier CSAB seeds mapped quota labels to codes. Recognize the same
+-- published row before creating a new seat pool from the source label.
+CREATE TEMP TABLE csab_new_cutoffs ON COMMIT DROP AS
+SELECT data.*
+FROM ${cutoffData}
+CROSS JOIN ${scope} s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM cutoffs old
+    JOIN examinations e ON e.id = old.examination_id
+    JOIN institution_programmes prg ON prg.id = old.institution_programme_id
+    JOIN institutions i ON i.id = prg.institution_id
+    JOIN seat_pools pool ON pool.id = old.seat_pool_id
+    WHERE old.round_id = s.round_id AND old.source_locator = data.locator
+      AND e.slug = data.exam AND i.slug = data.institution AND prg.slug = data.programme
+      AND pool.category = data.category AND pool.pwd_status = data.pwd
+      AND pool.gender_pool IS NOT DISTINCT FROM data.gender
+      AND old.opening_raw IS NOT DISTINCT FROM data.opening_raw
+      AND old.closing_raw IS NOT DISTINCT FROM data.closing_raw
+);
+
+`
+		: ""
+}INSERT INTO seat_pools (id, admission_cycle_id, track_key, category, quota, gender_pool, pwd_status)
 SELECT data.id, s.admission_cycle_id, s.track_key, data.category, data.quota, data.gender, data.pwd
 FROM ${records([...pools.values()], "id text, category text, quota text, gender text, pwd text")}
-CROSS JOIN ${scope} s
+CROSS JOIN ${scope} s${
+		csab
+			? `
+WHERE EXISTS (
+    SELECT 1 FROM csab_new_cutoffs row
+    WHERE row.category = data.category AND row.quota = data.quota AND row.pwd = data.pwd
+      AND row.gender IS NOT DISTINCT FROM data.gender
+)`
+			: ""
+	}
 ON CONFLICT (admission_cycle_id, track_key, category, quota, gender_pool, pwd_status, attributes) DO NOTHING;
 
 INSERT INTO cutoffs (id, round_id, examination_id, institution_programme_id, seat_pool_id, admission_cycle_id,
@@ -268,11 +306,7 @@ INSERT INTO cutoffs (id, round_id, examination_id, institution_programme_id, sea
 SELECT data.id, s.round_id, e.id, prg.id, pool.id, s.admission_cycle_id,
     s.track_key, s.publication_id, data.locator, data.opening, data.closing, data.opening_raw, data.closing_raw,
     data.opening_list, data.closing_list, NULL, NULL
-FROM ${records(
-		cutoffs,
-		`id text, exam text, institution text, programme text, category text, quota text, gender text, pwd text,
-    opening numeric, closing numeric, opening_raw text, closing_raw text, opening_list text, closing_list text, locator text`,
-	)}
+FROM ${csab ? "csab_new_cutoffs AS data" : cutoffData}
 JOIN examinations e ON e.slug = data.exam
 JOIN institutions i ON i.slug = data.institution
 JOIN institution_programmes prg ON prg.institution_id = i.id AND prg.slug = data.programme

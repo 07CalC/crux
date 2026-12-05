@@ -11,7 +11,7 @@ import { checksum, decodeCsv, encodeCsv, writeAtomic } from "./source-files.ts";
 type Options = {
 	root: string;
 	label: string;
-	filename: string;
+	filename: (year: number, round: number, revision: string) => string;
 	urls: readonly string[];
 	scrape: (
 		year: number,
@@ -128,13 +128,13 @@ export function createImporter({
 			throw new Error(
 				`${label} ${year} round ${round} has no published cutoff rows`,
 			);
-		const path = join(".crux/migrations", `${filename}-${year}-${round}.sql`);
 		const revision = checksum(
 			manifest.files
 				.map((file) => `${file.type}:${file.sha256}`)
 				.sort()
 				.join("\n"),
 		);
+		const path = join(".crux/migrations", filename(year, round, revision));
 		await writeAtomic(
 			path,
 			createMigration(year, round, manifest.source, revision, rows),

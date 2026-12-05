@@ -11,10 +11,18 @@ const id = z
 	.optional()
 	.catch(undefined);
 
+export const poolNotApplicable = "-";
+const poolFilter = z
+	.union([slugValue, z.literal(poolNotApplicable)])
+	.optional()
+	.catch(undefined);
+
 export const collegeSearch = z.object({
 	year: year.optional().catch(undefined),
 	counselling: slugValue.optional().catch(undefined),
 	round: id,
+	gender: poolFilter,
+	quota: poolFilter,
 	seat: id,
 	q: z.string().trim().max(100).optional().catch(undefined),
 });

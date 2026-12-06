@@ -1,12 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
+import { useState } from "react";
+import type {
+	CatalogCollege,
+	CatalogEntry,
+	CollegeClosingRankExtremes,
+} from "../exams/catalog";
 import { label } from "../explorer/labels";
 
 function ClosingRank({
 	ranks,
 	boundary,
 }: {
-	ranks: NonNullable<CatalogCollege["closingRankExtremes"]>;
+	ranks: CollegeClosingRankExtremes[];
 	boundary: "lowest" | "highest";
 }) {
 	const [first, ...rest] = ranks;
@@ -42,14 +47,37 @@ export function CollegeSummary({
 	exam: CatalogEntry;
 	college: CatalogCollege;
 }) {
+	const [selectedQuota, setSelectedQuota] = useState("ai");
 	const latestYear = college.coverage[0]?.year;
-	const ranks = college.closingRankExtremes ?? [];
+	const quotas = college.closingRanksByQuota ?? [];
+	const hasAllIndia = quotas.some(({ quota }) => quota === "ai");
+	const ranks =
+		quotas.find(({ quota }) => (quota ?? "") === selectedQuota)?.ranks ?? [];
+	const quotaName = selectedQuota
+		? label(selectedQuota)
+		: "Quota not specified";
 	const counsellings = new Map(
 		college.coverage.map(({ slug, name }) => [slug, name]),
 	);
 
 	return (
 		<section className="college-summary" aria-label="College summary">
+			{!hasAllIndia && quotas.length > 0 && (
+				<label className="filter-field college-summary-quota">
+					<span>Closing-rank quota</span>
+					<select
+						value={selectedQuota}
+						onChange={(event) => setSelectedQuota(event.currentTarget.value)}
+					>
+						<option value="ai">All India (unavailable)</option>
+						{quotas.map(({ quota }) => (
+							<option key={quota ?? ""} value={quota ?? ""}>
+								{quota ? label(quota) : "Quota not specified"}
+							</option>
+						))}
+					</select>
+				</label>
+			)}
 			<dl className="college-stats">
 				<div className="college-stat">
 					<dt>Lowest closing rank</dt>
@@ -94,8 +122,9 @@ export function CollegeSummary({
 			</dl>
 			{latestYear !== undefined && (
 				<p className="college-stat-note">
-					Closing ranks for {latestYear} · OPEN · non-PwD · All India · All
-					gender pools
+					{ranks.length > 0
+						? `Closing ranks for ${latestYear} · OPEN · non-PwD · ${quotaName} · All gender pools`
+						: `No comparable closing ranks for OPEN, non-PwD, ${quotaName} seats in ${latestYear}.`}
 				</p>
 			)}
 		</section>

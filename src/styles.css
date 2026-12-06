@@ -144,6 +144,7 @@ main { min-height: 65vh; }
 .college-stat dd > .college-stat-note { margin-inline-start: .35rem; }
 .college-stat dd > .college-stat-note:first-child { margin-inline-start: 0; }
 .college-summary > .college-stat-note { margin-top: .45rem; }
+.college-summary-quota { width: min(100%, 22rem); margin-bottom: .65rem; }
 .college-rank-lists { margin-top: .45rem; font-size: .8125rem; }
 .college-rank-lists summary { cursor: pointer; font-weight: 650; }
 .college-rank-lists li { display: flex; justify-content: space-between; gap: .35rem; padding-block: .1rem; font-variant-numeric: tabular-nums; }

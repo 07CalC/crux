@@ -101,7 +101,11 @@ function ExamPageContent({
 				<>
 					<CollegeContext college={page.college} />
 					<ExamFilter exam={page.exam} exams={page.exams} />
-					<CollegeSummary exam={page.exam} college={page.college} />
+					<CollegeSummary
+						key={`summary/${page.exam.slug}/${page.college.slug}`}
+						exam={page.exam}
+						college={page.college}
+					/>
 					<CollegeCutoffs
 						key={`${page.exam.slug}/${page.college.slug}`}
 						exam={page.exam}

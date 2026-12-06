@@ -70,6 +70,8 @@ Derive institution coverage, cutoff values, metric types and endpoint rank lists
 
 For college summaries and trends, group equivalent quota spellings such as CSAB's Home State and HS. Preserve the published quota keys in imported records and keep different seat categories, genders and rank lists separate.
 
+When a college has no comparable All India closing ranks in the selected exam's latest covered year, explain the gap and let students choose a quota with published OPEN, non-PwD closing ranks for that same year.
+
 Institution pages focus on admissions data rather than becoming general college profiles.
 
 Show the lowest and highest published closing ranks for OPEN, non-PwD, All India seats in the latest covered year for the selected exam. Use all gender pools and keep rank lists separate. Also show the number of programmes with published cutoffs and the institution’s covered counselling processes. Give programmes their own rows and show the closing cutoff slightly larger and in bold above the opening cutoff in each seat-pool cell. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.

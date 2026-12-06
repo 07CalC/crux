@@ -7,7 +7,7 @@ export default {
 			env.ASSETS &&
 			(request.method === "GET" || request.method === "HEAD") &&
 			!url.search &&
-			(/^(?:\/inst|\/cnsls)(?:\/|$)/.test(url.pathname) ||
+			(/^(?:\/inst|\/cnsls|\/cigtc)(?:\/|$)/.test(url.pathname) ||
 				/^\/exams\/[^/]+\/cutoffs\/?$/.test(url.pathname))
 		) {
 			// Filtered URLs use TanStack Start so prerendered assets cannot mask their search parameters.

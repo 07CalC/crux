@@ -200,6 +200,7 @@ function examPagePaths(exams: CatalogExam[]) {
 		for (const college of exam.colleges) {
 			const collegePath = `/inst/${encodeURIComponent(college.slug)}`;
 			paths.add(collegePath);
+			paths.add(`/cigtc/${encodeURIComponent(college.slug)}`);
 			for (const programme of college.programmes) {
 				paths.add(`${collegePath}/${encodeURIComponent(programme.slug)}`);
 			}

@@ -8,6 +8,14 @@ const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
 });
 const catalog = files["./exam-catalog.generated.json"] ?? [];
 
+export function readCollegeIdentity(institution: string): CatalogEntry {
+	for (const { colleges } of catalog) {
+		const college = colleges.find(({ slug }) => slug === institution);
+		if (college) return identity(college);
+	}
+	throw notFound();
+}
+
 export function readExamPage(input: {
 	exam?: string;
 	section?: "overview" | "colleges" | "counsellings";

@@ -101,6 +101,13 @@ function ExamPageContent({
 				<>
 					<CollegeContext college={page.college} />
 					<ExamFilter exam={page.exam} exams={page.exams} />
+					<Link
+						to="/cigtc/$institution"
+						params={{ institution: page.college.slug }}
+						className="button button-accent college-match-cta"
+					>
+						Can I get into this college? <span aria-hidden="true">→</span>
+					</Link>
 					<CollegeSummary
 						key={`summary/${page.exam.slug}/${page.college.slug}`}
 						exam={page.exam}

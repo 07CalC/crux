@@ -145,6 +145,49 @@ main { min-height: 65vh; }
 .college-stat dd > .college-stat-note:first-child { margin-inline-start: 0; }
 .college-summary > .college-stat-note { margin-top: .45rem; }
 .college-summary-quota { width: min(100%, 22rem); margin-bottom: .65rem; }
+.button.college-match-cta { min-height: 3.35rem; max-width: 100%; padding-inline: clamp(.75rem, 3vw, 1.2rem); gap: .9rem; font-size: 1rem; white-space: normal; }
+.college-match-page { display: grid; align-content: start; gap: 1rem; max-width: 70rem; padding-block: clamp(1.5rem, 4vw, 3rem); }
+.college-match-header { display: grid; gap: .55rem; justify-items: start; }
+.college-match-header h1 { font-size: clamp(1.85rem, 5vw, 3.6rem); letter-spacing: -.035em; }
+.college-match-back { color: var(--muted); font-weight: 700; text-decoration: underline; }
+.college-match-content, .college-match-form, .college-match-results { display: grid; gap: .85rem; }
+
+.college-match-content > p, .college-match-results > p { color: var(--muted); }
+.college-match-content .college-match-error { padding: .55rem .7rem; border-inline-start: 3px solid var(--crux-coral); color: var(--foreground); }
+.college-match-entry { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .7fr); align-items: end; min-width: 0; gap: .65rem; padding: .65rem .8rem .8rem; border: 1px solid var(--border); }
+.college-match-entry legend { padding-inline: .3rem; font-size: .875rem; font-weight: 750; }
+.college-match-entry label, .college-match-entry select { min-width: 0; }
+.college-match-entry input { width: 100%; min-height: 2.65rem; padding: .45rem .55rem; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--foreground); font: inherit; font-variant-numeric: tabular-nums; }
+.college-match-entry :is(input, select):disabled { color: var(--muted); border-color: var(--divider); }
+.college-match-remove { grid-column: 1 / -1; justify-self: start; }
+.college-match-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; padding-bottom: 3px; }
+.college-match-results { margin-top: .35rem; padding-top: .85rem; border-top: 2px solid var(--border); }
+.college-match-results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.college-match-results input[type="url"] { width: 100%; min-width: 0; padding: .45rem .55rem; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); }
+.college-match-programmes { display: grid; gap: .65rem; }
+.college-match-programmes > li { border: 1px solid var(--border); }
+.college-match-programme-heading { padding: .6rem .8rem; border-bottom: 1px solid var(--border); background: var(--subtle); font-size: 1.05rem; }
+.college-match-programme-heading a { text-decoration: underline; }
+.college-match-result { display: grid; gap: .3rem; padding: .65rem .8rem; font-size: .875rem; }
+.college-match-result + .college-match-result { border-top: 1px solid var(--divider); }
+.college-match-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; }
+.college-match-context a { font-weight: 700; }
+.college-match-status { display: inline-block; padding: .15rem .45rem; border: 1px solid var(--crux-black); color: var(--crux-black); font-weight: 750; }
+.college-match-status[data-match="stronger"] { background: var(--crux-green); }
+.college-match-status[data-match="partial"] { background: var(--crux-yellow); }
+.college-match-pathway { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .3rem 1rem; margin-block: .35rem; }
+.college-match-pathway dt { color: var(--muted); font-size: .8rem; font-weight: 650; }
+.college-match-pathway dd { margin: 0; font-variant-numeric: tabular-nums; }
+.college-match-result summary { width: fit-content; cursor: pointer; text-decoration: underline; }
+.college-match-rounds { margin-top: .35rem; }
+.college-match-rounds li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4.5rem, .45fr) max-content; align-items: baseline; gap: .3rem .65rem; padding-block: .3rem; border-top: 1px solid var(--divider); font-variant-numeric: tabular-nums; }
+@media (max-width: 45rem) {
+  .college-match-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+  .college-match-entry { grid-template-columns: minmax(0, 1fr); }
+  .college-match-rounds li { grid-template-columns: minmax(0, 1fr) max-content; }
+}
 .college-rank-lists { margin-top: .45rem; font-size: .8125rem; }
 .college-rank-lists summary { cursor: pointer; font-weight: 650; }
 .college-rank-lists li { display: flex; justify-content: space-between; gap: .35rem; padding-block: .1rem; font-variant-numeric: tabular-nums; }

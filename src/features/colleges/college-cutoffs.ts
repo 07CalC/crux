@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { catalogSearch } from "../exams/catalog-search";
 import { slugValue } from "../explorer/search";
 import { readCollegeYear } from "./college-cutoffs.server";
 
@@ -17,7 +18,7 @@ const poolFilter = z
 	.optional()
 	.catch(undefined);
 
-export const collegeSearch = z.object({
+export const collegeSearch = catalogSearch.extend({
 	year: year.optional().catch(undefined),
 	counselling: slugValue.optional().catch(undefined),
 	round: id,

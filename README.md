@@ -21,7 +21,7 @@ Coverage will expand as more official datasets are collected and validated. Avai
 
 ### Exam cutoff pages
 
-Each exam has its own Colleges, Counsellings and Cutoffs pages under `/exams/:exam`. Students can browse, search, filter and sort the exam's historical cutoff records across all covered counselling processes.
+Each exam has its own Cutoffs page at `/exams/:exam/cutoffs`. College and counselling pages live under `/inst` and `/cnsls`, where students can browse coverage by exam. Students can browse, search, filter and sort the exam's historical cutoff records across all covered counselling processes.
 
 Filters include:
 
@@ -88,6 +88,6 @@ Missing data must be distinguished from zero values and empty search results. Cr
 
 ## Build
 
-Set `DATABASE_URL` to a PostgreSQL database with applied migrations and imported cutoff records. Run `bun run build` to generate the exam catalog and prerender the public exam pages. Rebuild after publishing new or corrected cutoff data so the pages reflect the new coverage.
+Set `DATABASE_URL` to a PostgreSQL database with applied migrations and imported cutoff records. Run `bun run build` to generate the exam catalog and prerender the public exam, college and counselling pages. Rebuild after publishing new or corrected cutoff data so the pages reflect the new coverage.
 
 The build also writes the local catalog snapshot used by `bun run dev`. Cutoff filtering and pagination use the Worker’s Hyperdrive binding at runtime.

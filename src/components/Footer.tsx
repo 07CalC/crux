@@ -5,7 +5,11 @@ export default function Footer() {
 		<footer className="site-footer">
 			<div className="page-wrap footer-content">
 				<span>Crux · Historical admission cutoffs</span>
-				<Link to="/about">About</Link>
+				<nav aria-label="Footer navigation">
+					<Link to="/inst">Colleges</Link>
+					<Link to="/cnsls">Counsellings</Link>
+					<Link to="/about">About</Link>
+				</nav>
 			</div>
 		</footer>
 	);

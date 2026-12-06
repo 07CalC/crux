@@ -7,9 +7,10 @@ export default {
 			env.ASSETS &&
 			(request.method === "GET" || request.method === "HEAD") &&
 			!url.search &&
-			/^\/exams\/[^/]+\/cutoffs\/?$/.test(url.pathname)
+			(/^(?:\/inst|\/cnsls)(?:\/|$)/.test(url.pathname) ||
+				/^\/exams\/[^/]+\/cutoffs\/?$/.test(url.pathname))
 		) {
-			// A filtered cutoff URL must reach TanStack Start even when the base page has an asset.
+			// Filtered URLs use TanStack Start so prerendered assets cannot mask their search parameters.
 			const asset = await env.ASSETS.fetch(request);
 			if (asset.status !== 404) return asset;
 		}

@@ -27,16 +27,16 @@ export function examPageTitle(page: ExamPageData) {
 		case "overview":
 			return page.exam.name;
 		case "colleges":
-			return `${page.exam.name} colleges`;
+			return page.exam ? `${page.exam.name} colleges` : "Colleges";
 		case "college":
 			return page.college.name;
 		case "programme":
 			return page.programme.name;
 		case "counsellings":
-			return `${page.exam.name} counsellings`;
+			return page.exam ? `${page.exam.name} counsellings` : "Counsellings";
 		case "counselling":
-			return `${page.counselling.name} · ${page.exam.name}`;
+			return page.counselling.name;
 		case "year":
-			return `${page.counselling.name} ${page.year.year} · ${page.exam.name}`;
+			return `${page.counselling.name} ${page.year}`;
 	}
 }

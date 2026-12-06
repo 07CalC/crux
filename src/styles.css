@@ -71,7 +71,8 @@ main { min-height: 65vh; }
 .button.button-accent:hover { background: var(--crux-yellow); box-shadow: 1px 1px var(--shadow); }
 .theme-button { min-width: 4.3rem; }
 .site-footer { border-top: 1px solid var(--divider); margin-top: 4rem; color: var(--muted); font-size: .875rem; }
-.footer-content { display: flex; padding-block: 1.25rem; justify-content: space-between; gap: 1rem; }
+.footer-content { display: flex; flex-wrap: wrap; padding-block: 1.25rem; justify-content: space-between; gap: 1rem; }
+.footer-content nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 .footer-content a, .home > a, .about > a { font-weight: 700; text-decoration: underline; }
 
 .home { display: grid; justify-items: start; align-content: center; min-height: 67vh; gap: 1rem; padding-block: 4rem; }
@@ -127,6 +128,8 @@ main { min-height: 65vh; }
 .catalog-list { width: min(100%, 46rem); border-block: 1px solid var(--divider); }
 .catalog-list li { padding: .45rem .15rem; }
 .catalog-list li + li { border-top: 1px solid var(--divider); }
+.catalog-exam-filter, .catalog-exam-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.catalog-exam-filter select { min-height: 2.65rem; padding-inline: .65rem; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); }
 .catalog-search { width: min(100%, 28rem); }
 .catalog-search input { width: 100%; min-height: 2.65rem; padding-inline: .65rem; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); }
 .college-context { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; color: var(--muted); font-size: .875rem; }
@@ -147,6 +150,45 @@ main { min-height: 65vh; }
 .college-stat-counsellings, .college-counselling-options { display: flex; flex-wrap: wrap; gap: .4rem; }
 .college-cutoffs { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; margin-top: .3rem; }
 .college-cutoffs h2 { font-size: 1.35rem; }
+.college-rank-trends { display: grid; gap: .65rem; width: 100%; min-width: 0; margin-top: .6rem; }
+.college-rank-trends h2 { font-size: 1.35rem; }
+.college-rank-trends > p { color: var(--muted); }
+.college-rank-trend-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.college-rank-trend-controls label { max-width: 100%; }
+.college-rank-trend-figure { --rank-closing: color-mix(in srgb, var(--crux-blue) 52%, var(--crux-black)); max-width: 56rem; border: 1px solid var(--border); background: var(--surface); }
+.dark .college-rank-trend-figure { --rank-closing: var(--crux-blue); }
+.college-rank-trend-figure figcaption { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: .65rem .9rem 0; font-size: .875rem; }
+.college-rank-trend-figure figcaption span { display: inline-flex; align-items: center; gap: .4rem; }
+.college-rank-trend-figure figcaption i { width: 1.5rem; border-top: 2px solid var(--rank-line); }
+.college-rank-trend-figure figcaption .rank-trend-closing i { border-top-style: dashed; }
+.college-rank-trend-readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .75rem; min-height: 2.2rem; margin: .45rem .9rem .3rem; padding: .35rem .55rem; background: var(--subtle); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.college-rank-trend-plot { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: auto clamp(11rem, 35vw, 17rem) auto; gap: .65rem .5rem; padding: 0 .9rem .65rem; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.college-rank-trend-axis-title { grid-column: 1 / -1; }
+.college-rank-trend-y-axis { position: relative; display: grid; min-width: 2rem; }
+.college-rank-trend-y-axis span { grid-area: 1 / 1; position: relative; align-self: start; transform: translateY(-50%); text-align: right; }
+.college-rank-trend-area { position: relative; }
+.college-rank-trend-area svg, .college-rank-trend-years { position: absolute; inset: 0; width: 100%; height: 100%; }
+.college-rank-trend-years { display: grid; }
+.college-rank-trend-years button { position: relative; min-width: 0; border: 1px solid transparent; }
+.college-rank-trend-years button:focus-visible { outline-offset: -3px; }
+.college-rank-trend-years button[data-active] { border-inline-color: var(--divider); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.college-rank-trend-years button span { position: absolute; top: calc(100% + .25rem); left: 50%; transform: translateX(-50%); }
+.college-rank-trend-x-axis { grid-column: 2; margin-top: 1.1rem; text-align: center; }
+.rank-trend-grid { stroke: var(--divider); }
+.rank-trend-opening { --rank-line: var(--foreground); }
+.rank-trend-closing { --rank-line: var(--rank-closing); }
+.rank-trend-opening line, .rank-trend-closing line { stroke: var(--rank-line); stroke-width: 2; }
+.rank-trend-closing line { stroke-dasharray: 6 4; }
+.rank-trend-marker { position: absolute; width: .6rem; height: .6rem; transform: translate(-50%, -50%); background: var(--rank-line); }
+.rank-trend-marker.rank-trend-opening { border-radius: 50%; }
+.rank-trend-marker.rank-trend-closing { width: .42rem; height: .42rem; }
+@media (max-width: 40rem) {
+  .college-rank-trend-years[data-dense] button:nth-child(even):not(:last-child):not([data-active]):not(:focus-visible) span { visibility: hidden; }
+}
+.college-rank-trend-values summary { width: fit-content; cursor: pointer; font-weight: 700; }
+.college-rank-trend-values table { width: min(100%, 30rem); margin-top: .5rem; font-variant-numeric: tabular-nums; }
+.college-rank-trend-values :is(th, td) { padding: .35rem .5rem; border-bottom: 1px solid var(--divider); text-align: right; }
+.college-rank-trend-values :is(th, td):first-child { text-align: left; }
 .college-counselling-switch { min-width: 0; }
 .college-counselling-switch legend { margin-bottom: .2rem; font-size: .875rem; font-weight: 750; }
 .college-counselling-option { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; padding: .36rem .65rem; border: 2px solid var(--border); background: var(--surface); font-size: .875rem; font-weight: 750; }

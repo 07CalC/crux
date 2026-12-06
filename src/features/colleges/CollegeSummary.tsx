@@ -83,8 +83,9 @@ export function CollegeSummary({
 									<Link
 										className="entity-tag counselling-badge"
 										data-entity={slug}
-										to="/exams/$exam/counsellings/$counselling"
-										params={{ exam: exam.slug, counselling: slug }}
+										to="/cnsls/$counselling"
+										params={{ counselling: slug }}
+										search={{ exam: exam.slug }}
 									>
 										{name}
 									</Link>

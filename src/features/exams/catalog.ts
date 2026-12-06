@@ -10,6 +10,7 @@ export interface CatalogCollege extends CatalogEntry {
 	programmes: CatalogEntry[];
 	coverage: CollegeCoverage[];
 	rankAverages: CollegeRankAverage[];
+	rankTrends?: CollegeRankTrendPool[];
 }
 
 export interface CollegeCoverage extends CatalogEntry {
@@ -20,6 +21,26 @@ export interface CollegeRankAverage {
 	rankList: string;
 	opening: string | null;
 	closing: string | null;
+}
+
+export interface CollegeRankTrendPool {
+	category: string | null;
+	quota: string | null;
+	pwd_status: string | null;
+	seat_pool_attributes: string;
+	series: CollegeRankSeries[];
+}
+
+export interface CollegeRankSeries {
+	gender: string | null;
+	rankList: string;
+	points: CollegeRankPoint[];
+}
+
+export interface CollegeRankPoint {
+	year: number;
+	opening: number | null;
+	closing: number | null;
 }
 
 export interface CatalogRound extends CatalogEntry {

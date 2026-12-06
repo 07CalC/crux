@@ -45,7 +45,7 @@ Provide a separate View or Columns control that lets students select and deselec
 
 ### Examination and counselling discovery
 
-Exams organize discovery and cutoff browsing. Each exam has a section with Colleges, Counsellings and Cutoffs pages. Students can also enter through global search or a shared link to a page within an exam section.
+Exams organize discovery and cutoff browsing. Each exam has an overview and a Cutoffs page. Exam overviews link to the independent college and counselling sections with the exam preselected. Students can also enter through global search or a shared link to a page within an exam section.
 
 Examinations and counselling processes are distinct concepts. JoSAA, for example, uses JEE Advanced ranks for IIT admissions and JEE Main ranks for NITs, IIITs and other participating GFTIs. JEE Main is also used by other counselling processes, including CSAB.
 
@@ -62,7 +62,7 @@ For rank systems where lower is better, a historical closing rank greater than o
 
 ### Institution pages
 
-Every institution with coverage in an exam has a permanent, shareable page in that exam’s section. Show its name, location, institution type, available programmes and historical admission cutoffs for the selected exam.
+Every institution with published coverage has a permanent, shareable page under `/inst`. Students can select any exam covered by that institution. Show its name, location, institution type, available programmes and historical admission cutoffs for the selected exam.
 
 Students can explore all available counselling processes and admission years for that institution within the exam without searching for it repeatedly.
 
@@ -70,9 +70,11 @@ Institution pages focus on admissions data rather than becoming general college 
 
 Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and show the closing cutoff slightly larger and in bold above the opening cutoff in each seat-pool cell. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
 
+Below the cutoff table, show the smallest opening rank and largest closing rank for each year across all programmes, counsellings and rounds. Build the chart data from published values and preserve the selected exam, seat pool, gender and rank list. Default to OPEN, Gender-neutral seats outside the PwD pool when that coverage is available. Let students choose a seat pool and gender, leave gaps for missing years or values, and reveal exact rank values on hover, keyboard focus and tap.
+
 ### Programme pages and historical trends
 
-Each institutional programme with coverage in an exam has a dedicated page in that exam’s section for exploring its cutoff history.
+Each institutional programme with published coverage has a dedicated page under its institution for exploring cutoff history by exam.
 
 Students can compare opening and closing cutoffs across years and rounds using tables and charts. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
 
@@ -96,19 +98,19 @@ Missing data must be distinguished from zero values and empty search results. Cr
 
 ## Website map
 
-Use the following exam-first route structure. Reuse the same page components and explorer logic across sections.
+Keep exam, college and counselling discovery in their own sections. Reuse the cutoff explorer across exams.
 
 ```text
 /
 ├── /exams
 │   └── /:exam
-│       ├── /colleges
-│       │   └── /:institution
-│       │       └── /:programme
-│       ├── /counsellings
-│       │   └── /:counselling
-│       │       └── /:year
 │       └── /cutoffs
+├── /inst
+│   └── /:institution
+│       └── /:programme
+├── /cnsls
+│   └── /:counselling
+│       └── /:year
 ├── /sources
 └── /about
 ```
@@ -117,18 +119,18 @@ Use the following exam-first route structure. Reuse the same page components and
 | --- | --- |
 | `/` | Search-first homepage and discovery entry points |
 | `/exams` | Browse supported examinations |
-| `/exams/:exam` | Exam overview with counselling badges, up to ten colleges ordered by published programme coverage, a link to all colleges, and the Cutoffs action |
-| `/exams/:exam/colleges` | Searchable directory of colleges with coverage for the exam |
-| `/exams/:exam/colleges/:institution` | Institution programmes and cutoffs for the exam |
-| `/exams/:exam/colleges/:institution/:programme` | Institutional programme cutoff history for the exam |
-| `/exams/:exam/counsellings` | Counselling processes that use the exam |
-| `/exams/:exam/counsellings/:counselling` | Counselling overview and covered years for the exam |
-| `/exams/:exam/counsellings/:counselling/:year` | Published rounds and cutoffs for the exam, counselling and year |
+| `/exams/:exam` | Exam overview with counselling badges, up to ten colleges ordered by published programme coverage, a link to its colleges, and the Cutoffs action |
 | `/exams/:exam/cutoffs` | Filterable cutoff explorer for the exam |
+| `/inst` | Searchable college directory with an optional exam filter |
+| `/inst/:institution` | Institution programmes and cutoffs by covered exam |
+| `/inst/:institution/:programme` | Institutional programme cutoff history by exam |
+| `/cnsls` | Counselling directory with an optional exam filter |
+| `/cnsls/:counselling` | Counselling overview with covered exams and years |
+| `/cnsls/:counselling/:year` | Published rounds and cutoffs by exam for a counselling year |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |
 
-Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Keep cutoff browsing inside exam sections. Generate sections and their public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
+Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Preserve legacy exam-scoped college and counselling URLs with permanent redirects that retain the exam and existing query parameters. Generate public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
 
 ## Design philosophy
 
@@ -187,7 +189,7 @@ Use approximately 2px borders, 4px hard offset shadows and 0–4px corner radii 
 
 Keep the global header small with the Crux logo, exam discovery, global search and theme control. Use in-page links for Colleges, Counsellings and Cutoffs throughout the exam section. Secondary links such as About and Sources can live in the footer or a compact menu.
 
-The homepage should immediately explain what Crux does and offer a direct choice of exams with published coverage. Keep college and counselling discovery within the relevant exam. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
+The homepage should immediately explain what Crux does and offer a direct choice of exams with published coverage. Link from exam discovery to the college and counselling directories with relevant exam context. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
 
 ### Explorer layout
 
@@ -276,7 +278,7 @@ Use prefixed random IDs in place of UUIDs. Give each table a stable, distinct pr
 
 ### SEO and rendering
 
-Prerender public exam pages at build time, including the Colleges, Counsellings and Cutoffs pages and their supported detail routes. Build the college, programme, counselling, year and round lists from imported coverage. Serve those lists from the build snapshot. Cutoff filtering and pagination can query the runtime database. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
+Prerender public exam, institution and counselling pages at build time, including the directories, supported detail routes and exam Cutoffs pages. Build the college, programme, counselling, year and round lists from imported coverage. Serve those lists from the build snapshot. Cutoff filtering and pagination can query the runtime database. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
 
 ### Maintainability
 

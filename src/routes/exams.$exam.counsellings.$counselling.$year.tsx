@@ -1,24 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ExamPage } from "../features/exams/ExamPages";
-import { examPageTitle, getExamPage } from "../features/exams/exam-page";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
 	"/exams/$exam/counsellings/$counselling/$year",
 )({
-	loader: ({ params }) =>
-		getExamPage({ data: { ...params, section: "counsellings" } }),
-	head: ({ loaderData }) => ({
-		meta: [
-			{
-				title: loaderData
-					? `${examPageTitle(loaderData)} | Crux`
-					: "Exams | Crux",
-			},
-		],
-	}),
-	component: Page,
+	beforeLoad: ({ params: { exam, ...params }, location }) => {
+		throw redirect({
+			to: "/cnsls/$counselling/$year",
+			params,
+			search: { ...location.search, exam },
+			hash: location.hash,
+			statusCode: 308,
+		});
+	},
 });
-
-function Page() {
-	return <ExamPage page={Route.useLoaderData()} />;
-}

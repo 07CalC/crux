@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { Client } from "pg";
 import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
 
-type CollegeSummary = Pick<CatalogCollege, "coverage" | "rankAverages">;
+type CollegeSummary = Pick<CatalogCollege, "coverage" | "rankAverages" | "rankTrends">;
 
 export async function buildExamCatalog(databaseUrl: string) {
 	const client = new Client({
@@ -115,6 +115,48 @@ export async function buildExamCatalog(databaseUrl: string) {
 		const averagesByCollege = new Map(
 			rankAverages.rows.map(({ exam, college, averages }) => [`${exam}/${college}`, averages]),
 		);
+		const rankTrends = await client.query<{
+			exam: string;
+			college: string;
+			trends: NonNullable<CatalogCollege["rankTrends"]>;
+		}>(`
+			WITH points AS (
+				SELECT examination_slug AS exam, institution_slug AS college,
+					endpoint.rank_list, category, quota, pwd_status,
+					seat_pool_attributes::text AS seat_pool_attributes, gender_pool AS gender,
+					admission_year,
+					min(endpoint.value) FILTER (WHERE endpoint.opening) AS opening,
+					max(endpoint.value) FILTER (WHERE NOT endpoint.opening) AS closing
+				FROM cutoff_details
+				CROSS JOIN LATERAL (VALUES
+					(opening_rank_list, opening_value, true),
+					(closing_rank_list, closing_value, false)
+				) AS endpoint(rank_list, value, opening)
+				WHERE cutoff_kind = 'rank' AND endpoint.rank_list IS NOT NULL AND endpoint.value IS NOT NULL
+				GROUP BY exam, college, endpoint.rank_list, category, quota,
+					pwd_status, seat_pool_attributes::text, gender, admission_year
+			), series AS (
+				SELECT exam, college, rank_list, category, quota, pwd_status, seat_pool_attributes, gender,
+					json_agg(json_build_object('year', admission_year, 'opening', opening, 'closing', closing)
+						ORDER BY admission_year) AS points
+				FROM points
+				GROUP BY exam, college, rank_list, category, quota, pwd_status, seat_pool_attributes, gender
+			), pools AS (
+				SELECT exam, college, category, quota, pwd_status, seat_pool_attributes,
+					json_agg(json_build_object('gender', gender, 'rankList', rank_list, 'points', points)
+						ORDER BY gender, (rank_list = 'crl') DESC, rank_list) AS series
+				FROM series
+				GROUP BY exam, college, category, quota, pwd_status, seat_pool_attributes
+			)
+			SELECT exam, college, json_agg(json_build_object('category', category, 'quota', quota,
+				'pwd_status', pwd_status, 'seat_pool_attributes', seat_pool_attributes, 'series', series)
+				ORDER BY category, quota, pwd_status, seat_pool_attributes) AS trends
+			FROM pools
+			GROUP BY exam, college
+		`);
+		const trendsByCollege = new Map(
+			rankTrends.rows.map(({ exam, college, trends }) => [`${exam}/${college}`, trends]),
+		);
 		exams = catalog.rows.map((exam) => ({
 			...exam,
 			counsellings: counsellings.get(exam.slug) ?? [],
@@ -122,6 +164,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 				...college,
 				coverage: coverageByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 				rankAverages: averagesByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+				rankTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 			})),
 		}));
 		await client.query("COMMIT");
@@ -136,22 +179,24 @@ export async function buildExamCatalog(databaseUrl: string) {
 }
 
 function examPagePaths(exams: CatalogExam[]) {
-	const paths = ["/", "/exams"];
+	const paths = new Set(["/", "/exams", "/inst"]);
 	for (const exam of exams) {
 		const base = `/exams/${encodeURIComponent(exam.slug)}`;
-		paths.push(base, `${base}/colleges`, `${base}/counsellings`, `${base}/cutoffs`);
+		paths.add(base);
+		paths.add(`${base}/cutoffs`);
 		for (const college of exam.colleges) {
-			const collegePath = `${base}/colleges/${encodeURIComponent(college.slug)}`;
-			paths.push(collegePath);
+			const collegePath = `/inst/${encodeURIComponent(college.slug)}`;
+			paths.add(collegePath);
 			for (const programme of college.programmes) {
-				paths.push(`${collegePath}/${encodeURIComponent(programme.slug)}`);
+				paths.add(`${collegePath}/${encodeURIComponent(programme.slug)}`);
 			}
 		}
 		for (const counselling of exam.counsellings) {
-			const counsellingPath = `${base}/counsellings/${encodeURIComponent(counselling.slug)}`;
-			paths.push(counsellingPath);
-			for (const year of counselling.years) paths.push(`${counsellingPath}/${year.year}`);
+			paths.add("/cnsls");
+			const counsellingPath = `/cnsls/${encodeURIComponent(counselling.slug)}`;
+			paths.add(counsellingPath);
+			for (const year of counselling.years) paths.add(`${counsellingPath}/${year.year}`);
 		}
 	}
-	return paths.map((path) => ({ path }));
+	return Array.from(paths, (path) => ({ path }));
 }

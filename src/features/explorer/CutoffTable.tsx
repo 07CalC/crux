@@ -24,8 +24,9 @@ export function CutoffTable({
 				<>
 					<Link
 						className="record-link"
-						to="/exams/$exam/colleges/$institution"
-						params={{ exam, institution: row.institution_slug }}
+						to="/inst/$institution"
+						params={{ institution: row.institution_slug }}
+						search={{ exam }}
 					>
 						{row.institution_name}
 					</Link>
@@ -45,12 +46,12 @@ export function CutoffTable({
 			cell: ({ row: { original: row } }) => (
 				<Link
 					className="record-link"
-					to="/exams/$exam/colleges/$institution/$programme"
+					to="/inst/$institution/$programme"
 					params={{
-						exam,
 						institution: row.institution_slug,
 						programme: row.programme_slug,
 					}}
+					search={{ exam }}
 				>
 					{row.programme_name}
 				</Link>

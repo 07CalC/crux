@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { NotFoundState } from "../../components/NotFoundState";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
+import { CollegeRankTrends } from "../colleges/CollegeRankTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
 import type { CatalogEntry } from "./catalog";
@@ -83,22 +84,31 @@ function ExamPageContent({
 }: {
 	page: Exclude<ExamPageData, { kind: "overview" }>;
 }) {
-	if (page.kind === "exams") return <ExamLinks exams={page.exams} />;
-	const params = { exam: page.exam.slug };
-
 	switch (page.kind) {
+		case "exams":
+			return <ExamLinks exams={page.exams} />;
 		case "exam":
 			return null;
 		case "colleges":
-			return <CollegeDirectory page={page} />;
+			return (
+				<>
+					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
+					<CollegeDirectory page={page} />
+				</>
+			);
 		case "college":
 			return (
 				<>
 					<CollegeContext college={page.college} />
+					<ExamFilter exam={page.exam} exams={page.exams} />
 					<CollegeSummary exam={page.exam} college={page.college} />
 					<CollegeCutoffs
 						key={`${page.exam.slug}/${page.college.slug}`}
 						exam={page.exam}
+						college={page.college}
+					/>
+					<CollegeRankTrends
+						key={`rank-trends/${page.exam.slug}/${page.college.slug}`}
 						college={page.college}
 					/>
 				</>
@@ -107,61 +117,77 @@ function ExamPageContent({
 			return (
 				<>
 					<Link
-						to="/exams/$exam/colleges/$institution"
-						params={{ ...params, institution: page.college.slug }}
+						to="/inst/$institution"
+						params={{ institution: page.college.slug }}
+						search={{ exam: page.exam.slug }}
 					>
 						{page.college.name}
 					</Link>
-					<Link
-						className="button"
-						to="/exams/$exam/cutoffs"
-						params={params}
-						search={{
-							institution: page.college.slug,
-							programme: page.programme.slug,
-						}}
-					>
-						View cutoffs
-					</Link>
+					<ul className="catalog-list">
+						{page.exams.map((exam) => (
+							<li key={exam.slug}>
+								<Link
+									to="/exams/$exam/cutoffs"
+									params={{ exam: exam.slug }}
+									search={{
+										institution: page.college.slug,
+										programme: page.programme.slug,
+									}}
+								>
+									{exam.name} cutoffs
+								</Link>
+							</li>
+						))}
+					</ul>
 				</>
 			);
 		case "counsellings":
 			return (
-				<ul className="catalog-list">
-					{page.counsellings.map((item) => (
-						<li key={item.slug}>
-							<Link
-								to="/exams/$exam/counsellings/$counselling"
-								params={{ ...params, counselling: item.slug }}
-							>
-								{item.name}
-							</Link>
-						</li>
-					))}
-				</ul>
+				<>
+					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
+					<ul className="catalog-list">
+						{page.counsellings.map((item) => (
+							<li key={item.slug}>
+								<Link
+									to="/cnsls/$counselling"
+									params={{ counselling: item.slug }}
+									search={{ exam: page.exam?.slug }}
+								>
+									{item.name}
+								</Link>
+							</li>
+						))}
+					</ul>
+				</>
 			);
 		case "counselling":
 			return (
 				<>
-					<Link
-						className="button"
-						to="/exams/$exam/cutoffs"
-						params={params}
-						search={{ counselling: page.counselling.slug }}
-					>
-						View cutoffs
-					</Link>
+					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
+					<ul className="catalog-list">
+						{(page.exam ? [page.exam] : page.exams).map((exam) => (
+							<li key={exam.slug}>
+								<Link
+									to="/exams/$exam/cutoffs"
+									params={{ exam: exam.slug }}
+									search={{ counselling: page.counselling.slug }}
+								>
+									{exam.name} cutoffs
+								</Link>
+							</li>
+						))}
+					</ul>
 					<h2>Admission years</h2>
 					<ul className="catalog-list">
-						{page.counselling.years.map((year) => (
+						{page.years.map((year) => (
 							<li key={year}>
 								<Link
-									to="/exams/$exam/counsellings/$counselling/$year"
+									to="/cnsls/$counselling/$year"
 									params={{
-										...params,
 										counselling: page.counselling.slug,
 										year: String(year),
 									}}
+									search={{ exam: page.exam?.slug }}
 								>
 									{year}
 								</Link>
@@ -174,28 +200,74 @@ function ExamPageContent({
 			return (
 				<>
 					<Link
-						className="button"
-						to="/exams/$exam/cutoffs"
-						params={params}
-						search={{
-							counselling: page.counselling.slug,
-							year: page.year.year,
-						}}
+						to="/cnsls/$counselling"
+						params={{ counselling: page.counselling.slug }}
+						search={{ exam: page.exam?.slug }}
 					>
-						View cutoffs
+						All admission years
 					</Link>
+					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
 					<h2>Published rounds</h2>
-					<ul className="catalog-list">
-						{page.year.rounds.map((round) => (
-							<li key={`${round.track}:${round.slug}`}>
-								{round.name}
-								{round.track === "main" ? "" : ` · ${label(round.track)}`}
-							</li>
-						))}
-					</ul>
+					{page.datasets.map(({ exam, rounds }) => (
+						<section key={exam.slug}>
+							<h3>{exam.name}</h3>
+							<ul className="catalog-list">
+								{rounds.map((round) => (
+									<li key={`${round.track}:${round.slug}`}>
+										{round.name}
+										{round.track === "main" ? "" : ` · ${label(round.track)}`}
+									</li>
+								))}
+							</ul>
+							<Link
+								className="button"
+								to="/exams/$exam/cutoffs"
+								params={{ exam: exam.slug }}
+								search={{ counselling: page.counselling.slug, year: page.year }}
+							>
+								View {exam.name} cutoffs
+							</Link>
+						</section>
+					))}
 				</>
 			);
 	}
+}
+
+function ExamFilter({
+	exam,
+	exams,
+	allowAll = false,
+}: {
+	exam?: CatalogEntry;
+	exams: CatalogEntry[];
+	allowAll?: boolean;
+}) {
+	if (!exams.length) return null;
+	if (!allowAll && exams.length === 1) return <p>{exams[0]?.name}</p>;
+
+	return (
+		<form method="get" className="catalog-exam-filter">
+			<label>
+				Exam
+				<select
+					name="exam"
+					key={exam?.slug ?? ""}
+					defaultValue={exam?.slug ?? ""}
+				>
+					{allowAll && <option value="">All exams</option>}
+					{exams.map(({ slug, name }) => (
+						<option key={slug} value={slug}>
+							{name}
+						</option>
+					))}
+				</select>
+			</label>
+			<button className="button" type="submit">
+				Apply
+			</button>
+		</form>
+	);
 }
 
 function ExamOverview({
@@ -220,8 +292,9 @@ function ExamOverview({
 									<Link
 										className="entity-tag counselling-badge"
 										data-entity={counselling.slug}
-										to="/exams/$exam/counsellings/$counselling"
-										params={{ ...params, counselling: counselling.slug }}
+										to="/cnsls/$counselling"
+										params={{ counselling: counselling.slug }}
+										search={params}
 									>
 										{counselling.name}
 									</Link>
@@ -240,7 +313,7 @@ function ExamOverview({
 						<h2 id="exam-colleges">Colleges</h2>
 						<p>Most programmes with published cutoffs</p>
 					</div>
-					<Link className="button" to="/exams/$exam/colleges" params={params}>
+					<Link className="button" to="/inst" search={params}>
 						See all {page.collegeCount.toLocaleString("en-IN")} colleges
 					</Link>
 				</div>
@@ -248,8 +321,9 @@ function ExamOverview({
 					{page.colleges.map((college) => (
 						<li key={college.slug}>
 							<Link
-								to="/exams/$exam/colleges/$institution"
-								params={{ ...params, institution: college.slug }}
+								to="/inst/$institution"
+								params={{ institution: college.slug }}
+								search={params}
 							>
 								<span className="exam-overview-college-name">
 									{college.name}
@@ -329,8 +403,9 @@ function CollegeDirectory({ page }: { page: CollegeDirectoryPage }) {
 					{colleges.map((college) => (
 						<li key={college.slug}>
 							<Link
-								to="/exams/$exam/colleges/$institution"
-								params={{ exam: page.exam.slug, institution: college.slug }}
+								to="/inst/$institution"
+								params={{ institution: college.slug }}
+								search={{ exam: page.exam?.slug }}
 							>
 								{college.name}
 							</Link>

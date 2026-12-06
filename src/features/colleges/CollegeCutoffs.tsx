@@ -11,28 +11,13 @@ import {
 	poolNotApplicable,
 } from "./college-cutoffs";
 import type { CollegeCutoff } from "./college-cutoffs.server";
+import { seatPoolLabel } from "./college-seat-pool";
 
-const route = getRouteApi("/exams/$exam/colleges/$institution/");
+const route = getRouteApi("/inst/$institution/");
 
 interface YearResult {
 	year: number;
 	rows?: CollegeCutoff[];
-}
-
-function seatPoolLabel(row: CollegeCutoff) {
-	const parts = [row.category, row.pwd_status]
-		.filter((value): value is string => value !== null)
-		.map(label);
-	const attributes: Record<string, unknown> = JSON.parse(
-		row.seat_pool_attributes,
-	);
-	for (const [key, value] of Object.entries(attributes)) {
-		if (value === null) continue;
-		const display =
-			typeof value === "string" ? label(value) : JSON.stringify(value);
-		parts.push(`${label(key.replaceAll("_", "-"))} ${display}`);
-	}
-	return parts.join(" · ") || "Cutoffs";
 }
 
 function selectPoolValue(
@@ -423,8 +408,9 @@ function ProgrammeMatrix({
 								id={`programme-${slug}`}
 							>
 								<Link
-									to="/exams/$exam/colleges/$institution/$programme"
-									params={{ exam, institution, programme: slug }}
+									to="/inst/$institution/$programme"
+									params={{ institution, programme: slug }}
+									search={{ exam }}
 								>
 									{programme.name}
 								</Link>

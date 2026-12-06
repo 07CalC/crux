@@ -11,10 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as CnslsIndexRouteImport } from './routes/cnsls.index'
 import { Route as ExamsIndexRouteImport } from './routes/exams.index'
 import { Route as ExamsExamRouteImport } from './routes/exams.$exam'
+import { Route as InstIndexRouteImport } from './routes/inst.index'
+import { Route as CnslsCounsellingIndexRouteImport } from './routes/cnsls.$counselling.index'
+import { Route as CnslsCounsellingYearRouteImport } from './routes/cnsls.$counselling.$year'
 import { Route as ExamsExamIndexRouteImport } from './routes/exams.$exam.index'
 import { Route as ExamsExamCutoffsRouteImport } from './routes/exams.$exam.cutoffs'
+import { Route as InstInstitutionIndexRouteImport } from './routes/inst.$institution.index'
+import { Route as InstInstitutionProgrammeRouteImport } from './routes/inst.$institution.$programme'
 import { Route as ExamsExamCollegesIndexRouteImport } from './routes/exams.$exam.colleges.index'
 import { Route as ExamsExamCounsellingsIndexRouteImport } from './routes/exams.$exam.counsellings.index'
 import { Route as ExamsExamCollegesInstitutionIndexRouteImport } from './routes/exams.$exam.colleges.$institution.index'
@@ -32,6 +38,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CnslsIndexRoute = CnslsIndexRouteImport.update({
+  id: '/cnsls/',
+  path: '/cnsls/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamsIndexRoute = ExamsIndexRouteImport.update({
   id: '/exams/',
   path: '/exams/',
@@ -40,6 +51,21 @@ const ExamsIndexRoute = ExamsIndexRouteImport.update({
 const ExamsExamRoute = ExamsExamRouteImport.update({
   id: '/exams/$exam',
   path: '/exams/$exam',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstIndexRoute = InstIndexRouteImport.update({
+  id: '/inst/',
+  path: '/inst/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CnslsCounsellingIndexRoute = CnslsCounsellingIndexRouteImport.update({
+  id: '/cnsls/$counselling/',
+  path: '/cnsls/$counselling/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CnslsCounsellingYearRoute = CnslsCounsellingYearRouteImport.update({
+  id: '/cnsls/$counselling/$year',
+  path: '/cnsls/$counselling/$year',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExamsExamIndexRoute = ExamsExamIndexRouteImport.update({
@@ -52,6 +78,17 @@ const ExamsExamCutoffsRoute = ExamsExamCutoffsRouteImport.update({
   path: '/cutoffs',
   getParentRoute: () => ExamsExamRoute,
 } as any)
+const InstInstitutionIndexRoute = InstInstitutionIndexRouteImport.update({
+  id: '/inst/$institution/',
+  path: '/inst/$institution/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstInstitutionProgrammeRoute =
+  InstInstitutionProgrammeRouteImport.update({
+    id: '/inst/$institution/$programme',
+    path: '/inst/$institution/$programme',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ExamsExamCollegesIndexRoute = ExamsExamCollegesIndexRouteImport.update({
   id: '/colleges/',
   path: '/colleges/',
@@ -92,9 +129,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/cnsls/': typeof CnslsIndexRoute
   '/exams/': typeof ExamsIndexRoute
+  '/inst/': typeof InstIndexRoute
+  '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
   '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/inst/$institution/$programme': typeof InstInstitutionProgrammeRoute
+  '/cnsls/$counselling/': typeof CnslsCounsellingIndexRoute
   '/exams/$exam/': typeof ExamsExamIndexRoute
+  '/inst/$institution/': typeof InstInstitutionIndexRoute
   '/exams/$exam/colleges/': typeof ExamsExamCollegesIndexRoute
   '/exams/$exam/counsellings/': typeof ExamsExamCounsellingsIndexRoute
   '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
@@ -105,9 +148,15 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/cnsls': typeof CnslsIndexRoute
   '/exams': typeof ExamsIndexRoute
+  '/inst': typeof InstIndexRoute
+  '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
   '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/inst/$institution/$programme': typeof InstInstitutionProgrammeRoute
+  '/cnsls/$counselling': typeof CnslsCounsellingIndexRoute
   '/exams/$exam': typeof ExamsExamIndexRoute
+  '/inst/$institution': typeof InstInstitutionIndexRoute
   '/exams/$exam/colleges': typeof ExamsExamCollegesIndexRoute
   '/exams/$exam/counsellings': typeof ExamsExamCounsellingsIndexRoute
   '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
@@ -120,9 +169,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/cnsls/': typeof CnslsIndexRoute
   '/exams/': typeof ExamsIndexRoute
+  '/inst/': typeof InstIndexRoute
+  '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
   '/exams/$exam/cutoffs': typeof ExamsExamCutoffsRoute
+  '/inst/$institution/$programme': typeof InstInstitutionProgrammeRoute
+  '/cnsls/$counselling/': typeof CnslsCounsellingIndexRoute
   '/exams/$exam/': typeof ExamsExamIndexRoute
+  '/inst/$institution/': typeof InstInstitutionIndexRoute
   '/exams/$exam/colleges/': typeof ExamsExamCollegesIndexRoute
   '/exams/$exam/counsellings/': typeof ExamsExamCounsellingsIndexRoute
   '/exams/$exam/colleges/$institution/$programme': typeof ExamsExamCollegesInstitutionProgrammeRoute
@@ -136,9 +191,15 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/exams/$exam'
+    | '/cnsls/'
     | '/exams/'
+    | '/inst/'
+    | '/cnsls/$counselling/$year'
     | '/exams/$exam/cutoffs'
+    | '/inst/$institution/$programme'
+    | '/cnsls/$counselling/'
     | '/exams/$exam/'
+    | '/inst/$institution/'
     | '/exams/$exam/colleges/'
     | '/exams/$exam/counsellings/'
     | '/exams/$exam/colleges/$institution/$programme'
@@ -149,9 +210,15 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/cnsls'
     | '/exams'
+    | '/inst'
+    | '/cnsls/$counselling/$year'
     | '/exams/$exam/cutoffs'
+    | '/inst/$institution/$programme'
+    | '/cnsls/$counselling'
     | '/exams/$exam'
+    | '/inst/$institution'
     | '/exams/$exam/colleges'
     | '/exams/$exam/counsellings'
     | '/exams/$exam/colleges/$institution/$programme'
@@ -163,9 +230,15 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/exams/$exam'
+    | '/cnsls/'
     | '/exams/'
+    | '/inst/'
+    | '/cnsls/$counselling/$year'
     | '/exams/$exam/cutoffs'
+    | '/inst/$institution/$programme'
+    | '/cnsls/$counselling/'
     | '/exams/$exam/'
+    | '/inst/$institution/'
     | '/exams/$exam/colleges/'
     | '/exams/$exam/counsellings/'
     | '/exams/$exam/colleges/$institution/$programme'
@@ -178,7 +251,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ExamsExamRoute: typeof ExamsExamRouteWithChildren
+  CnslsIndexRoute: typeof CnslsIndexRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
+  InstIndexRoute: typeof InstIndexRoute
+  CnslsCounsellingYearRoute: typeof CnslsCounsellingYearRoute
+  InstInstitutionProgrammeRoute: typeof InstInstitutionProgrammeRoute
+  CnslsCounsellingIndexRoute: typeof CnslsCounsellingIndexRoute
+  InstInstitutionIndexRoute: typeof InstInstitutionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -197,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cnsls/': {
+      id: '/cnsls/'
+      path: '/cnsls'
+      fullPath: '/cnsls/'
+      preLoaderRoute: typeof CnslsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/exams/': {
       id: '/exams/'
       path: '/exams'
@@ -209,6 +295,27 @@ declare module '@tanstack/react-router' {
       path: '/exams/$exam'
       fullPath: '/exams/$exam'
       preLoaderRoute: typeof ExamsExamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inst/': {
+      id: '/inst/'
+      path: '/inst'
+      fullPath: '/inst/'
+      preLoaderRoute: typeof InstIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cnsls/$counselling/': {
+      id: '/cnsls/$counselling/'
+      path: '/cnsls/$counselling'
+      fullPath: '/cnsls/$counselling/'
+      preLoaderRoute: typeof CnslsCounsellingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cnsls/$counselling/$year': {
+      id: '/cnsls/$counselling/$year'
+      path: '/cnsls/$counselling/$year'
+      fullPath: '/cnsls/$counselling/$year'
+      preLoaderRoute: typeof CnslsCounsellingYearRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/exams/$exam/': {
@@ -224,6 +331,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/exams/$exam/cutoffs'
       preLoaderRoute: typeof ExamsExamCutoffsRouteImport
       parentRoute: typeof ExamsExamRoute
+    }
+    '/inst/$institution/': {
+      id: '/inst/$institution/'
+      path: '/inst/$institution'
+      fullPath: '/inst/$institution/'
+      preLoaderRoute: typeof InstInstitutionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inst/$institution/$programme': {
+      id: '/inst/$institution/$programme'
+      path: '/inst/$institution/$programme'
+      fullPath: '/inst/$institution/$programme'
+      preLoaderRoute: typeof InstInstitutionProgrammeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/exams/$exam/colleges/': {
       id: '/exams/$exam/colleges/'
@@ -304,7 +425,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ExamsExamRoute: ExamsExamRouteWithChildren,
+  CnslsIndexRoute: CnslsIndexRoute,
   ExamsIndexRoute: ExamsIndexRoute,
+  InstIndexRoute: InstIndexRoute,
+  CnslsCounsellingYearRoute: CnslsCounsellingYearRoute,
+  InstInstitutionProgrammeRoute: InstInstitutionProgrammeRoute,
+  CnslsCounsellingIndexRoute: CnslsCounsellingIndexRoute,
+  InstInstitutionIndexRoute: InstInstitutionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

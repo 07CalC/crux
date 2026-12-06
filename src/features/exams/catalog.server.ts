@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { notFound } from "@tanstack/react-router";
-import type { CatalogExam } from "./catalog";
+import type { CatalogCollege, CatalogEntry, CatalogExam } from "./catalog";
 
 const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
 	eager: true,
@@ -16,6 +16,9 @@ export function readExamPage(input: {
 	counselling?: string;
 	year?: string;
 }) {
+	if (input.section === "colleges") return readCollegePage(input);
+	if (input.section === "counsellings") return readCounsellingPage(input);
+
 	if (!input.exam) {
 		return {
 			kind: "exams" as const,
@@ -62,74 +65,151 @@ export function readExamPage(input: {
 		};
 	}
 
-	if (input.section === "colleges") {
-		if (!input.institution) {
-			return {
-				kind: "colleges" as const,
-				exam,
-				colleges: record.colleges.map(({ slug, name, type, city, region }) => ({
-					slug,
-					name,
-					type,
-					city,
-					region,
-				})),
-			};
-		}
-		const college = record.colleges.find(
-			(item) => item.slug === input.institution,
+	return { kind: "exam" as const, exam };
+}
+
+function identity({ slug, name }: CatalogEntry) {
+	return { slug, name };
+}
+
+function collegeIdentity({ slug, name, type, city, region }: CatalogCollege) {
+	return { slug, name, type, city, region };
+}
+
+function directoryExams(exam: string | undefined, exams: CatalogExam[]) {
+	const selected = exams.find(({ slug }) => slug === exam);
+	if (exam && !selected) throw notFound();
+	return {
+		selected: selected ? [selected] : exams,
+		exam: selected ? identity(selected) : undefined,
+		exams: exams.map(identity),
+	};
+}
+
+function readCollegePage(input: {
+	exam?: string;
+	institution?: string;
+	programme?: string;
+}) {
+	if (!input.institution) {
+		const { selected, exam, exams } = directoryExams(input.exam, catalog);
+		const colleges = new Map(
+			selected.flatMap(({ colleges }) =>
+				colleges.map(
+					(college) => [college.slug, collegeIdentity(college)] as const,
+				),
+			),
 		);
-		if (!college) throw notFound();
-		if (!input.programme) return { kind: "college" as const, exam, college };
+		return {
+			kind: "colleges" as const,
+			exam,
+			exams,
+			colleges: [...colleges.values()].sort(compareNames),
+		};
+	}
+
+	const coverage = catalog.flatMap((entry) => {
+		const college = entry.colleges.find(
+			({ slug }) => slug === input.institution,
+		);
+		if (!college) return [];
 		const programme = college.programmes.find(
-			(item) => item.slug === input.programme,
+			({ slug }) => slug === input.programme,
 		);
-		if (!programme) throw notFound();
+		if (input.programme && !programme) return [];
+		return [{ exam: identity(entry), college, programme }];
+	});
+	const selected = input.exam
+		? coverage.find(({ exam }) => exam.slug === input.exam)
+		: coverage[0];
+	if (!selected) throw notFound();
+
+	const { college, exam, programme } = selected;
+	const exams = coverage.map((entry) => entry.exam);
+	if (programme) {
 		return {
 			kind: "programme" as const,
 			exam,
-			college: { slug: college.slug, name: college.name },
+			exams,
+			college: identity(college),
 			programme,
 		};
 	}
+	return { kind: "college" as const, exam, exams, college };
+}
 
-	if (input.section === "counsellings") {
-		if (!input.counselling) {
-			return {
-				kind: "counsellings" as const,
-				exam,
-				counsellings: record.counsellings.map(({ slug, name }) => ({
-					slug,
-					name,
-				})),
-			};
-		}
-		const counselling = record.counsellings.find(
-			(item) => item.slug === input.counselling,
+function readCounsellingPage(input: {
+	exam?: string;
+	counselling?: string;
+	year?: string;
+}) {
+	if (!input.counselling) {
+		const { selected, exam, exams } = directoryExams(
+			input.exam,
+			catalog.filter(({ counsellings }) => counsellings.length > 0),
 		);
-		if (!counselling) throw notFound();
-		if (!input.year) {
-			return {
-				kind: "counselling" as const,
-				exam,
-				counselling: {
-					slug: counselling.slug,
-					name: counselling.name,
-					years: counselling.years.map(({ year }) => year),
-				},
-			};
-		}
-		const year = counselling.years.find(
-			(item) => String(item.year) === input.year,
+		const counsellings = new Map(
+			selected.flatMap(({ counsellings }) =>
+				counsellings.map((item) => [item.slug, identity(item)] as const),
+			),
 		);
-		if (!year) throw notFound();
 		return {
-			kind: "year" as const,
+			kind: "counsellings" as const,
 			exam,
-			counselling: { slug: counselling.slug, name: counselling.name },
-			year,
+			exams,
+			counsellings: [...counsellings.values()].sort(compareNames),
 		};
 	}
 
-	return { kind: "exam" as const, exam };
+	const coverage = catalog.flatMap((entry) => {
+		const counselling = entry.counsellings.find(
+			({ slug }) => slug === input.counselling,
+		);
+		if (!counselling) return [];
+		const years = input.year
+			? counselling.years.filter(({ year }) => String(year) === input.year)
+			: counselling.years;
+		return years.length
+			? [{ exam: identity(entry), counselling: identity(counselling), years }]
+			: [];
+	});
+	const first = coverage[0];
+	const selected = input.exam
+		? coverage.filter(({ exam }) => exam.slug === input.exam)
+		: coverage;
+	if (!first || !selected.length) throw notFound();
+
+	const exam = input.exam ? selected[0]?.exam : undefined;
+	const exams = coverage.map((entry) => entry.exam);
+	if (input.year) {
+		return {
+			kind: "year" as const,
+			exam,
+			exams,
+			counselling: first.counselling,
+			year: Number(input.year),
+			datasets: selected.map(({ exam, years }) => ({
+				exam,
+				rounds: years[0]?.rounds ?? [],
+			})),
+		};
+	}
+	return {
+		kind: "counselling" as const,
+		exam,
+		exams,
+		counselling: first.counselling,
+		years: [
+			...new Set(
+				selected.flatMap(({ years }) => years.map(({ year }) => year)),
+			),
+		].sort((a, b) => b - a),
+	};
+}
+
+function compareNames(left: CatalogEntry, right: CatalogEntry) {
+	return (
+		left.name.localeCompare(right.name, "en-IN") ||
+		left.slug.localeCompare(right.slug, "en-IN")
+	);
 }

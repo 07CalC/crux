@@ -445,9 +445,14 @@ function CollegeCutoffCell({ cutoff }: { cutoff?: CollegeCutoff }) {
 					</span>
 					<CutoffValue
 						value={cutoff[`${end}_value`]}
+						rankList={cutoff[`${end}_rank_list`]}
 						kind={cutoff.cutoff_kind}
 						scale={cutoff.max_marks}
-						showRankList={false}
+						showRankList={
+							end === "closing" ||
+							cutoff.closing_value === null ||
+							cutoff.opening_rank_list !== cutoff.closing_rank_list
+						}
 					/>
 				</span>
 			))}

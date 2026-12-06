@@ -66,9 +66,13 @@ Every institution with published coverage has a permanent, shareable page under 
 
 Students can explore all available counselling processes and admission years for that institution within the exam without searching for it repeatedly.
 
+Derive institution coverage, cutoff values, metric types and endpoint rank lists from the imported database. Discover exam and counselling relationships through published records. Choose the primary summary rank list by the number of matching published closing values and the default chart rank list by the number of years with data.
+
+For college summaries and trends, group equivalent quota spellings such as CSAB's Home State and HS. Preserve the published quota keys in imported records and keep different seat categories, genders and rank lists separate.
+
 Institution pages focus on admissions data rather than becoming general college profiles.
 
-Show average opening and closing rank by compatible rank list, the number of programmes with published cutoffs, and the institution’s covered counselling processes. Compute the averages from published values across all covered years, rounds and counsellings for the selected exam. Give programmes their own rows and show the closing cutoff slightly larger and in bold above the opening cutoff in each seat-pool cell. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
+Show the lowest and highest published closing ranks for OPEN, non-PwD, All India seats in the latest covered year for the selected exam. Use all gender pools and keep rank lists separate. Also show the number of programmes with published cutoffs and the institution’s covered counselling processes. Give programmes their own rows and show the closing cutoff slightly larger and in bold above the opening cutoff in each seat-pool cell. Use gender and quota as filters, defaulting to Gender-neutral and All India when available. Fetch one institution, exam and year at a time. Apply the single counselling switch, round, gender, quota, seat pool and programme search in the browser against the loaded year.
 
 Below the cutoff table, show the smallest opening rank and largest closing rank for each year across all programmes, counsellings and rounds. Build the chart data from published values and preserve the selected exam, seat pool, gender and rank list. Default to OPEN, Gender-neutral seats outside the PwD pool when that coverage is available. Let students choose a seat pool and gender, leave gaps for missing years or values, and reveal exact rank values on hover, keyboard focus and tap.
 

@@ -9,7 +9,7 @@ export interface CatalogCollege extends CatalogEntry {
 	region: string | null;
 	programmes: CatalogEntry[];
 	coverage: CollegeCoverage[];
-	rankAverages: CollegeRankAverage[];
+	closingRankExtremes?: CollegeClosingRankExtremes[];
 	rankTrends?: CollegeRankTrendPool[];
 }
 
@@ -17,10 +17,10 @@ export interface CollegeCoverage extends CatalogEntry {
 	year: number;
 }
 
-export interface CollegeRankAverage {
+export interface CollegeClosingRankExtremes {
 	rankList: string;
-	opening: string | null;
-	closing: string | null;
+	lowest: string;
+	highest: string;
 }
 
 export interface CollegeRankTrendPool {

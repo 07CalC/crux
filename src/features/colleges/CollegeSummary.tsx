@@ -2,26 +2,21 @@ import { Link } from "@tanstack/react-router";
 import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
 import { label } from "../explorer/labels";
 
-function AverageRank({
+function ClosingRank({
 	ranks,
 	boundary,
 }: {
-	ranks: CatalogCollege["rankAverages"];
-	boundary: "opening" | "closing";
+	ranks: NonNullable<CatalogCollege["closingRankExtremes"]>;
+	boundary: "lowest" | "highest";
 }) {
-	const values = ranks.flatMap((rank) => {
-		const value = rank[boundary];
-		return value === null ? [] : [{ rankList: rank.rankList, value }];
-	});
-	const [first, ...rest] = values;
+	const [first, ...rest] = ranks;
 	const format = (value: string) =>
-		Number(value).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-	if (!first)
-		return <span className="college-stat-note">No published ranks</span>;
+		Number(value).toLocaleString("en-IN", { maximumFractionDigits: 20 });
+	if (!first) return <span className="college-stat-note">Unavailable</span>;
 
 	return (
 		<>
-			<strong className="college-stat-value">{format(first.value)}</strong>
+			<strong className="college-stat-value">{format(first[boundary])}</strong>
 			<span className="college-stat-note">{label(first.rankList)}</span>
 			{rest.length > 0 && (
 				<details className="college-rank-lists">
@@ -30,7 +25,7 @@ function AverageRank({
 						{rest.map((row) => (
 							<li key={row.rankList}>
 								<span>{label(row.rankList)}</span>
-								<strong>{format(row.value)}</strong>
+								<strong>{format(row[boundary])}</strong>
 							</li>
 						))}
 					</ul>
@@ -47,6 +42,8 @@ export function CollegeSummary({
 	exam: CatalogEntry;
 	college: CatalogCollege;
 }) {
+	const latestYear = college.coverage[0]?.year;
+	const ranks = college.closingRankExtremes ?? [];
 	const counsellings = new Map(
 		college.coverage.map(({ slug, name }) => [slug, name]),
 	);
@@ -55,15 +52,15 @@ export function CollegeSummary({
 		<section className="college-summary" aria-label="College summary">
 			<dl className="college-stats">
 				<div className="college-stat">
-					<dt>Average opening rank</dt>
+					<dt>Lowest closing rank</dt>
 					<dd>
-						<AverageRank ranks={college.rankAverages} boundary="opening" />
+						<ClosingRank ranks={ranks} boundary="lowest" />
 					</dd>
 				</div>
 				<div className="college-stat">
-					<dt>Average closing rank</dt>
+					<dt>Highest closing rank</dt>
 					<dd>
-						<AverageRank ranks={college.rankAverages} boundary="closing" />
+						<ClosingRank ranks={ranks} boundary="highest" />
 					</dd>
 				</div>
 				<div className="college-stat">
@@ -95,10 +92,12 @@ export function CollegeSummary({
 					</dd>
 				</div>
 			</dl>
-			<p className="college-stat-note">
-				Rank averages use published values across all covered years, rounds and
-				counsellings, grouped by rank list.
-			</p>
+			{latestYear !== undefined && (
+				<p className="college-stat-note">
+					Closing ranks for {latestYear} · OPEN · non-PwD · All India · All
+					gender pools
+				</p>
+			)}
 		</section>
 	);
 }

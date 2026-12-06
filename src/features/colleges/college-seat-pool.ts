@@ -5,8 +5,13 @@ export function seatPoolLabel(row: {
 	pwd_status: string | null;
 	seat_pool_attributes: string;
 }) {
-	const parts = row.category === null ? [] : [label(row.category)];
-	if (row.pwd_status === "pwd") parts.push(label(row.pwd_status));
+	const category = [
+		row.category ? label(row.category) : null,
+		row.pwd_status === "pwd" ? "(PwD)" : null,
+	]
+		.filter(Boolean)
+		.join(" ");
+	const parts = category ? [category] : [];
 	const attributes: Record<string, unknown> = JSON.parse(
 		row.seat_pool_attributes,
 	);

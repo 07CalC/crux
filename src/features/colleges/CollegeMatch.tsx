@@ -5,6 +5,7 @@ import { CutoffValue } from "../explorer/CutoffValue";
 import { label } from "../explorer/labels";
 import {
 	type CollegeMatch as Match,
+	matchPageSize,
 	maxMatchEntries,
 	type MatchEntry,
 	type MatchOption,
@@ -23,9 +24,10 @@ interface Entry {
 	pool: string;
 	option: string;
 	value: string;
+	poolSearch: string;
 }
 
-const blankEntry = { exam: "", pool: "", option: "", value: "" };
+const blankEntry = { exam: "", pool: "", option: "", value: "", poolSearch: "" };
 
 function seatLabel(option: MatchOption) {
 	return [
@@ -55,12 +57,13 @@ export function CollegeMatch({
 	submitted,
 	onCheck,
 }: {
-	college: CatalogEntry;
+	college?: CatalogEntry;
 	comparison?: Awaited<ReturnType<typeof getCollegeMatches>>;
 	submitted: MatchEntry[];
 	onCheck: (result: string) => Promise<void>;
 }) {
 	const titleId = useId();
+	const institution = college?.slug;
 	const sequence = useRef(Math.max(1, submitted.length));
 	const [options, setOptions] = useState(comparison?.options);
 	const [loading, setLoading] = useState(!comparison);
@@ -81,6 +84,7 @@ export function CollegeMatch({
 						({ id }) => id === entry.option,
 					);
 					return {
+						...blankEntry,
 						key,
 						exam: option?.exam ?? "",
 						pool: option?.pool ?? "",
@@ -96,12 +100,12 @@ export function CollegeMatch({
 	const soleExam = exams.size === 1 ? (exams.keys().next().value ?? "") : "";
 	const optionsById = new Map(options?.map((option) => [option.id, option]));
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Reload repeats the request for the same college.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Reload repeats the request for the same scope.
 	useEffect(() => {
 		if (comparison) return;
 		const controller = new AbortController();
 		void getMatchOptions({
-			data: { institution: college.slug },
+			data: { institution },
 			signal: controller.signal,
 		}).then(
 			(next) => {
@@ -116,7 +120,7 @@ export function CollegeMatch({
 			},
 		);
 		return () => controller.abort();
-	}, [college.slug, comparison, attempt]);
+	}, [institution, comparison, attempt]);
 
 	function reload() {
 		setLoading(true);
@@ -172,6 +176,7 @@ export function CollegeMatch({
 		setChecking(true);
 		try {
 			await onCheck(encodeMatchResults(data));
+			setDirty(false);
 		} catch {
 			setError("Could not check the cutoffs. Try again.");
 		} finally {
@@ -191,24 +196,27 @@ export function CollegeMatch({
 	return (
 		<main className="page-wrap college-match-page">
 			<header className="college-match-header">
-				<Link
-					className="college-match-back"
-					to="/inst/$institution"
-					params={{ institution: college.slug }}
-				>
-					<span aria-hidden="true">← </span>
-					{college.name}
-				</Link>
-				<h1>Can I get into this college?</h1>
+				{college && (
+					<div className="college-match-header-links">
+						<Link className="college-match-back" to="/inst/$institution" params={{ institution: college.slug }}>
+							<span aria-hidden="true">← </span>{college.name}
+						</Link>
+						<Link className="college-match-back" to="/cigtc" search={{ result: submitted.length && comparison?.kind === "matches" ? encodeMatchResults(submitted) : undefined }}>
+							Check all colleges
+						</Link>
+					</div>
+				)}
+				<h1>{college ? "Can I get into this college?" : "Which colleges can I get into?"}</h1>
 			</header>
 			<div className="college-match-content">
 				<p>
-					Check which published closing cutoffs your result met. Admission
-					depends on eligibility and this year’s counselling.
+					{college
+						? "Check which published closing cutoffs your result met. Admission depends on eligibility and this year’s counselling."
+						: "Enter your exam results to find colleges and programmes where you met published closing cutoffs. Check current eligibility and quota rules for each college before applying."}
 				</p>
 				{loading && <output>Loading exam and seat options…</output>}
 				{options?.length === 0 && (
-					<p>No comparable closing cutoffs are published for this college.</p>
+					<p>{college ? "No comparable closing cutoffs are published for this college." : "No comparable closing cutoffs are available."}</p>
 				)}
 				{error && (
 					<p className="college-match-error" role="alert">
@@ -238,6 +246,8 @@ export function CollegeMatch({
 							const metrics = examOptions.filter(
 								({ pool }) => pool === entry.pool,
 							);
+							const search = entry.poolSearch.trim().toLowerCase();
+							const visiblePools = [...pools].filter(([key, name]) => key === entry.pool || name.toLowerCase().includes(search));
 							const selected = optionsById.get(entry.option);
 							return (
 								<fieldset
@@ -266,6 +276,19 @@ export function CollegeMatch({
 											))}
 										</select>
 									</label>
+									<div className="college-match-pools">
+										{!college && pools.size > 15 && (
+											<label className="filter-field">
+												<span>Search seat pools</span>
+												<input type="search" value={entry.poolSearch}
+													onChange={(event) => {
+														const poolSearch = event.currentTarget.value;
+														setEntries((previous) => previous.map((item) => item.key === entry.key ? { ...item, poolSearch } : item));
+													}}
+													onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+												/>
+											</label>
+										)}
 									<label className="filter-field">
 										<span>Seat pool</span>
 										<select
@@ -275,6 +298,7 @@ export function CollegeMatch({
 											onChange={(event) =>
 												edit(entry.key, {
 													pool: event.currentTarget.value,
+													poolSearch: "",
 													option: "",
 													value: "",
 												})
@@ -283,13 +307,14 @@ export function CollegeMatch({
 											<option value="">
 												Select category, quota and gender
 											</option>
-											{Array.from(pools, ([key, name]) => (
+											{visiblePools.map(([key, name]) => (
 												<option key={key} value={key}>
 													{name}
 												</option>
 											))}
 										</select>
 									</label>
+									</div>
 									<label className="filter-field">
 										<span>Ranking system</span>
 										<select
@@ -366,8 +391,9 @@ export function CollegeMatch({
 						</div>
 					</form>
 				)}
-				{results && (
+				{results && comparison?.kind === "matches" && (
 					<section
+						id="match-results"
 						className="college-match-results"
 						aria-labelledby={`${titleId}-results`}
 					>
@@ -381,6 +407,9 @@ export function CollegeMatch({
 								Copy share link
 							</button>
 						</div>
+						{!college && comparison.total > 0 && (
+							<p>{comparison.total.toLocaleString("en-IN")} matching {comparison.total === 1 ? "programme" : "programmes"}. Matches reflect past cutoffs for the selected seat pools.</p>
+						)}
 						{shareStatus && <output>{shareStatus}</output>}
 						{shareLink && (
 							<label className="filter-field">
@@ -398,13 +427,16 @@ export function CollegeMatch({
 								results={results}
 								options={optionsById}
 								submitted={submitted}
-								institution={college.slug}
+								showInstitutions={!college}
 							/>
 						) : (
 							<p>
 								Your entered results did not meet any published closing cutoffs
 								for these seat pools.
 							</p>
+						)}
+						{!college && comparison.total > matchPageSize && (
+							<MatchPagination page={comparison.page} total={comparison.total} result={encodeMatchResults(submitted)} />
 						)}
 					</section>
 				)}
@@ -413,42 +445,66 @@ export function CollegeMatch({
 	);
 }
 
+function MatchPagination({ page, total, result }: { page: number; total: number; result: string }) {
+	const lastPage = Math.ceil(total / matchPageSize);
+	return (
+		<nav className="pagination" aria-label="Match results pages">
+			<p>Page {page} of {lastPage}</p>
+			<div className="page-links">
+				{page > 1 ? (
+					<Link className="button" to="/cigtc" search={{ result, page: page === 2 ? undefined : page - 1 }} hash="match-results">Previous</Link>
+				) : <button className="button" type="button" disabled>Previous</button>}
+				{page < lastPage ? (
+					<Link className="button" to="/cigtc" search={{ result, page: page + 1 }} hash="match-results">Next</Link>
+				) : <button className="button" type="button" disabled>Next</button>}
+			</div>
+		</nav>
+	);
+}
+
 function MatchResults({
 	results,
 	options,
 	submitted,
-	institution,
+	showInstitutions,
 }: {
 	results: Match[];
 	options: Map<string, MatchOption>;
 	submitted: MatchEntry[];
-	institution: string;
+	showInstitutions: boolean;
 }) {
 	const programmes = new Map<string, Match[]>();
 	const submittedValues = new Map(
 		submitted.map(({ option, value }) => [option, value]),
 	);
 	for (const result of results) {
-		const matches = programmes.get(result.programme) ?? [];
+		const key = `${result.institution}/${result.programme}`;
+		const matches = programmes.get(key) ?? [];
 		matches.push(result);
-		programmes.set(result.programme, matches);
+		programmes.set(key, matches);
 	}
 
 	return (
 		<ul className="college-match-programmes">
-			{Array.from(programmes, ([slug, matches]) => {
+			{Array.from(programmes, ([key, matches]) => {
 				const first = matches[0];
+				const exam = options.get(first.option)?.exam;
 				return (
-					<li key={slug}>
-						<h3 className="college-match-programme-heading">
+					<li key={key}>
+						<div className="college-match-programme-heading">
+							{showInstitutions && (
+								<Link className="college-match-institution" to="/inst/$institution" params={{ institution: first.institution }} search={{ exam }}>{first.institutionName}</Link>
+							)}
+						<h3>
 							<Link
 								to="/inst/$institution/$programme"
-								params={{ institution, programme: slug }}
-								search={{ exam: options.get(first.option)?.exam }}
+								params={{ institution: first.institution, programme: first.programme }}
+								search={{ exam }}
 							>
 								{first.programmeName}
 							</Link>
 						</h3>
+						</div>
 						<ul>
 							{matches.map((match) => {
 								const option = options.get(match.option);

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { readCollegeIdentity } from "../exams/catalog.server";
 import { slugValue } from "../explorer/search";
-import { matchEntries } from "./college-match-search";
+import { matchEntries, matchPage } from "./college-match-search";
 import { readCollegeMatches, readMatchOptions } from "./college-match.server";
 
 export const getCollegeMatchPage = createServerFn({ method: "GET" })
@@ -10,7 +10,7 @@ export const getCollegeMatchPage = createServerFn({ method: "GET" })
 	.handler(({ data }) => readCollegeIdentity(data.institution));
 
 export const getMatchOptions = createServerFn({ method: "GET" })
-	.validator(z.object({ institution: slugValue }))
+	.validator(z.object({ institution: slugValue.optional() }))
 	.handler(({ data }) => readMatchOptions(data.institution));
 
 export const getCollegeMatches = createServerFn({ method: "POST" })
@@ -21,3 +21,7 @@ export const getCollegeMatches = createServerFn({ method: "POST" })
 		}),
 	)
 	.handler(({ data }) => readCollegeMatches(data.institution, data.entries));
+
+export const getAllCollegeMatches = createServerFn({ method: "POST" })
+	.validator(z.object({ entries: matchEntries, page: matchPage }))
+	.handler(({ data }) => readCollegeMatches(undefined, data.entries, data.page));

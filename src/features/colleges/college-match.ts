@@ -1,4 +1,5 @@
 export const maxMatchEntries = 32;
+export const matchPageSize = 20;
 
 export interface MatchEntry {
 	option: string;
@@ -22,6 +23,8 @@ export interface MatchOption {
 
 export interface CollegeMatch {
 	option: string;
+	institution: string;
+	institutionName: string;
 	programme: string;
 	programmeName: string;
 	counselling: string;

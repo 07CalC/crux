@@ -44,3 +44,9 @@ export const collegeMatchSearch = z.object({
 		.optional()
 		.catch(undefined),
 });
+
+export const matchPage = z.coerce.number().int().min(1).max(100_000);
+
+export const allCollegeMatchSearch = collegeMatchSearch.extend({
+	page: matchPage.optional().catch(undefined),
+});

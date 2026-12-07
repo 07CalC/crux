@@ -122,7 +122,8 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 ├── /cigtc
 │   └── /:institution
 ├── /sources
-└── /about
+├── /about
+└── /privacy
 ```
 
 | Route | Purpose |
@@ -140,6 +141,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 | `/cigtc/:institution` | Compare entered results with a college's published closing cutoffs |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |
+| `/privacy` | Browser preferences, shared URLs, hosting and privacy contact |
 
 Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Preserve legacy exam-scoped college and counselling URLs with permanent redirects that retain the exam and existing query parameters. Generate public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
 

@@ -9,12 +9,19 @@ export interface CatalogCollege extends CatalogEntry {
 	region: string | null;
 	programmes: CatalogEntry[];
 	coverage: CollegeCoverage[];
+	sources?: CollegeSource[];
 	closingRanksByQuota?: CollegeClosingRanks[];
 	rankTrends?: CollegeRankTrendPool[];
 }
 
 export interface CollegeCoverage extends CatalogEntry {
 	year: number;
+}
+
+export interface CollegeSource {
+	counselling: string;
+	url: string;
+	years: number[];
 }
 
 export interface CollegeClosingRankExtremes {

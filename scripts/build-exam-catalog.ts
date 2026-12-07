@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
 
-type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingRanksByQuota" | "rankTrends">;
+type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingRanksByQuota" | "rankTrends" | "sources">;
 
 export async function buildExamCatalog(databaseUrl: string) {
 	const client = new Client({
@@ -122,11 +122,31 @@ export async function buildExamCatalog(databaseUrl: string) {
 			FROM quota_ranks
 			GROUP BY exam, college
 		`, [JSON.stringify(quotaAliases)]);
+		const collegeSources = await client.query<{
+			exam: string;
+			college: string;
+			sources: NonNullable<CatalogCollege["sources"]>;
+		}>(`
+			WITH publications AS (
+				SELECT examination_slug AS exam, institution_slug AS college,
+					counselling_name AS counselling, source_url AS url,
+					array_agg(DISTINCT admission_year ORDER BY admission_year DESC) AS years
+				FROM cutoff_details
+				GROUP BY exam, college, counselling_slug, counselling_name, source_url
+			)
+			SELECT exam, college, json_agg(json_build_object('counselling', counselling,
+				'url', url, 'years', years) ORDER BY counselling, years DESC, url) AS sources
+			FROM publications
+			GROUP BY exam, college
+		`);
 		const coverageByCollege = new Map(
 			collegeCoverage.rows.map(({ exam, college, coverage }) => [`${exam}/${college}`, coverage]),
 		);
 		const closingRanksByCollege = new Map(
 			closingRanks.rows.map(({ exam, college, quotas }) => [`${exam}/${college}`, quotas]),
+		);
+		const sourcesByCollege = new Map(
+			collegeSources.rows.map(({ exam, college, sources }) => [`${exam}/${college}`, sources]),
 		);
 		const rankTrends = await client.query<{
 			exam: string;
@@ -176,6 +196,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 			colleges: exam.colleges.map((college) => ({
 				...college,
 				coverage: coverageByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+				sources: sourcesByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 				closingRanksByQuota: closingRanksByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 				rankTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 			})),
@@ -192,7 +213,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 }
 
 function examPagePaths(exams: CatalogExam[]) {
-	const paths = new Set(["/", "/exams", "/inst"]);
+	const paths = new Set(["/", "/exams", "/inst", "/about", "/privacy", "/sources"]);
 	for (const exam of exams) {
 		const base = `/exams/${encodeURIComponent(exam.slug)}`;
 		paths.add(base);

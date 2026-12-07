@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as CigtcInstitutionRouteImport } from './routes/cigtc.$institution'
 import { Route as CnslsIndexRouteImport } from './routes/cnsls.index'
 import { Route as ExamsIndexRouteImport } from './routes/exams.index'
@@ -37,6 +39,16 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SourcesRoute = SourcesRouteImport.update({
+  id: '/sources',
+  path: '/sources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CigtcInstitutionRoute = CigtcInstitutionRouteImport.update({
@@ -134,6 +146,8 @@ const ExamsExamCounsellingsCounsellingYearRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
   '/cnsls/': typeof CnslsIndexRoute
@@ -155,6 +169,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
   '/cnsls': typeof CnslsIndexRoute
   '/exams': typeof ExamsIndexRoute
@@ -176,6 +192,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/privacy': typeof PrivacyRoute
+  '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
   '/cnsls/': typeof CnslsIndexRoute
@@ -199,6 +217,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/privacy'
+    | '/sources'
     | '/cigtc/$institution'
     | '/exams/$exam'
     | '/cnsls/'
@@ -220,6 +240,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/privacy'
+    | '/sources'
     | '/cigtc/$institution'
     | '/cnsls'
     | '/exams'
@@ -240,6 +262,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/privacy'
+    | '/sources'
     | '/cigtc/$institution'
     | '/exams/$exam'
     | '/cnsls/'
@@ -262,6 +286,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  PrivacyRoute: typeof PrivacyRoute
+  SourcesRoute: typeof SourcesRoute
   CigtcInstitutionRoute: typeof CigtcInstitutionRoute
   ExamsExamRoute: typeof ExamsExamRouteWithChildren
   CnslsIndexRoute: typeof CnslsIndexRoute
@@ -287,6 +313,20 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sources': {
+      id: '/sources'
+      path: '/sources'
+      fullPath: '/sources'
+      preLoaderRoute: typeof SourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cigtc/$institution': {
@@ -444,6 +484,8 @@ const ExamsExamRouteWithChildren = ExamsExamRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  PrivacyRoute: PrivacyRoute,
+  SourcesRoute: SourcesRoute,
   CigtcInstitutionRoute: CigtcInstitutionRoute,
   ExamsExamRoute: ExamsExamRouteWithChildren,
   CnslsIndexRoute: CnslsIndexRoute,

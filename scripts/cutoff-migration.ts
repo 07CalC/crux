@@ -1,4 +1,10 @@
 import { randomBytes } from "node:crypto";
+import {
+	academicYear,
+	type BitsatRow,
+	pageUrl,
+	readScore,
+} from "./bitsat/data.ts";
 import { csabRank } from "./csab/data.ts";
 import type { SourceRow } from "./cutoff-data.ts";
 import {
@@ -23,16 +29,29 @@ export function createMigration(
 	round: number,
 	source: string,
 	revision: string,
-	rows: SourceRow[],
-	counselling: "josaa" | "csab" = "josaa",
+	rows: (SourceRow | BitsatRow)[],
+	counselling: "josaa" | "csab" | "bitsat" = "josaa",
 ) {
 	const csab = counselling === "csab";
-	const label = csab ? "CSAB" : "JoSAA";
-	const authority = csab
-		? "Central Seat Allocation Board"
-		: "Joint Seat Allocation Authority";
-	const website = csab ? "https://csab.nic.in/" : "https://josaa.nic.in/";
-	const roundLabel = `${csab ? "Special Round" : "Round"} ${round}`;
+	const bitsat = counselling === "bitsat";
+	const label = bitsat ? "BITS Admissions" : csab ? "CSAB" : "JoSAA";
+	const authority = bitsat
+		? "Birla Institute of Technology and Science, Pilani"
+		: csab
+			? "Central Seat Allocation Board"
+			: "Joint Seat Allocation Authority";
+	const website = bitsat
+		? pageUrl
+		: csab
+			? "https://csab.nic.in/"
+			: "https://josaa.nic.in/";
+	const roundLabel = bitsat
+		? "Final"
+		: `${csab ? "Special Round" : "Round"} ${round}`;
+	const roundSlug = bitsat ? "final" : `round-${round}`;
+	const publicationLabel = bitsat
+		? `BITSAT ${academicYear(year)} final cutoff scores`
+		: `${label} ${year} ${roundLabel} opening and closing ranks`;
 	const scope = `${counselling}_import_scope`;
 
 	const allocated = new Set<string>();
@@ -57,10 +76,10 @@ export function createMigration(
 		string,
 		{
 			id: string;
-			category: string;
+			category: string | null;
 			quota: string | null;
 			gender: string | null;
-			pwd: string;
+			pwd: string | null;
 		}
 	>();
 	const exams = new Set<string>();
@@ -82,6 +101,9 @@ export function createMigration(
 			throw new Error(
 				`Unexpected CSAB institution type: ${row.institution_type}`,
 			);
+		const isScore = "closing_score" in row;
+		if (bitsat !== isScore || bitsat !== (exam === "bitsat"))
+			throw new Error(`Unexpected ${label} cutoff row for ${exam}`);
 		// Both portals publish the same names for shared institutions. Use the
 		// canonical name-derived slug because their numeric codes can differ.
 		const institution = slug(row.institution);
@@ -132,9 +154,11 @@ export function createMigration(
 			category,
 			pwd_status: pwd,
 			list,
-		} = readField("seat category", () => seatCategory(row.seat_category));
-		const quota = slug(row.quota) || "unknown";
-		const gender = slug(row.gender_pool) || null;
+		} = isScore
+			? { category: null, pwd_status: null, list: null }
+			: readField("seat category", () => seatCategory(row.seat_category));
+		const quota = isScore ? null : slug(row.quota) || "unknown";
+		const gender = isScore ? null : slug(row.gender_pool) || null;
 		const pool = JSON.stringify([category, quota, gender, pwd]);
 		if (!pools.has(pool))
 			pools.set(pool, { id: id("pol", 10), category, quota, gender, pwd });
@@ -142,16 +166,25 @@ export function createMigration(
 		const originalRow = cutoffKeys.get(key);
 		if (originalRow !== undefined)
 			throw new Error(
-				`Duplicate ${label} cutoff in source rows ${originalRow} and ${row.source_row} (${row.institution} / ${row.programme}, ${row.quota}, ${row.seat_category}, ${row.gender_pool})`,
+				`Duplicate ${label} cutoff in source rows ${originalRow} and ${row.source_row} (${row.institution} / ${row.programme}${isScore ? "" : `, ${row.quota}, ${row.seat_category}, ${row.gender_pool}`})`,
 			);
 		cutoffKeys.set(key, row.source_row);
 		exams.add(exam);
-		const opening = readField("opening rank", () =>
-			csab ? csabRank(row.opening_rank) : rank(row.opening_rank, list),
-		);
-		const closing = readField("closing rank", () =>
-			csab ? csabRank(row.closing_rank) : rank(row.closing_rank, list),
-		);
+		const opening = isScore
+			? { value: null, list: null }
+			: readField("opening rank", () =>
+					csab ? csabRank(row.opening_rank) : rank(row.opening_rank, list),
+				);
+		const closing = isScore
+			? {
+					value: readField("closing score", () =>
+						readScore(row.closing_score, row.max_marks),
+					),
+					list: null,
+				}
+			: readField("closing rank", () =>
+					csab ? csabRank(row.closing_rank) : rank(row.closing_rank, list),
+				);
 		return {
 			id: id("ctf", 12),
 			exam,
@@ -165,15 +198,23 @@ export function createMigration(
 			closing: closing.value,
 			opening_list: opening.list,
 			closing_list: closing.list,
-			opening_raw: row.opening_rank || null,
-			closing_raw: row.closing_rank || null,
-			locator: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
+			opening_raw: isScore ? null : row.opening_rank || null,
+			closing_raw: (isScore ? row.closing_score : row.closing_rank) || null,
+			max_marks: isScore ? row.max_marks : null,
+			locator: isScore
+				? `Academic year ${academicYear(year)}, results row ${row.source_row} (${row.source_campus})`
+				: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
 		};
 	});
 	const examRows = [...exams].map((exam) => ({
 		id: id("exm", 8),
 		slug: exam,
-		name: exam === "jee-advanced" ? "JEE Advanced" : "JEE Main",
+		name:
+			exam === "bitsat"
+				? "BITSAT"
+				: exam === "jee-advanced"
+					? "JEE Advanced"
+					: "JEE Main",
 		coverage: id("cov", 10),
 	}));
 	const examData = records(
@@ -186,10 +227,10 @@ export function createMigration(
 	const cutoffData = records(
 		cutoffs,
 		`id text, exam text, institution text, programme text, category text, quota text, gender text, pwd text,
-    opening numeric, closing numeric, opening_raw text, closing_raw text, opening_list text, closing_list text, locator text`,
+    opening numeric, closing numeric, opening_raw text, closing_raw text, opening_list text, closing_list text, max_marks numeric, locator text`,
 	);
 
-	return `-- ${label} ${year}, round ${round}. Generated from ${source}
+	return `-- ${publicationLabel}. Generated from ${source}
 -- CSV SHA-256 manifest revision: ${revision}
 BEGIN;
 
@@ -206,7 +247,7 @@ SELECT id, slug, name FROM ${examData}
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO admission_cycles (id, counselling_id, admission_year, attributes)
-SELECT ${literal(id("cyc", 8))}, id, ${year}, '{"cutoff_kind":"rank"}'::jsonb
+SELECT ${literal(id("cyc", 8))}, id, ${year}, '{"cutoff_kind":"${bitsat ? "score" : "rank"}"}'::jsonb
 FROM counsellings WHERE slug = '${counselling}'
 ON CONFLICT (counselling_id, admission_year) ${
 		csab
@@ -216,17 +257,17 @@ SET attributes = admission_cycles.attributes || EXCLUDED.attributes`
 	};
 
 INSERT INTO rounds (id, admission_cycle_id, slug, label, display_order, round_number)
-VALUES (${literal(id("rnd", 8))}, ${cycle}, 'round-${round}', '${roundLabel}', ${round}, ${round})
+VALUES (${literal(id("rnd", 8))}, ${cycle}, '${roundSlug}', '${roundLabel}', ${round}, ${bitsat ? "NULL" : round})
 ON CONFLICT (admission_cycle_id, track_key, slug) DO NOTHING;
 
 INSERT INTO source_publications (id, admission_cycle_id, official_url, label, revision)
-VALUES (${literal(id("pub", 10))}, ${cycle}, ${literal(source)}, '${label} ${year} ${roundLabel} opening and closing ranks', 'sha256:${revision}')
+VALUES (${literal(id("pub", 10))}, ${cycle}, ${literal(source)}, ${literal(publicationLabel)}, 'sha256:${revision}')
 ON CONFLICT (admission_cycle_id, official_url, revision) DO NOTHING;
 
 CREATE TEMP TABLE ${scope} ON COMMIT DROP AS
 SELECT r.id AS round_id, r.admission_cycle_id, r.track_key, p.id AS publication_id
 FROM rounds r JOIN source_publications p USING (admission_cycle_id)
-WHERE r.admission_cycle_id = ${cycle} AND r.track_key = 'main' AND r.slug = 'round-${round}'
+WHERE r.admission_cycle_id = ${cycle} AND r.track_key = 'main' AND r.slug = '${roundSlug}'
   AND p.official_url = ${literal(source)} AND p.revision = 'sha256:${revision}';
 
 INSERT INTO source_coverage (id, source_publication_id, round_id, examination_id, admission_cycle_id, track_key)
@@ -305,14 +346,18 @@ INSERT INTO cutoffs (id, round_id, examination_id, institution_programme_id, sea
     opening_rank_list, closing_rank_list, cutoff_kind, max_marks)
 SELECT data.id, s.round_id, e.id, prg.id, pool.id, s.admission_cycle_id,
     s.track_key, s.publication_id, data.locator, data.opening, data.closing, data.opening_raw, data.closing_raw,
-    data.opening_list, data.closing_list, NULL, NULL
+    data.opening_list, data.closing_list, ${bitsat ? "'score'" : "NULL"}, data.max_marks
 FROM ${csab ? "csab_new_cutoffs AS data" : cutoffData}
 JOIN examinations e ON e.slug = data.exam
 JOIN institutions i ON i.slug = data.institution
 JOIN institution_programmes prg ON prg.institution_id = i.id AND prg.slug = data.programme
 CROSS JOIN ${scope} s
 JOIN seat_pools pool ON pool.admission_cycle_id = s.admission_cycle_id AND pool.track_key = s.track_key
-    AND pool.category = data.category AND pool.quota = data.quota AND pool.pwd_status = data.pwd
+    AND ${
+			bitsat
+				? "pool.category IS NULL AND pool.quota IS NULL AND pool.pwd_status IS NULL"
+				: "pool.category = data.category AND pool.quota = data.quota AND pool.pwd_status = data.pwd"
+		}
     AND pool.gender_pool IS NOT DISTINCT FROM data.gender AND pool.attributes = '{}'::jsonb
 ON CONFLICT (round_id, institution_programme_id, examination_id, seat_pool_id) ${
 		csab

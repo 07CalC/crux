@@ -122,6 +122,23 @@ function ExamPageContent({
 						key={`rank-trends/${page.exam.slug}/${page.college.slug}`}
 						college={page.college}
 					/>
+					{!!page.college.sources?.length && (
+						<section
+							className="college-sources"
+							aria-labelledby="college-sources-heading"
+						>
+							<h2 id="college-sources-heading">Official sources</h2>
+							<ul className="catalog-list">
+								{page.college.sources.map(({ counselling, url, years }) => (
+									<li key={JSON.stringify([counselling, url])}>
+										<a href={url}>
+											{counselling} cutoff results ({years.join(", ")})
+										</a>
+									</li>
+								))}
+							</ul>
+						</section>
+					)}
 				</>
 			);
 		case "programme":

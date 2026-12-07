@@ -1,8 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { readExamPage } from "./catalog.server";
+import {
+	readExamPage,
+	readPublishedSources,
+	readSiteNavigation,
+} from "./catalog.server";
 
 const slug = z.string().min(1).max(240).optional();
+
+export const getSiteNavigation = createServerFn({ method: "GET" }).handler(() =>
+	readSiteNavigation(),
+);
+
+export const getPublishedSources = createServerFn({ method: "GET" }).handler(
+	() => readPublishedSources(),
+);
 
 export const getExamPage = createServerFn({ method: "GET" })
 	.validator(

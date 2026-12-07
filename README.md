@@ -86,6 +86,10 @@ Every cutoff should be traceable to its official source. Crux should clearly ide
 
 Missing data must be distinguished from zero values and empty search results. Crux should never invent cutoffs or silently combine incompatible datasets.
 
+## Scrape BITSAT cutoffs
+
+Run `bun scripts/scrape.ts bitsat` to download the 2022–2026 final cutoffs. Add a year, such as `bun scripts/scrape.ts bitsat 2026`, to process one year. The command writes CSVs and checksum manifests under `.crux/source/bitsat/` and SQL migrations under `.crux/migrations/`. Use `--stage scrape` for CSVs and manifests only, or `--stage migration` to rebuild SQL from saved CSVs.
+
 ## Build
 
 Set `DATABASE_URL` to a PostgreSQL database with applied migrations and imported cutoff records. Run `bun run build` to generate the exam catalog and prerender the public exam, college and counselling pages. Rebuild after publishing new or corrected cutoff data so the pages reflect the new coverage.

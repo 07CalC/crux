@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readCutoffs } from "./bitsat/scrape.ts";
 import { rank, seatCategory } from "./cutoff-data.ts";
 import { createMigration } from "./cutoff-migration.ts";
 import { readCutoffTable } from "./cutoff-table.ts";
@@ -61,4 +62,29 @@ test("JoSAA assigns documented rank lists and keeps unclassified ranks", () => {
 		value: "456",
 		list: null,
 	});
+});
+
+test("BITSAT reads nested campus tables for the selected year", () => {
+	const headers =
+		"<tr><td>Campus</td><td>Program</td><td>Cut-off Score</td><td>BITSAT maximum marks</td></tr>";
+	const html = `
+		<div id="2025-2026"><table>${headers}
+			<tr><td>Pilani</td><td>B.E. Chemical</td><td>210</td><td>390</td></tr>
+		</table></div>
+		<div id="2026-2027"><table>${headers}
+			<tr><td>Pilani</td><td>B.E. Chemical</td><td>226</td><td>390</td></tr>
+			<tr><td colspan="4"><table>${headers}
+				<tr><td>K K Birla Goa</td><td>B.E. Chemical</td><td>—</td><td>390</td></tr>
+			</table></td></tr>
+			<tr><td colspan="4">Tie-breaking note</td></tr>
+		</table></div>`;
+	const rows = readCutoffs(html, 2026);
+	assert.deepEqual(
+		rows.map((row) => [row.institution_code, row.closing_score, row.max_marks]),
+		[
+			["pilani", "226", "390"],
+			["goa", "—", "390"],
+		],
+	);
+	assert.equal(readCutoffs(html, 2025)[0].closing_score, "210");
 });

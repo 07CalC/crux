@@ -8,6 +8,56 @@ const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
 });
 const catalog = files["./exam-catalog.generated.json"] ?? [];
 
+function counsellingIdentities(exams: CatalogExam[]) {
+	return [
+		...new Map(
+			exams.flatMap(({ counsellings }) =>
+				counsellings.map((item) => [item.slug, identity(item)] as const),
+			),
+		).values(),
+	].sort(compareNames);
+}
+
+export function readSiteNavigation() {
+	return {
+		exams: catalog.map(identity),
+		counsellings: counsellingIdentities(catalog),
+	};
+}
+
+export function readPublishedSources() {
+	const sources = new Map<
+		string,
+		{ counselling: string; url: string; years: Set<number> }
+	>();
+	for (const { colleges } of catalog) {
+		for (const college of colleges) {
+			for (const { counselling, url, years } of college.sources ?? []) {
+				const key = JSON.stringify([counselling, url]);
+				const entry = sources.get(key) ?? {
+					counselling,
+					url,
+					years: new Set(),
+				};
+				for (const year of years) entry.years.add(year);
+				sources.set(key, entry);
+			}
+		}
+	}
+	return [...sources.values()]
+		.map(({ counselling, url, years }) => ({
+			counselling,
+			url,
+			years: [...years].sort((left, right) => right - left),
+		}))
+		.sort(
+			(left, right) =>
+				left.counselling.localeCompare(right.counselling, "en-IN") ||
+				(right.years[0] ?? 0) - (left.years[0] ?? 0) ||
+				left.url.localeCompare(right.url, "en-IN"),
+		);
+}
+
 export function readCollegeIdentity(institution: string): CatalogEntry {
 	for (const { colleges } of catalog) {
 		const college = colleges.find(({ slug }) => slug === institution);
@@ -156,16 +206,11 @@ function readCounsellingPage(input: {
 			input.exam,
 			catalog.filter(({ counsellings }) => counsellings.length > 0),
 		);
-		const counsellings = new Map(
-			selected.flatMap(({ counsellings }) =>
-				counsellings.map((item) => [item.slug, identity(item)] as const),
-			),
-		);
 		return {
 			kind: "counsellings" as const,
 			exam,
 			exams,
-			counsellings: [...counsellings.values()].sort(compareNames),
+			counsellings: counsellingIdentities(selected),
 		};
 	}
 

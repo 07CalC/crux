@@ -1,42 +1,43 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
-	columns,
 	institutionType,
 	institutionTypes,
-	type SourceRow,
+	type ScopedSourceRow,
 } from "./cutoff-data.ts";
 import { checksum, decodeCsv, encodeCsv, writeAtomic } from "./source-files.ts";
 
-type Options = {
+type Options<Row extends ScopedSourceRow> = {
 	root: string;
 	label: string;
 	filename: (year: number, round: number, revision: string) => string;
 	urls: readonly string[];
+	columns: readonly (keyof Row & string)[];
 	scrape: (
 		year: number,
 		round: number,
 	) => Promise<{
 		source: string;
-		groups: Map<string, SourceRow[]>;
+		groups: Map<string, Row[]>;
 	}>;
 	createMigration: (
 		year: number,
 		round: number,
 		source: string,
 		revision: string,
-		rows: SourceRow[],
+		rows: Row[],
 	) => string;
 };
 
-export function createImporter({
+export function createImporter<Row extends ScopedSourceRow>({
 	root,
 	label,
 	filename,
 	urls,
+	columns,
 	scrape,
 	createMigration,
-}: Options) {
+}: Options<Row>) {
 	function csvPath(type: string, year: number, round: number) {
 		const { exam, slug } = institutionTypes[institutionType(type)];
 		return join(root, exam, String(year), String(round), `${slug}.csv`);
@@ -48,7 +49,7 @@ export function createImporter({
 		for (const [type, rows] of groups) {
 			const content = encodeCsv([
 				[...columns],
-				...rows.map((row) => columns.map((key) => row[key])),
+				...rows.map((row) => columns.map((key) => String(row[key]))),
 			]);
 			const path = csvPath(type, year, round);
 			await writeAtomic(path, content);
@@ -87,7 +88,7 @@ export function createImporter({
 		) {
 			throw new Error(`Invalid ${label} source manifest: ${manifestPath}`);
 		}
-		const rows: SourceRow[] = [];
+		const rows: Row[] = [];
 		for (const file of manifest.files) {
 			const path = csvPath(file.type, year, round);
 			const content = await readFile(path, "utf8");
@@ -120,7 +121,7 @@ export function createImporter({
 				rows.push(
 					Object.fromEntries(
 						columns.map((key, index) => [key, record[index]]),
-					) as SourceRow,
+					) as Row,
 				);
 			}
 		}

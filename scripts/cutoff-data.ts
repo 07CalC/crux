@@ -3,6 +3,7 @@ export const institutionTypes = {
 	NIT: { slug: "nit", exam: "jee-main" },
 	"3IT": { slug: "iiit", exam: "jee-main" },
 	CFI: { slug: "gfti", exam: "jee-main" },
+	BITS: { slug: "bits", exam: "bitsat" },
 } as const;
 
 export type InstitutionType = keyof typeof institutionTypes;
@@ -12,13 +13,17 @@ export function institutionType(code: string): InstitutionType {
 	throw new Error(`Unrecognized institution type ${JSON.stringify(code)}`);
 }
 
-export const columns = [
+export const scopeColumns = [
 	"year",
 	"round",
 	"institution_type",
 	"institution_code",
 	"institution",
 	"programme",
+] as const;
+
+export const columns = [
+	...scopeColumns,
 	"quota",
 	"seat_category",
 	"gender_pool",
@@ -28,6 +33,7 @@ export const columns = [
 ] as const;
 
 export type SourceRow = Record<(typeof columns)[number], string>;
+export type ScopedSourceRow = Record<(typeof scopeColumns)[number], string>;
 
 export function slug(value: string) {
 	return value

@@ -7,6 +7,7 @@ import { CollegeContext } from "../colleges/CollegeContext";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
 import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
+import { ProgrammePage } from "../programmes/ProgrammePage";
 import { SourceCards } from "../sources/SourceCards";
 import { groupSources } from "../sources/source-groups";
 import {
@@ -76,6 +77,7 @@ export function ExamPage({ page }: { page: ExamPageData }) {
 		return <CatalogDirectory page={page} />;
 	}
 	if (page.kind === "counselling") return <CounsellingOverview page={page} />;
+	if (page.kind === "programme") return <ProgrammePage page={page} />;
 	if (page.kind === "exams") return <ExamDirectoryPage page={page} />;
 	return (
 		<main
@@ -96,7 +98,15 @@ function ExamPageContent({
 }: {
 	page: Exclude<
 		ExamPageData,
-		{ kind: "overview" | "colleges" | "counsellings" | "counselling" | "exams" }
+		{
+			kind:
+				| "overview"
+				| "colleges"
+				| "counsellings"
+				| "counselling"
+				| "exams"
+				| "programme";
+		}
 	>;
 }) {
 	switch (page.kind) {
@@ -126,7 +136,8 @@ function ExamPageContent({
 					/>
 					<CollegeCutoffTrends
 						key={`cutoff-trends/${page.exam.slug}/${page.college.slug}`}
-						college={page.college}
+						pools={page.college.cutoffTrends ?? []}
+						years={page.college.coverage.map(({ year }) => year)}
 					/>
 					{!!page.college.sources?.length && (
 						<section
@@ -140,34 +151,6 @@ function ExamPageContent({
 							/>
 						</section>
 					)}
-				</>
-			);
-		case "programme":
-			return (
-				<>
-					<Link
-						to="/inst/$institution"
-						params={{ institution: page.college.slug }}
-						search={{ exam: page.exam.slug }}
-					>
-						{page.college.name}
-					</Link>
-					<ul className="catalog-list">
-						{page.exams.map((exam) => (
-							<li key={exam.slug}>
-								<Link
-									to="/exams/$exam/cutoffs"
-									params={{ exam: exam.slug }}
-									search={{
-										institution: page.college.slug,
-										programme: page.programme.slug,
-									}}
-								>
-									{exam.name} cutoffs
-								</Link>
-							</li>
-						))}
-					</ul>
 				</>
 			);
 	}

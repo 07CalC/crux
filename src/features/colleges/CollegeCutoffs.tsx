@@ -321,7 +321,12 @@ export function CollegeCutoffs({
 								<strong>Closing</strong> above opening
 							</p>
 							<ProgrammeMatrix
-								exam={exam.slug}
+								selection={{
+									exam: exam.slug,
+									year,
+									counselling: counselling?.slug,
+									round,
+								}}
 								institution={institution}
 								rows={visibleRows}
 							/>
@@ -356,11 +361,11 @@ export function CollegeCutoffs({
 }
 
 function ProgrammeMatrix({
-	exam,
+	selection,
 	institution,
 	rows,
 }: {
-	exam: string;
+	selection: Pick<CollegeSearch, "exam" | "year" | "counselling" | "round">;
 	institution: string;
 	rows: CollegeCutoff[];
 }) {
@@ -416,7 +421,7 @@ function ProgrammeMatrix({
 								<Link
 									to="/inst/$institution/$programme"
 									params={{ institution, programme: slug }}
-									search={{ exam }}
+									search={selection}
 								>
 									{programme.name}
 								</Link>

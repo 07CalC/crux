@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { readProgrammeData } from "../programmes/programme-data.server";
 import {
 	readExamPage,
 	readHomePage,
@@ -31,7 +32,16 @@ export const getExamPage = createServerFn({ method: "GET" })
 			counselling: slug,
 		}),
 	)
-	.handler(({ data }) => readExamPage(data));
+	.handler(async ({ data }) => {
+		const page = readExamPage(data);
+		if (page.kind !== "programme") return page;
+		const rounds = await readProgrammeData(
+			page.exam.slug,
+			page.college.slug,
+			page.programme.slug,
+		);
+		return { ...page, rounds };
+	});
 
 export type ExamPageData = Awaited<ReturnType<typeof getExamPage>>;
 
@@ -47,7 +57,7 @@ export function examPageTitle(page: ExamPageData) {
 		case "college":
 			return page.college.name;
 		case "programme":
-			return page.programme.name;
+			return `${page.programme.name} · ${page.college.name}`;
 		case "counsellings":
 			return page.exam ? `${page.exam.name} counsellings` : "Counsellings";
 		case "counselling":

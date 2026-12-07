@@ -1,10 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { catalogSearch } from "../features/exams/catalog-search";
+import { collegeSearch } from "../features/colleges/college-cutoffs";
 import { ExamPage } from "../features/exams/ExamPages";
 import { examPageTitle, getExamPage } from "../features/exams/exam-page";
 
 export const Route = createFileRoute("/inst/$institution/$programme")({
-	validateSearch: catalogSearch,
+	validateSearch: collegeSearch.pick({
+		exam: true,
+		counselling: true,
+		year: true,
+		round: true,
+	}),
+	staleTime: Infinity,
 	loaderDeps: ({ search }) => ({ exam: search.exam }),
 	loader: ({ params, deps }) =>
 		getExamPage({ data: { ...params, ...deps, section: "colleges" } }),
@@ -15,7 +21,7 @@ export const Route = createFileRoute("/inst/$institution/$programme")({
 					? `${examPageTitle(loaderData)} | Crux`
 					: "Colleges | Crux",
 			},
-			...(match.search.exam
+			...(Object.values(match.search).some((value) => value !== undefined)
 				? [{ name: "robots", content: "noindex, follow" }]
 				: []),
 		],

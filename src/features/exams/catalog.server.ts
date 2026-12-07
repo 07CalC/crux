@@ -200,7 +200,7 @@ function readCollegePage(input: {
 			kind: "programme" as const,
 			exam,
 			exams,
-			college: identity(college),
+			college: collegeIdentity(college),
 			programme,
 		};
 	}

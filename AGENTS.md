@@ -86,7 +86,7 @@ Offer the same historical cutoff check across all covered colleges. Keep results
 
 Each institutional programme with published coverage has a dedicated page under its institution for exploring cutoff history by exam.
 
-Students can compare opening and closing cutoffs across years and rounds using tables and charts. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
+Generate each programme page and its cutoff data from the build snapshot. Show the institution and programme names, a seat-pool table with counselling, year and round controls, a compact yearly trend, and the official sources for the selected exam. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
 
 ### Global search
 

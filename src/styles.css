@@ -47,7 +47,7 @@ body {
   line-height: 1.5;
 }
 
-::selection { background: var(--crux-blue); color: var(--crux-black); }
+::selection { background: var(--crux-yellow); color: var(--crux-black); }
 :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
 a { text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
@@ -395,6 +395,20 @@ main { min-height: 65vh; }
 .college-cutoff-filters { display: grid; grid-template-columns: minmax(6rem, .55fr) repeat(3, minmax(7rem, .9fr)) minmax(8rem, 1.1fr) minmax(12rem, 1.4fr); align-items: end; gap: .55rem; }
 .college-cutoff-filters .filter-field { min-width: 0; }
 .college-cutoff-filters select:disabled { color: var(--muted); }
+.programme-heading { display: grid; gap: .4rem; justify-items: start; }
+.programme-college-link { font-size: clamp(1.05rem, 2.6vw, 1.45rem); font-weight: 750; text-decoration: underline; overflow-wrap: anywhere; }
+.programme-heading h1 { font-size: clamp(1.85rem, 4vw, 3.15rem); }
+.programme-exam-links { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.programme-exam-links .entity-tag { padding: .45rem .65rem; }
+.programme-cutoff-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.programme-page .programme-cutoff-table { min-width: 25rem; }
+.programme-table-hint { display: none; color: var(--muted); font-size: .875rem; }
+@media (max-width: 27rem) {
+  .programme-table-hint { display: block; }
+}
+.programme-cutoff-table tbody th { background: var(--surface); white-space: normal; }
+.programme-cutoff-table tbody tr + tr th { border-top: 1px solid var(--divider); }
+.programme-page .college-rank-trend-plot { grid-template-rows: auto clamp(10rem, 24vw, 17rem) auto; }
 .college-matrix-scroll { position: relative; width: 100%; }
 .college-matrix { width: 100%; border-spacing: 0; font-size: .875rem; text-align: left; }
 .college-matrix th, .college-matrix td { border-inline-end: 1px solid var(--divider); border-block-end: 1px solid var(--divider); padding: .4rem .55rem; vertical-align: top; }

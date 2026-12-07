@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { notFound } from "@tanstack/react-router";
+import { groupSources } from "../sources/source-groups";
 import type { CatalogCollege, CatalogEntry, CatalogExam } from "./catalog";
 
 const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
@@ -25,35 +26,40 @@ export function readSiteNavigation() {
 	};
 }
 
-export function readPublishedSources() {
-	const sources = new Map<string, Map<string, Set<number>>>();
-	for (const { colleges } of catalog) {
-		for (const college of colleges) {
-			for (const { counselling, url, years } of college.sources ?? []) {
-				const publications =
-					sources.get(counselling) ?? new Map<string, Set<number>>();
-				const publishedYears = publications.get(url) ?? new Set<number>();
-				for (const year of years) publishedYears.add(year);
-				publications.set(url, publishedYears);
-				sources.set(counselling, publications);
-			}
+function readExamDirectory() {
+	return catalog.map(({ slug, name, colleges, counsellings }) => ({
+		slug,
+		name,
+		collegeCount: colleges.length,
+		counsellings: counsellings.map(({ name }) => name),
+	}));
+}
+
+export function readHomePage() {
+	const colleges = new Set<string>();
+	const years = new Set<number>();
+	for (const exam of catalog) {
+		for (const college of exam.colleges) {
+			colleges.add(college.slug);
+			for (const { year } of college.coverage) years.add(year);
 		}
 	}
-	return [...sources]
-		.sort(([left], [right]) => left.localeCompare(right, "en-IN"))
-		.map(([counselling, publications]) => ({
-			counselling,
-			publications: [...publications]
-				.map(([url, years]) => ({
-					url,
-					years: [...years].sort((left, right) => left - right),
-				}))
-				.sort(
-					(left, right) =>
-						(right.years.at(-1) ?? 0) - (left.years.at(-1) ?? 0) ||
-						left.url.localeCompare(right.url, "en-IN"),
-				),
-		}));
+	return {
+		exams: readExamDirectory(),
+		previews: catalog.flatMap(({ slug, name, preview }) =>
+			preview ? [{ slug, name, data: preview }] : [],
+		),
+		collegeCount: colleges.size,
+		yearCount: years.size,
+	};
+}
+
+export function readPublishedSources() {
+	return groupSources(
+		catalog.flatMap(({ colleges }) =>
+			colleges.flatMap(({ sources }) => sources ?? []),
+		),
+	);
 }
 
 export function readCollegeIdentity(institution: string): CatalogEntry {
@@ -78,12 +84,7 @@ export function readExamPage(input: {
 	if (!input.exam) {
 		return {
 			kind: "exams" as const,
-			exams: catalog.map(({ slug, name, colleges, counsellings }) => ({
-				slug,
-				name,
-				collegeCount: colleges.length,
-				counsellings: counsellings.map(({ name }) => name),
-			})),
+			exams: readExamDirectory(),
 		};
 	}
 

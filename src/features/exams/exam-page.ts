@@ -2,11 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
 	readExamPage,
+	readHomePage,
 	readPublishedSources,
 	readSiteNavigation,
 } from "./catalog.server";
 
 const slug = z.string().min(1).max(240).optional();
+
+export const getHomePage = createServerFn({ method: "GET" }).handler(() =>
+	readHomePage(),
+);
 
 export const getSiteNavigation = createServerFn({ method: "GET" }).handler(() =>
 	readSiteNavigation(),

@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { Client } from "pg";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
+import { readHomePreviews } from "./build-home-previews.ts";
 
 type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingCutoffsByQuota" | "cutoffTrends" | "sources">;
 
@@ -210,8 +211,10 @@ export async function buildExamCatalog(databaseUrl: string) {
 		const trendsByCollege = new Map(
 			cutoffTrends.rows.map(({ exam, college, trends }) => [`${exam}/${college}`, trends]),
 		);
+		const previews = await readHomePreviews(client);
 		exams = catalog.rows.map((exam) => ({
 			...exam,
+			preview: previews.get(exam.slug),
 			counsellings: counsellings.get(exam.slug) ?? [],
 			colleges: exam.colleges.map((college) => ({
 				...college,

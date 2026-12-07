@@ -5,6 +5,8 @@ import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
 import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
+import { SourceCards } from "../sources/SourceCards";
+import { groupSources } from "../sources/source-groups";
 import type { CatalogEntry } from "./catalog";
 import { type ExamPageData, examPageTitle } from "./exam-page";
 
@@ -128,15 +130,10 @@ function ExamPageContent({
 							aria-labelledby="college-sources-heading"
 						>
 							<h2 id="college-sources-heading">Official sources</h2>
-							<ul className="catalog-list">
-								{page.college.sources.map(({ counselling, url, years }) => (
-									<li key={JSON.stringify([counselling, url])}>
-										<a href={url}>
-											{counselling} cutoff results ({years.join(", ")})
-										</a>
-									</li>
-								))}
-							</ul>
+							<SourceCards
+								sources={groupSources(page.college.sources)}
+								heading="h3"
+							/>
 						</section>
 					)}
 				</>

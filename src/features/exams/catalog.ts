@@ -78,4 +78,22 @@ export interface CatalogCounselling extends CatalogEntry {
 export interface CatalogExam extends CatalogEntry {
 	colleges: CatalogCollege[];
 	counsellings: CatalogCounselling[];
+	preview?: CatalogCutoffPreview;
+}
+
+export interface CatalogCutoffPreview extends CollegeCutoffMetric {
+	institution: string;
+	institutionName: string;
+	counselling: string;
+	counsellingName: string;
+	year: number;
+	round: string;
+	roundName: string;
+	track: string;
+	category: string | null;
+	quota: string | null;
+	gender: string | null;
+	pwd: "pwd" | "non-pwd" | "unknown" | null;
+	attributes: string;
+	rows: (CatalogEntry & { closing: string; source: string })[];
 }

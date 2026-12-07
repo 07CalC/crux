@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getPublishedSources } from "../features/exams/exam-page";
+import { SourceCards } from "../features/sources/SourceCards";
 
 export const Route = createFileRoute("/sources")({
 	loader: () => getPublishedSources(),
@@ -26,31 +27,7 @@ function Sources() {
 				</Link>
 			</header>
 			{sources.length ? (
-				<div className="source-directory">
-					{sources.map(({ counselling, publications }) => (
-						<section className="source-card" key={counselling}>
-							<h2>{counselling}</h2>
-							<ul>
-								{publications.map(({ url, years }) => (
-									<li key={url}>
-										<a href={url}>
-											<span className="source-link-label">
-												Official cutoff results{" "}
-												<span className="sr-only">for {counselling}</span>
-											</span>
-											<span className="source-link-years">
-												{formatYears(years)}
-											</span>
-											<span className="source-link-arrow" aria-hidden="true">
-												↗
-											</span>
-										</a>
-									</li>
-								))}
-							</ul>
-						</section>
-					))}
-				</div>
+				<SourceCards sources={sources} />
 			) : (
 				<p>Source links are currently unavailable.</p>
 			)}
@@ -60,15 +37,4 @@ function Sources() {
 			</p>
 		</main>
 	);
-}
-
-function formatYears(years: number[]) {
-	const first = years[0];
-	const last = years.at(-1);
-	return first !== undefined &&
-		last !== undefined &&
-		years.length > 1 &&
-		last - first + 1 === years.length
-		? `${first}–${last}`
-		: years.join(", ");
 }

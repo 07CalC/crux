@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
 
-type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingRanksByQuota" | "rankTrends" | "sources">;
+type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingCutoffsByQuota" | "cutoffTrends" | "sources">;
 
 export async function buildExamCatalog(databaseUrl: string) {
 	const client = new Client({
@@ -87,39 +87,48 @@ export async function buildExamCatalog(databaseUrl: string) {
 			) AS published
 			GROUP BY exam, college
 		`);
-		const closingRanks = await client.query<{
+		const closingCutoffs = await client.query<{
 			exam: string;
 			college: string;
-			quotas: NonNullable<CatalogCollege["closingRanksByQuota"]>;
+			quotas: NonNullable<CatalogCollege["closingCutoffsByQuota"]>;
 		}>(`
 			WITH latest AS (
 				SELECT examination_slug AS exam, institution_slug AS college, max(admission_year) AS year
 				FROM cutoff_details
 				GROUP BY exam, college
 			), extremes AS (
-				SELECT latest.exam, latest.college, cutoff.closing_rank_list AS rank_list,
+				SELECT latest.exam, latest.college, cutoff.cutoff_kind AS kind,
+					CASE WHEN cutoff.cutoff_kind = 'rank' THEN cutoff.closing_rank_list END AS rank_list,
+					trim_scale(cutoff.max_marks)::text AS scale,
 					COALESCE($1::jsonb ->> cutoff.quota, cutoff.quota) AS quota,
+					cutoff.category, cutoff.pwd_status, cutoff.seat_pool_attributes::text AS attributes,
 					min(cutoff.closing_value)::text AS lowest,
 					max(cutoff.closing_value)::text AS highest,
 					count(*) AS published_count
 				FROM latest
 				JOIN cutoff_details AS cutoff ON cutoff.examination_slug = latest.exam
 					AND cutoff.institution_slug = latest.college AND cutoff.admission_year = latest.year
-				WHERE cutoff.cutoff_kind = 'rank' AND cutoff.closing_rank_list IS NOT NULL
-					AND cutoff.closing_value IS NOT NULL AND cutoff.category = 'open'
-					AND cutoff.pwd_status = 'non-pwd'
-				GROUP BY latest.exam, latest.college, cutoff.closing_rank_list,
-					COALESCE($1::jsonb ->> cutoff.quota, cutoff.quota)
-			), quota_ranks AS (
-				SELECT exam, college, quota, json_agg(json_build_object('rankList', rank_list,
+				WHERE cutoff.closing_value IS NOT NULL AND (
+					(cutoff.cutoff_kind = 'rank' AND cutoff.closing_rank_list IS NOT NULL
+						AND cutoff.category = 'open' AND cutoff.pwd_status = 'non-pwd')
+					OR (cutoff.cutoff_kind = 'score' AND cutoff.max_marks IS NOT NULL)
+					OR cutoff.cutoff_kind = 'percentile'
+				)
+				GROUP BY latest.exam, latest.college, kind, rank_list, scale,
+					COALESCE($1::jsonb ->> cutoff.quota, cutoff.quota),
+					cutoff.category, cutoff.pwd_status, attributes
+			), quota_cutoffs AS (
+				SELECT exam, college, quota, json_agg(json_build_object('kind', kind,
+					'rankList', rank_list, 'scale', scale, 'category', category,
+					'pwd_status', pwd_status, 'seat_pool_attributes', attributes,
 					'lowest', lowest, 'highest', highest)
-					ORDER BY published_count DESC, rank_list) AS ranks
+					ORDER BY published_count DESC, kind, rank_list, scale, category, pwd_status, attributes) AS cutoffs
 				FROM extremes
 				GROUP BY exam, college, quota
 			)
-			SELECT exam, college, json_agg(json_build_object('quota', quota, 'ranks', ranks)
-				ORDER BY quota) AS quotas
-			FROM quota_ranks
+			SELECT exam, college, json_agg(json_build_object('quota', quota, 'cutoffs', cutoffs)
+				ORDER BY quota NULLS FIRST) AS quotas
+			FROM quota_cutoffs
 			GROUP BY exam, college
 		`, [JSON.stringify(quotaAliases)]);
 		const collegeSources = await client.query<{
@@ -142,42 +151,53 @@ export async function buildExamCatalog(databaseUrl: string) {
 		const coverageByCollege = new Map(
 			collegeCoverage.rows.map(({ exam, college, coverage }) => [`${exam}/${college}`, coverage]),
 		);
-		const closingRanksByCollege = new Map(
-			closingRanks.rows.map(({ exam, college, quotas }) => [`${exam}/${college}`, quotas]),
+		const closingCutoffsByCollege = new Map(
+			closingCutoffs.rows.map(({ exam, college, quotas }) => [`${exam}/${college}`, quotas]),
 		);
 		const sourcesByCollege = new Map(
 			collegeSources.rows.map(({ exam, college, sources }) => [`${exam}/${college}`, sources]),
 		);
-		const rankTrends = await client.query<{
+		const cutoffTrends = await client.query<{
 			exam: string;
 			college: string;
-			trends: NonNullable<CatalogCollege["rankTrends"]>;
+			trends: NonNullable<CatalogCollege["cutoffTrends"]>;
 		}>(`
 			WITH points AS (
-				SELECT examination_slug AS exam, institution_slug AS college,
-					endpoint.rank_list, category, COALESCE($1::jsonb ->> quota, quota) AS quota, pwd_status,
-					seat_pool_attributes::text AS seat_pool_attributes, gender_pool AS gender,
-					admission_year,
-					min(endpoint.value) FILTER (WHERE endpoint.opening) AS opening,
-					max(endpoint.value) FILTER (WHERE NOT endpoint.opening) AS closing
+				SELECT examination_slug AS exam, institution_slug AS college, cutoff_kind AS kind,
+					CASE WHEN cutoff_kind = 'rank' THEN endpoint.rank_list END AS rank_list,
+					trim_scale(max_marks)::text AS scale,
+					category, COALESCE($1::jsonb ->> quota, quota) AS quota, pwd_status,
+					seat_pool_attributes::text AS seat_pool_attributes, gender_pool AS gender, admission_year,
+					CASE WHEN cutoff_kind = 'rank'
+						THEN min(endpoint.value) FILTER (WHERE endpoint.opening)
+						ELSE max(endpoint.value) FILTER (WHERE endpoint.opening) END AS opening,
+					CASE WHEN cutoff_kind = 'rank'
+						THEN max(endpoint.value) FILTER (WHERE NOT endpoint.opening)
+						ELSE min(endpoint.value) FILTER (WHERE NOT endpoint.opening) END AS closing
 				FROM cutoff_details
 				CROSS JOIN LATERAL (VALUES
 					(opening_rank_list, opening_value, true),
 					(closing_rank_list, closing_value, false)
 				) AS endpoint(rank_list, value, opening)
-				WHERE cutoff_kind = 'rank' AND endpoint.rank_list IS NOT NULL AND endpoint.value IS NOT NULL
-				GROUP BY exam, college, endpoint.rank_list, category, COALESCE($1::jsonb ->> quota, quota),
+				WHERE endpoint.value IS NOT NULL AND (
+					(cutoff_kind = 'rank' AND endpoint.rank_list IS NOT NULL)
+					OR (cutoff_kind = 'score' AND max_marks IS NOT NULL)
+					OR cutoff_kind = 'percentile'
+				)
+				GROUP BY exam, college, kind, CASE WHEN cutoff_kind = 'rank' THEN endpoint.rank_list END,
+					scale, category, COALESCE($1::jsonb ->> quota, quota),
 					pwd_status, seat_pool_attributes::text, gender, admission_year
 			), series AS (
-				SELECT exam, college, rank_list, category, quota, pwd_status, seat_pool_attributes, gender,
+				SELECT exam, college, kind, rank_list, scale, category, quota, pwd_status, seat_pool_attributes, gender,
 					json_agg(json_build_object('year', admission_year, 'opening', opening, 'closing', closing)
 						ORDER BY admission_year) AS points
 				FROM points
-				GROUP BY exam, college, rank_list, category, quota, pwd_status, seat_pool_attributes, gender
+				GROUP BY exam, college, kind, rank_list, scale, category, quota, pwd_status, seat_pool_attributes, gender
 			), pools AS (
 				SELECT exam, college, category, quota, pwd_status, seat_pool_attributes,
-					json_agg(json_build_object('gender', gender, 'rankList', rank_list, 'points', points)
-						ORDER BY gender, json_array_length(points) DESC, rank_list) AS series
+					json_agg(json_build_object('gender', gender, 'kind', kind, 'rankList', rank_list,
+						'scale', scale, 'points', points)
+						ORDER BY gender, json_array_length(points) DESC, kind, rank_list, scale) AS series
 				FROM series
 				GROUP BY exam, college, category, quota, pwd_status, seat_pool_attributes
 			)
@@ -188,7 +208,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 			GROUP BY exam, college
 		`, [JSON.stringify(quotaAliases)]);
 		const trendsByCollege = new Map(
-			rankTrends.rows.map(({ exam, college, trends }) => [`${exam}/${college}`, trends]),
+			cutoffTrends.rows.map(({ exam, college, trends }) => [`${exam}/${college}`, trends]),
 		);
 		exams = catalog.rows.map((exam) => ({
 			...exam,
@@ -197,8 +217,8 @@ export async function buildExamCatalog(databaseUrl: string) {
 				...college,
 				coverage: coverageByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 				sources: sourcesByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
-				closingRanksByQuota: closingRanksByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
-				rankTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+				closingCutoffsByQuota: closingCutoffsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
+				cutoffTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 			})),
 		}));
 		await client.query("COMMIT");

@@ -3,34 +3,61 @@ import { useState } from "react";
 import type {
 	CatalogCollege,
 	CatalogEntry,
-	CollegeClosingRankExtremes,
+	CollegeClosingExtremes,
 } from "../exams/catalog";
 import { label } from "../explorer/labels";
+import {
+	cutoffMetricKey,
+	cutoffMetricLabel,
+	cutoffNumber,
+} from "./college-cutoff-metric";
+import { seatPoolLabel } from "./college-seat-pool";
 
-function ClosingRank({
-	ranks,
+function closingLabel(cutoff: CollegeClosingExtremes) {
+	const pool = seatPoolLabel(cutoff);
+	return [
+		cutoffMetricLabel(cutoff),
+		cutoff.kind !== "rank" && pool !== "Cutoffs" ? pool : null,
+	]
+		.filter(Boolean)
+		.join(" · ");
+}
+
+function ClosingCutoff({
+	cutoffs,
 	boundary,
 }: {
-	ranks: CollegeClosingRankExtremes[];
+	cutoffs: CollegeClosingExtremes[];
 	boundary: "lowest" | "highest";
 }) {
-	const [first, ...rest] = ranks;
-	const format = (value: string) =>
-		Number(value).toLocaleString("en-IN", { maximumFractionDigits: 20 });
+	const [first, ...rest] = cutoffs;
 	if (!first) return <span className="college-stat-note">Unavailable</span>;
 
 	return (
 		<>
-			<strong className="college-stat-value">{format(first[boundary])}</strong>
-			<span className="college-stat-note">{label(first.rankList)}</span>
+			<strong className="college-stat-value">
+				{cutoffNumber.format(Number(first[boundary]))}
+			</strong>
+			<span className="college-stat-note">{closingLabel(first)}</span>
 			{rest.length > 0 && (
 				<details className="college-rank-lists">
-					<summary>Other rank lists</summary>
+					<summary>
+						{cutoffs.every(({ kind }) => kind === "rank")
+							? "Other rank lists"
+							: "Other cutoff series"}
+					</summary>
 					<ul>
 						{rest.map((row) => (
-							<li key={row.rankList}>
-								<span>{label(row.rankList)}</span>
-								<strong>{format(row[boundary])}</strong>
+							<li
+								key={JSON.stringify([
+									cutoffMetricKey(row),
+									row.category,
+									row.pwd_status,
+									row.seat_pool_attributes,
+								])}
+							>
+								<span>{closingLabel(row)}</span>
+								<strong>{cutoffNumber.format(Number(row[boundary]))}</strong>
 							</li>
 						))}
 					</ul>
@@ -47,48 +74,63 @@ export function CollegeSummary({
 	exam: CatalogEntry;
 	college: CatalogCollege;
 }) {
-	const [selectedQuota, setSelectedQuota] = useState("ai");
+	const [chosenQuota, setChosenQuota] = useState<string>();
 	const latestYear = college.coverage[0]?.year;
-	const quotas = college.closingRanksByQuota ?? [];
+	const quotas = college.closingCutoffsByQuota ?? [];
+	const latestCutoffs = quotas.flatMap(({ cutoffs }) => cutoffs);
+	const rankSummary = latestCutoffs.length
+		? latestCutoffs.every(({ kind }) => kind === "rank")
+		: college.cutoffTrends?.some(({ series }) =>
+				series.some(({ kind }) => kind === "rank"),
+			);
 	const hasAllIndia = quotas.some(({ quota }) => quota === "ai");
-	const ranks =
-		quotas.find(({ quota }) => (quota ?? "") === selectedQuota)?.ranks ?? [];
+	const selectedQuota =
+		chosenQuota ??
+		(rankSummary || hasAllIndia ? "ai" : (quotas[0]?.quota ?? ""));
+	const cutoffs =
+		quotas.find(({ quota }) => (quota ?? "") === selectedQuota)?.cutoffs ?? [];
+	const kind = cutoffs[0]?.kind ?? (rankSummary ? "rank" : undefined);
+	const unit = kind ?? "cutoff";
 	const quotaName = selectedQuota
 		? label(selectedQuota)
 		: "Quota not specified";
+	const allIndiaMissing = rankSummary && !hasAllIndia;
 	const counsellings = new Map(
 		college.coverage.map(({ slug, name }) => [slug, name]),
 	);
 
 	return (
 		<section className="college-summary" aria-label="College summary">
-			{!hasAllIndia && quotas.length > 0 && (
-				<label className="filter-field college-summary-quota">
-					<span>Closing-rank quota</span>
-					<select
-						value={selectedQuota}
-						onChange={(event) => setSelectedQuota(event.currentTarget.value)}
-					>
-						<option value="ai">All India (unavailable)</option>
-						{quotas.map(({ quota }) => (
-							<option key={quota ?? ""} value={quota ?? ""}>
-								{quota ? label(quota) : "Quota not specified"}
-							</option>
-						))}
-					</select>
-				</label>
-			)}
+			{(rankSummary ? allIndiaMissing : quotas.length > 1) &&
+				quotas.length > 0 && (
+					<label className="filter-field college-summary-quota">
+						<span>Closing-cutoff quota</span>
+						<select
+							value={selectedQuota}
+							onChange={(event) => setChosenQuota(event.currentTarget.value)}
+						>
+							{allIndiaMissing && (
+								<option value="ai">All India (unavailable)</option>
+							)}
+							{quotas.map(({ quota }) => (
+								<option key={quota ?? ""} value={quota ?? ""}>
+									{quota ? label(quota) : "Quota not specified"}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
 			<dl className="college-stats">
 				<div className="college-stat">
-					<dt>Lowest closing rank</dt>
+					<dt>Lowest closing {unit}</dt>
 					<dd>
-						<ClosingRank ranks={ranks} boundary="lowest" />
+						<ClosingCutoff cutoffs={cutoffs} boundary="lowest" />
 					</dd>
 				</div>
 				<div className="college-stat">
-					<dt>Highest closing rank</dt>
+					<dt>Highest closing {unit}</dt>
 					<dd>
-						<ClosingRank ranks={ranks} boundary="highest" />
+						<ClosingCutoff cutoffs={cutoffs} boundary="highest" />
 					</dd>
 				</div>
 				<div className="college-stat">
@@ -122,9 +164,11 @@ export function CollegeSummary({
 			</dl>
 			{latestYear !== undefined && (
 				<p className="college-stat-note">
-					{ranks.length > 0
-						? `Closing ranks for ${latestYear} · OPEN · non-PwD · ${quotaName} · All gender pools`
-						: `No comparable closing ranks for OPEN, non-PwD, ${quotaName} seats in ${latestYear}.`}
+					{cutoffs.length
+						? `Closing ${unit}s for ${latestYear}${kind === "rank" ? ` · OPEN · non-PwD · ${quotaName} · All gender pools` : selectedQuota ? ` · ${quotaName}` : ""}`
+						: rankSummary
+							? `No comparable closing ranks for OPEN, non-PwD, ${quotaName} seats in ${latestYear}.`
+							: `No comparable closing cutoffs in ${latestYear}.`}
 				</p>
 			)}
 		</section>

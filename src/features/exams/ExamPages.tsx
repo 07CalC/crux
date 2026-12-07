@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { NotFoundState } from "../../components/NotFoundState";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
-import { CollegeRankTrends } from "../colleges/CollegeRankTrends";
+import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
 import type { CatalogEntry } from "./catalog";
@@ -118,8 +118,8 @@ function ExamPageContent({
 						exam={page.exam}
 						college={page.college}
 					/>
-					<CollegeRankTrends
-						key={`rank-trends/${page.exam.slug}/${page.college.slug}`}
+					<CollegeCutoffTrends
+						key={`cutoff-trends/${page.exam.slug}/${page.college.slug}`}
 						college={page.college}
 					/>
 					{!!page.college.sources?.length && (

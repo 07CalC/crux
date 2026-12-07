@@ -10,8 +10,8 @@ export interface CatalogCollege extends CatalogEntry {
 	programmes: CatalogEntry[];
 	coverage: CollegeCoverage[];
 	sources?: CollegeSource[];
-	closingRanksByQuota?: CollegeClosingRanks[];
-	rankTrends?: CollegeRankTrendPool[];
+	closingCutoffsByQuota?: CollegeClosingCutoffs[];
+	cutoffTrends?: CollegeCutoffTrendPool[];
 }
 
 export interface CollegeCoverage extends CatalogEntry {
@@ -24,32 +24,39 @@ export interface CollegeSource {
 	years: number[];
 }
 
-export interface CollegeClosingRankExtremes {
-	rankList: string;
+export interface CollegeCutoffMetric {
+	kind: "rank" | "score" | "percentile";
+	rankList: string | null;
+	scale: string | null;
+}
+
+export interface CollegeClosingExtremes extends CollegeCutoffMetric {
+	category: string | null;
+	pwd_status: string | null;
+	seat_pool_attributes: string;
 	lowest: string;
 	highest: string;
 }
 
-export interface CollegeClosingRanks {
+export interface CollegeClosingCutoffs {
 	quota: string | null;
-	ranks: CollegeClosingRankExtremes[];
+	cutoffs: CollegeClosingExtremes[];
 }
 
-export interface CollegeRankTrendPool {
+export interface CollegeCutoffTrendPool {
 	category: string | null;
 	quota: string | null;
 	pwd_status: string | null;
 	seat_pool_attributes: string;
-	series: CollegeRankSeries[];
+	series: CollegeCutoffSeries[];
 }
 
-export interface CollegeRankSeries {
+export interface CollegeCutoffSeries extends CollegeCutoffMetric {
 	gender: string | null;
-	rankList: string;
-	points: CollegeRankPoint[];
+	points: CollegeCutoffPoint[];
 }
 
-export interface CollegeRankPoint {
+export interface CollegeCutoffPoint {
 	year: number;
 	opening: number | null;
 	closing: number | null;

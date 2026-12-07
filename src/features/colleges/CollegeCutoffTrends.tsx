@@ -1,19 +1,22 @@
 import { useState } from "react";
 import type {
 	CatalogCollege,
-	CollegeRankPoint,
-	CollegeRankTrendPool,
+	CollegeCutoffMetric,
+	CollegeCutoffPoint,
+	CollegeCutoffTrendPool,
 } from "../exams/catalog";
 import { label } from "../explorer/labels";
+import {
+	cutoffMetricKey,
+	cutoffMetricLabel,
+	cutoffNumber,
+} from "./college-cutoff-metric";
 import { seatPoolLabel } from "./college-seat-pool";
 
-const numberFormat = new Intl.NumberFormat("en-IN", {
-	maximumFractionDigits: 20,
-});
 const defaultGender = "gender-neutral";
-const isOpen = (pool: CollegeRankTrendPool) =>
+const isOpen = (pool: CollegeCutoffTrendPool) =>
 	pool.category === "open" && pool.pwd_status === "non-pwd";
-const poolKey = (pool: CollegeRankTrendPool) =>
+const poolKey = (pool: CollegeCutoffTrendPool) =>
 	JSON.stringify([
 		pool.category,
 		pool.quota,
@@ -21,7 +24,7 @@ const poolKey = (pool: CollegeRankTrendPool) =>
 		pool.seat_pool_attributes,
 	]);
 
-function yearCoverage(points: CollegeRankPoint[]) {
+function yearCoverage(points: CollegeCutoffPoint[]) {
 	const first = points[0]?.year;
 	const last = points.at(-1)?.year;
 	if (first === undefined || last === undefined) return "";
@@ -38,9 +41,9 @@ interface AlternateRanks {
 	closing: number | null;
 }
 
-type PlotPoint = CollegeRankPoint & { alternatives: AlternateRanks[] };
+type PlotPoint = CollegeCutoffPoint & { alternatives: AlternateRanks[] };
 
-function defaultPool(pools: CollegeRankTrendPool[]) {
+function defaultPool(pools: CollegeCutoffTrendPool[]) {
 	const openPools = pools.filter(isOpen).map((pool) => ({
 		pool,
 		years: Math.max(
@@ -58,39 +61,44 @@ function defaultPool(pools: CollegeRankTrendPool[]) {
 	return openPools[0]?.pool ?? pools[0];
 }
 
-export function CollegeRankTrends({ college }: { college: CatalogCollege }) {
-	const pools = college.rankTrends ?? [];
+export function CollegeCutoffTrends({ college }: { college: CatalogCollege }) {
+	const pools = college.cutoffTrends ?? [];
 	const [selectedPool, setSelectedPool] = useState<string>();
 	const [selectedGender, setSelectedGender] = useState(defaultGender);
-	const [selectedRankList, setSelectedRankList] = useState<string>();
+	const [selectedMetric, setSelectedMetric] = useState<string>();
 	const pool =
 		pools.find((item) => poolKey(item) === selectedPool) ?? defaultPool(pools);
 	const genders = [...new Set(pool?.series.map(({ gender }) => gender ?? ""))];
 	const gender = [selectedGender, defaultGender, ...genders].find((item) =>
 		genders.includes(item),
 	);
-	const rankLists =
+	const metrics =
 		pool?.series.filter((item) => (item.gender ?? "") === gender) ?? [];
 	const series =
-		rankLists.find(({ rankList }) => rankList === selectedRankList) ??
-		rankLists[0];
+		metrics.find((metric) => cutoffMetricKey(metric) === selectedMetric) ??
+		metrics[0];
 
 	if (!pool || !series) {
 		return (
 			<section
 				className="college-rank-trends"
-				aria-labelledby="rank-trends-heading"
+				aria-labelledby="cutoff-trends-heading"
 			>
-				<h2 id="rank-trends-heading">Yearly rank trends</h2>
-				<p>No comparable rank history is available for this exam.</p>
+				<h2 id="cutoff-trends-heading">Yearly cutoff trends</h2>
+				<p>No comparable cutoff history is available for this exam.</p>
 			</section>
 		);
 	}
 
 	const available = new Map(series.points.map((point) => [point.year, point]));
 	const alternativesByYear = new Map<number, AlternateRanks[]>();
-	for (const alternative of rankLists) {
-		if (alternative === series) continue;
+	for (const alternative of metrics) {
+		if (
+			series.kind !== "rank" ||
+			!alternative.rankList ||
+			alternative === series
+		)
+			continue;
 		for (const { year, opening, closing } of alternative.points) {
 			const selected = available.get(year);
 			if (
@@ -118,90 +126,125 @@ export function CollegeRankTrends({ college }: { college: CatalogCollege }) {
 			};
 		},
 	);
-	const rankListName = label(series.rankList);
+	const { kind } = series;
+	const ranksOnly = metrics.every((metric) => metric.kind === "rank");
+	const hasOpening = series.points.some(({ opening }) => opening !== null);
+	const closing =
+		kind === "rank" ? "Largest closing rank" : `Lowest closing ${kind}`;
+	const opening = kind === "rank" ? "Smallest opening" : "Highest opening";
+	const direction =
+		kind === "rank" ? "Lower ranks are better." : `Higher ${kind}s are better.`;
+	const showSeatPool =
+		pools.length > 1 ||
+		Boolean(
+			pool.category ||
+				pool.pwd_status ||
+				pool.quota ||
+				pool.seat_pool_attributes !== "{}",
+		);
+	const showGender = genders.some(Boolean);
 
 	return (
 		<section
 			className="college-rank-trends"
-			aria-labelledby="rank-trends-heading"
+			aria-labelledby="cutoff-trends-heading"
 		>
-			<h2 id="rank-trends-heading">Yearly rank trends</h2>
+			<h2 id="cutoff-trends-heading">Yearly {kind} trends</h2>
 			<p>
-				Smallest opening and largest closing rank across all programmes,
-				counsellings and rounds. Lower ranks are better.
+				{hasOpening ? `${opening} and ${closing.toLowerCase()}` : closing}{" "}
+				across all programmes, counsellings and rounds. {direction}
 			</p>
 			<div className="college-rank-trend-panel">
-				<div className="college-rank-trend-controls">
-					<label className="filter-field">
-						<span>Seat pool</span>
-						<select
-							value={poolKey(pool)}
-							onChange={(event) => setSelectedPool(event.currentTarget.value)}
-						>
-							{pools.map((item) => (
-								<option key={poolKey(item)} value={poolKey(item)}>
-									{seatPoolLabel(item)}
-									{item.quota && ` · ${label(item.quota)}`}
-								</option>
-							))}
-						</select>
-					</label>
-					<label className="filter-field">
-						<span>Gender</span>
-						<select
-							value={gender}
-							onChange={(event) => setSelectedGender(event.currentTarget.value)}
-						>
-							{genders.map((item) => (
-								<option key={item} value={item}>
-									{item ? label(item) : "Not specified"}
-								</option>
-							))}
-						</select>
-					</label>
-					{rankLists.length > 1 && (
-						<label className="filter-field">
-							<span>Rank list</span>
-							<select
-								value={series.rankList}
-								onChange={(event) =>
-									setSelectedRankList(event.currentTarget.value)
-								}
-							>
-								{rankLists.map(({ rankList, points }) => (
-									<option key={rankList} value={rankList}>
-										{label(rankList)} ({yearCoverage(points)})
-									</option>
-								))}
-							</select>
-						</label>
-					)}
-				</div>
-				<RankPlot points={points} rankListName={rankListName} />
+				{(showSeatPool || showGender || metrics.length > 1) && (
+					<div className="college-rank-trend-controls">
+						{showSeatPool && (
+							<label className="filter-field">
+								<span>Seat pool</span>
+								<select
+									value={poolKey(pool)}
+									onChange={(event) =>
+										setSelectedPool(event.currentTarget.value)
+									}
+								>
+									{pools.map((item) => (
+										<option key={poolKey(item)} value={poolKey(item)}>
+											{seatPoolLabel(item)}
+											{item.quota && ` · ${label(item.quota)}`}
+										</option>
+									))}
+								</select>
+							</label>
+						)}
+						{showGender && (
+							<label className="filter-field">
+								<span>Gender</span>
+								<select
+									value={gender}
+									onChange={(event) =>
+										setSelectedGender(event.currentTarget.value)
+									}
+								>
+									{genders.map((item) => (
+										<option key={item} value={item}>
+											{item ? label(item) : "Not specified"}
+										</option>
+									))}
+								</select>
+							</label>
+						)}
+						{metrics.length > 1 && (
+							<label className="filter-field">
+								<span>{ranksOnly ? "Rank list" : "Cutoff metric"}</span>
+								<select
+									value={cutoffMetricKey(series)}
+									onChange={(event) =>
+										setSelectedMetric(event.currentTarget.value)
+									}
+								>
+									{metrics.map((metric) => (
+										<option
+											key={cutoffMetricKey(metric)}
+											value={cutoffMetricKey(metric)}
+										>
+											{cutoffMetricLabel(metric)} ({yearCoverage(metric.points)}
+											)
+										</option>
+									))}
+								</select>
+							</label>
+						)}
+					</div>
+				)}
+				<CutoffPlot points={points} metric={series} />
 			</div>
 		</section>
 	);
 }
 
-const endpoints = [
-	{ key: "opening", name: "Opening rank" },
-	{ key: "closing", name: "Closing rank" },
-] as const;
+const boundaries = ["opening", "closing"] as const;
 
-function RankPlot({
+function CutoffPlot({
 	points,
-	rankListName,
+	metric,
 }: {
 	points: PlotPoint[];
-	rankListName: string;
+	metric: CollegeCutoffMetric;
 }) {
+	const { kind } = metric;
+	const endpoints = boundaries
+		.filter((key) => points.some((point) => point[key] !== null))
+		.map((key) => ({ key, name: `${label(key)} ${kind}` }));
+	const axisLabel =
+		kind === "rank"
+			? `${cutoffMetricLabel(metric)} rank`
+			: cutoffMetricLabel(metric);
 	const [activeYear, setActiveYear] = useState<number>();
 	const active = points.find(({ year }) => year === activeYear);
-	const ranks = points.flatMap(({ opening, closing }) =>
-		[opening, closing].filter((rank) => rank !== null),
+	const values = points.flatMap(({ opening, closing }) =>
+		[opening, closing].filter((value) => value !== null),
 	);
-	const lowest = Math.min(...ranks);
-	const highest = Math.max(...ranks);
+	const lowest = Math.min(...values);
+	const highest = Math.max(...values);
 	const targetStep = Math.max(1, (highest - lowest) / 4);
 	const magnitude = 10 ** Math.floor(Math.log10(targetStep));
 	const factor =
@@ -217,7 +260,8 @@ function RankPlot({
 		(_, index) => min + step * index,
 	);
 	const x = (index: number) => ((index + 0.5) / points.length) * 100;
-	const y = (rank: number) => ((rank - min) / (max - min)) * 100;
+	const y = (value: number) =>
+		((kind === "rank" ? value - min : max - value) / (max - min)) * 100;
 
 	return (
 		<figure className="college-rank-trend-figure">
@@ -235,20 +279,20 @@ function RankPlot({
 						<strong>{active.year}</strong>
 						{endpoints.map(({ key, name }) => (
 							<span key={key}>
-								{name} <strong>{formatRank(active[key])}</strong>
+								{name} <strong>{formatCutoff(active[key])}</strong>
 							</span>
 						))}
 					</>
 				) : (
-					"Hover, focus or tap a year for exact ranks."
+					`Hover, focus or tap a year for exact ${kind}s.`
 				)}
 			</p>
 			<div className="college-rank-trend-plot">
-				<div className="college-rank-trend-axis-title">{rankListName} rank</div>
+				<div className="college-rank-trend-axis-title">{axisLabel}</div>
 				<div className="college-rank-trend-y-axis" aria-hidden="true">
 					{ticks.map((tick) => (
 						<span key={tick} style={{ top: `${y(tick)}%` }}>
-							{numberFormat.format(tick)}
+							{cutoffNumber.format(tick)}
 						</span>
 					))}
 				</div>
@@ -287,8 +331,8 @@ function RankPlot({
 								previous.closing === null ||
 								opening === null ||
 								closing === null ||
-								previous.opening > previous.closing ||
-								opening > closing
+								y(previous.opening) > y(previous.closing) ||
+								y(opening) > y(closing)
 							)
 								return null;
 							const left = x(index - 1);
@@ -305,15 +349,15 @@ function RankPlot({
 							<g key={key} className={`rank-trend-${key}`}>
 								{points.map((point, index) => {
 									const previous = points[index - 1]?.[key];
-									const rank = point[key];
-									if (previous == null || rank === null) return null;
+									const value = point[key];
+									if (previous == null || value === null) return null;
 									return (
 										<line
 											key={point.year}
 											x1={x(index - 1)}
 											y1={y(previous)}
 											x2={x(index)}
-											y2={y(rank)}
+											y2={y(value)}
 											vectorEffect="non-scaling-stroke"
 										/>
 									);
@@ -323,14 +367,14 @@ function RankPlot({
 					</svg>
 					{endpoints.map(({ key }) =>
 						points.map((point, index) => {
-							const rank = point[key];
-							if (rank === null) return null;
+							const value = point[key];
+							if (value === null) return null;
 							return (
 								<span
 									key={`${point.year}/${key}`}
 									aria-hidden="true"
 									className={`rank-trend-marker rank-trend-${key}`}
-									style={{ left: `${x(index)}%`, top: `${y(rank)}%` }}
+									style={{ left: `${x(index)}%`, top: `${y(value)}%` }}
 								/>
 							);
 						}),
@@ -342,12 +386,15 @@ function RankPlot({
 							gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))`,
 						}}
 					>
-						{points.map(({ year, opening, closing, alternatives }) => (
+						{points.map(({ year, alternatives, ...point }) => (
 							<button
 								key={year}
 								type="button"
 								aria-label={[
-									`${year}, opening rank ${formatRank(opening)}, closing rank ${formatRank(closing)}`,
+									String(year),
+									...endpoints.map(
+										({ key, name }) => `${name} ${formatCutoff(point[key])}`,
+									),
 									...alternatives.map(describeAlternate),
 								].join(". ")}
 								data-active={activeYear === year || undefined}
@@ -381,10 +428,10 @@ function RankPlot({
 	);
 }
 
-function formatRank(rank: number | null) {
-	return rank === null ? "Unavailable" : numberFormat.format(rank);
+function formatCutoff(value: number | null) {
+	return value === null ? "Unavailable" : cutoffNumber.format(value);
 }
 
 function describeAlternate({ rankList, opening, closing }: AlternateRanks) {
-	return `${label(rankList)} · Opening ${formatRank(opening)} · Closing ${formatRank(closing)}`;
+	return `${label(rankList)} · Opening ${formatCutoff(opening)} · Closing ${formatCutoff(closing)}`;
 }

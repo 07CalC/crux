@@ -7,7 +7,7 @@
   "assets": {
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/exams/*/cutoffs", "/exams/*/cutoffs/", "/inst", "/inst/*", "/cnsls", "/cnsls/*", "/cigtc/*"]
+    "run_worker_first": ["/exams/*/cutoffs", "/exams/*/cutoffs/", "/inst", "/inst/*", "/cnsls", "/cnsls/*", "/cigtc", "/cigtc/*"]
   },
   "hyperdrive": [
     {

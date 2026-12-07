@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SourcesRouteImport } from './routes/sources'
+import { Route as CigtcIndexRouteImport } from './routes/cigtc.index'
 import { Route as CigtcInstitutionRouteImport } from './routes/cigtc.$institution'
 import { Route as CnslsIndexRouteImport } from './routes/cnsls.index'
 import { Route as ExamsIndexRouteImport } from './routes/exams.index'
@@ -49,6 +50,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const SourcesRoute = SourcesRouteImport.update({
   id: '/sources',
   path: '/sources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CigtcIndexRoute = CigtcIndexRouteImport.update({
+  id: '/cigtc/',
+  path: '/cigtc/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CigtcInstitutionRoute = CigtcInstitutionRouteImport.update({
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/cigtc/': typeof CigtcIndexRoute
   '/cnsls/': typeof CnslsIndexRoute
   '/exams/': typeof ExamsIndexRoute
   '/inst/': typeof InstIndexRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
+  '/cigtc': typeof CigtcIndexRoute
   '/cnsls': typeof CnslsIndexRoute
   '/exams': typeof ExamsIndexRoute
   '/inst': typeof InstIndexRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
+  '/cigtc/': typeof CigtcIndexRoute
   '/cnsls/': typeof CnslsIndexRoute
   '/exams/': typeof ExamsIndexRoute
   '/inst/': typeof InstIndexRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/sources'
     | '/cigtc/$institution'
     | '/exams/$exam'
+    | '/cigtc/'
     | '/cnsls/'
     | '/exams/'
     | '/inst/'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sources'
     | '/cigtc/$institution'
+    | '/cigtc'
     | '/cnsls'
     | '/exams'
     | '/inst'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/sources'
     | '/cigtc/$institution'
     | '/exams/$exam'
+    | '/cigtc/'
     | '/cnsls/'
     | '/exams/'
     | '/inst/'
@@ -290,6 +302,7 @@ export interface RootRouteChildren {
   SourcesRoute: typeof SourcesRoute
   CigtcInstitutionRoute: typeof CigtcInstitutionRoute
   ExamsExamRoute: typeof ExamsExamRouteWithChildren
+  CigtcIndexRoute: typeof CigtcIndexRoute
   CnslsIndexRoute: typeof CnslsIndexRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
   InstIndexRoute: typeof InstIndexRoute
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/sources'
       fullPath: '/sources'
       preLoaderRoute: typeof SourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cigtc/': {
+      id: '/cigtc/'
+      path: '/cigtc'
+      fullPath: '/cigtc/'
+      preLoaderRoute: typeof CigtcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cigtc/$institution': {
@@ -488,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   SourcesRoute: SourcesRoute,
   CigtcInstitutionRoute: CigtcInstitutionRoute,
   ExamsExamRoute: ExamsExamRouteWithChildren,
+  CigtcIndexRoute: CigtcIndexRoute,
   CnslsIndexRoute: CnslsIndexRoute,
   ExamsIndexRoute: ExamsIndexRoute,
   InstIndexRoute: InstIndexRoute,

@@ -233,7 +233,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 }
 
 function examPagePaths(exams: CatalogExam[]) {
-	const paths = new Set(["/", "/exams", "/inst", "/about", "/privacy", "/sources"]);
+	const paths = new Set(["/", "/exams", "/inst", "/cigtc", "/about", "/privacy", "/sources"]);
 	for (const exam of exams) {
 		const base = `/exams/${encodeURIComponent(exam.slug)}`;
 		paths.add(base);

@@ -82,7 +82,9 @@ export async function readCollegeMatches(
 			selected.push({ ...option, value: entry.value, position });
 		}
 
-		const { rows: [result] } = await client.query<{
+		const {
+			rows: [result],
+		} = await client.query<{
 			rows: CollegeMatch[];
 			total: number;
 			page: number;
@@ -155,8 +157,13 @@ export async function readCollegeMatches(
 			), '[]'::json) AS rows
 			FROM summary
 			`,
-			[institution ?? null, JSON.stringify(quotaAliases), JSON.stringify(selected),
-				institution ? null : matchPageSize, page],
+			[
+				institution ?? null,
+				JSON.stringify(quotaAliases),
+				JSON.stringify(selected),
+				institution ? null : matchPageSize,
+				page,
+			],
 		);
 		return { kind: "matches" as const, ...result, options };
 	} finally {

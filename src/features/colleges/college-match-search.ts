@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { maxMatchEntries, type MatchEntry } from "./college-match";
+import { type MatchEntry, maxMatchEntries } from "./college-match";
 
 const matchEntry: z.ZodType<MatchEntry> = z.object({
 	option: z.string().regex(/^[0-9a-f]{32}$/),

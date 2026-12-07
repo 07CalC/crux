@@ -80,6 +80,8 @@ Below the cutoff table, show the best published opening cutoff and least selecti
 
 Offer a prominent “Can I get into this college?” action to check published closing cutoffs. Require a result, its examination, its ranking system and the complete published seat pool for each entry. Keep submitted entries in the URL. Within each compatible selection, sort programmes by their average closing rank across comparable published rounds, lowest first. Sort score and percentile results highest first. Show each programme once in the order of its first matching submitted entry, with all matching exam results, counsellings, seat pools and tracks beneath it. Keep the sorting averages out of the display. Use green for pathways where the result met every comparable published cutoff and yellow where it met some. Explain both as historical matches and show only the matched rounds, with official sources.
 
+Offer the same historical cutoff check across all covered colleges. Keep results and pagination shareable, show each institutional programme once with links to its college and programme pages, and paginate programme matches on the server. Eligibility and quota rules can differ by college and must be checked separately from numeric cutoff matches.
+
 ### Programme pages and historical trends
 
 Each institutional programme with published coverage has a dedicated page under its institution for exploring cutoff history by exam.
@@ -138,6 +140,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 | `/cnsls` | Counselling directory with an optional exam filter |
 | `/cnsls/:counselling` | Counselling overview with covered exams and years |
 | `/cnsls/:counselling/:year` | Published rounds and cutoffs by exam for a counselling year |
+| `/cigtc` | Compare entered results with published closing cutoffs across colleges |
 | `/cigtc/:institution` | Compare entered results with a college's published closing cutoffs |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |

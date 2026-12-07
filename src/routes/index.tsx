@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExamLinks } from "../features/exams/ExamPages";
 import { getExamPage } from "../features/exams/exam-page";
 
@@ -16,6 +16,9 @@ function Home() {
 				Choose an exam to browse colleges, counselling processes and past
 				cutoffs.
 			</p>
+			<Link to="/cigtc" className="button button-accent college-match-cta">
+				Which colleges can I get into? <span aria-hidden="true">→</span>
+			</Link>
 			{page.kind === "exams" && <ExamLinks exams={page.exams} />}
 		</main>
 	);

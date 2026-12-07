@@ -22,6 +22,9 @@ export default function Footer({
 					<Link to="/inst" className="button">
 						Browse colleges <span aria-hidden="true">→</span>
 					</Link>
+					<Link to="/cigtc" className="nav-link">
+						Check cutoffs across colleges
+					</Link>
 				</div>
 				<nav className="footer-nav" aria-label="Footer navigation">
 					<section aria-labelledby="footer-exams">

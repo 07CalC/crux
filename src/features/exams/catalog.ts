@@ -97,3 +97,14 @@ export interface CatalogCutoffPreview extends CollegeCutoffMetric {
 	attributes: string;
 	rows: (CatalogEntry & { closing: string; source: string })[];
 }
+
+export function formatAdmissionYears(years: number[]) {
+	const first = years[0];
+	const last = years.at(-1);
+	return first !== undefined &&
+		last !== undefined &&
+		years.length > 1 &&
+		last - first + 1 === years.length
+		? `${first}–${last}`
+		: years.join(", ");
+}

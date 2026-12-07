@@ -150,18 +150,31 @@ function readCollegePage(input: {
 }) {
 	if (!input.institution) {
 		const { selected, exam, exams } = directoryExams(input.exam, catalog);
-		const colleges = new Map(
-			selected.flatMap(({ colleges }) =>
-				colleges.map(
-					(college) => [college.slug, collegeIdentity(college)] as const,
-				),
-			),
-		);
+		const colleges = new Map<
+			string,
+			ReturnType<typeof collegeIdentity> & { programmes: Set<string> }
+		>();
+		for (const dataset of selected) {
+			for (const college of dataset.colleges) {
+				const entry = colleges.get(college.slug) ?? {
+					...collegeIdentity(college),
+					programmes: new Set<string>(),
+				};
+				for (const programme of college.programmes)
+					entry.programmes.add(programme.slug);
+				colleges.set(college.slug, entry);
+			}
+		}
 		return {
 			kind: "colleges" as const,
 			exam,
 			exams,
-			colleges: [...colleges.values()].sort(compareNames),
+			colleges: [...colleges.values()]
+				.map(({ programmes, ...college }) => ({
+					...college,
+					programmeCount: programmes.size,
+				}))
+				.sort(compareNames),
 		};
 	}
 
@@ -205,11 +218,32 @@ function readCounsellingPage(input: {
 			input.exam,
 			catalog.filter(({ counsellings }) => counsellings.length > 0),
 		);
+		const counsellings = new Map<
+			string,
+			CatalogEntry & { exams: CatalogEntry[]; years: Set<number> }
+		>();
+		for (const dataset of selected) {
+			for (const counselling of dataset.counsellings) {
+				const entry = counsellings.get(counselling.slug) ?? {
+					...identity(counselling),
+					exams: [],
+					years: new Set<number>(),
+				};
+				entry.exams.push(identity(dataset));
+				for (const { year } of counselling.years) entry.years.add(year);
+				counsellings.set(counselling.slug, entry);
+			}
+		}
 		return {
 			kind: "counsellings" as const,
 			exam,
 			exams,
-			counsellings: counsellingIdentities(selected),
+			counsellings: [...counsellings.values()]
+				.map(({ years, ...counselling }) => ({
+					...counselling,
+					years: [...years].sort((left, right) => left - right),
+				}))
+				.sort(compareNames),
 		};
 	}
 

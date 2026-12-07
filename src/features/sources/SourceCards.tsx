@@ -1,3 +1,4 @@
+import { formatAdmissionYears } from "../exams/catalog";
 import type { groupSources } from "./source-groups";
 
 export function SourceCards({
@@ -21,7 +22,7 @@ export function SourceCards({
 										<span className="sr-only">for {counselling}</span>
 									</span>
 									<span className="source-link-years">
-										{formatYears(years)}
+										{formatAdmissionYears(years)}
 									</span>
 									<span className="source-link-arrow" aria-hidden="true">
 										↗
@@ -34,15 +35,4 @@ export function SourceCards({
 			))}
 		</div>
 	);
-}
-
-function formatYears(years: number[]) {
-	const first = years[0];
-	const last = years.at(-1);
-	return first !== undefined &&
-		last !== undefined &&
-		years.length > 1 &&
-		last - first + 1 === years.length
-		? `${first}–${last}`
-		: years.join(", ");
 }

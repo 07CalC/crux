@@ -159,8 +159,6 @@ main { min-height: 65vh; }
   .home-preview-table :is(th, td):last-child { padding-inline-end: .75rem; }
 }
 
-.exams-directory { max-width: 68rem; padding-block: clamp(1.75rem, 5vw, 4rem); }
-.exams-directory h1 { margin-bottom: clamp(1rem, 2.5vw, 1.75rem); font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.06em; }
 .exam-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(.85rem, 2.5vw, 1.6rem); width: 100%; max-width: 68rem; }
 .exam-card { display: grid; grid-template-columns: 1fr auto; align-items: start; align-content: space-between; gap: clamp(.75rem, 1.5vw, 1.3rem); height: 100%; min-height: 15rem; border: 2px solid var(--border); padding: clamp(.9rem, 2.5vw, 1.55rem); background: var(--tag-fill, var(--surface)); color: var(--tag-ink, var(--foreground)); box-shadow: 5px 5px var(--shadow); }
 .exam-card:is(:hover, :active) { box-shadow: 2px 2px var(--shadow); }
@@ -185,11 +183,11 @@ main { min-height: 65vh; }
 .counselling-badge { display: flex; align-items: center; min-height: 2rem; padding-inline: .55rem; }
 .counselling-badge:hover { text-decoration: underline; }
 .counselling-badge:focus-visible { outline-color: currentColor; }
-.counselling-badge:is([data-entity="josaa"], [data-entity="csab"], [data-entity="bits-admissions"], [data-entity="wbjee"]) { --tag-ink: var(--crux-black); --tag-border: var(--crux-black); }
-.counselling-badge[data-entity="josaa"] { --tag-fill: var(--crux-blue); }
-.counselling-badge[data-entity="csab"] { --tag-fill: var(--crux-orange); }
-.counselling-badge[data-entity="bits-admissions"] { --tag-fill: var(--crux-yellow); }
-.counselling-badge[data-entity="wbjee"] { --tag-fill: var(--crux-lavender); }
+:is(.counselling-badge, .directory-counselling-card, .directory-counselling-banner):is([data-entity="josaa"], [data-entity="csab"], [data-entity="bits-admissions"], [data-entity="wbjee"]) { --tag-ink: var(--crux-black); --tag-border: var(--crux-black); }
+:is(.counselling-badge, .directory-counselling-card, .directory-counselling-banner)[data-entity="josaa"] { --tag-fill: var(--crux-blue); }
+:is(.counselling-badge, .directory-counselling-card, .directory-counselling-banner)[data-entity="csab"] { --tag-fill: var(--crux-orange); }
+:is(.counselling-badge, .directory-counselling-card, .directory-counselling-banner)[data-entity="bits-admissions"] { --tag-fill: var(--crux-yellow); }
+:is(.counselling-badge, .directory-counselling-card, .directory-counselling-banner)[data-entity="wbjee"] { --tag-fill: var(--crux-lavender); }
 .exam-overview-section { display: grid; gap: .75rem; }
 .exam-overview-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .65rem 1rem; }
 .exam-overview-section-heading h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); }
@@ -211,8 +209,6 @@ main { min-height: 65vh; }
 .catalog-list li + li { border-top: 1px solid var(--divider); }
 .catalog-exam-filter, .catalog-exam-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .catalog-exam-filter select { min-height: 2.65rem; padding-inline: .65rem; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); }
-.catalog-search { width: min(100%, 28rem); }
-.catalog-search input { width: 100%; min-height: 2.65rem; padding-inline: .65rem; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); }
 .college-context { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; color: var(--muted); font-size: .875rem; }
 .college-page { grid-template-columns: minmax(0, 1fr); }
 .college-summary, .college-cutoffs { width: 100%; min-width: 0; }
@@ -409,10 +405,46 @@ main { min-height: 65vh; }
 .about .about-notice h2, .about .about-notice p { margin: 0; }
 .about-notice a { justify-self: start; font-weight: 700; }
 .sources-page { display: grid; align-content: start; gap: clamp(1.25rem, 3vw, 2rem); max-width: 68rem; padding-block: clamp(1.75rem, 5vw, 4rem); }
-.sources-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--border); }
-.sources-header h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.06em; }
-.sources-header p { max-width: 40rem; margin-top: .6rem; color: var(--muted); }
-.sources-header .button { gap: .45rem; }
+:is(.sources-header, .directory-header) { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--border); }
+:is(.sources-header, .directory-header) h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -.06em; }
+:is(.sources-header, .directory-header) p { max-width: 40rem; margin-top: .6rem; color: var(--muted); }
+:is(.sources-header, .directory-header) .button { gap: .45rem; }
+.directory-page { display: grid; align-content: start; gap: clamp(.9rem, 2vw, 1.35rem); max-width: 68rem; padding-block: clamp(1.75rem, 5vw, 4rem); }
+.directory-page .exam-links { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
+.directory-counselling-banner { padding: clamp(.9rem, 3vw, 1.45rem); border: 2px solid var(--border); background: var(--tag-fill, var(--surface)); color: var(--tag-ink, var(--foreground)); box-shadow: 5px 5px var(--shadow); }
+.directory-counselling-banner p { color: inherit; }
+.directory-section { display: grid; gap: .65rem; }
+.directory-section > h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -.025em; }
+.directory-grid.directory-years { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+.directory-card.directory-year-card h3 { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.directory-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1.25rem; padding: .75rem; border: 1px solid var(--border); background: var(--surface); }
+.directory-search { flex: 1 1 16rem; min-width: 0; }
+.directory-search input { width: 100%; min-height: 2.65rem; padding-inline: .65rem; border: 1px solid var(--border); background: var(--canvas); color: var(--foreground); }
+.directory-exams { display: grid; min-width: 0; gap: .25rem; }
+.directory-exams > span { font-size: .8rem; font-weight: 700; }
+.directory-exams nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+.directory-exams nav a { display: inline-flex; align-items: center; min-height: 2.65rem; padding: .25rem .6rem; border: 1px solid var(--border); background: var(--canvas); font-size: .85rem; font-weight: 700; }
+.directory-exams nav a:hover { text-decoration: underline; }
+.directory-exams nav a[aria-current="page"] { color: var(--crux-black); background: var(--tag-fill, var(--crux-yellow)); box-shadow: 2px 2px var(--shadow); }
+.directory-count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: .8rem; }
+.directory-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .45rem .75rem; height: 100%; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--border); background: var(--surface); box-shadow: 2px 2px var(--shadow); }
+.directory-card:is(:hover, :focus-visible) :is(h2, h3) { text-decoration: underline; }
+.directory-card:is(:hover, :active) { box-shadow: none; }
+.directory-card :is(h2, h3) { align-self: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+.directory-card-arrow { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid currentColor; font-weight: 800; }
+.directory-college-card { border-inline-start: .3rem solid var(--tag-fill, var(--border)); }
+.directory-college-card :is(.college-context, .directory-programme-count) { grid-column: 1 / -1; }
+.directory-programme-count { align-self: end; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.directory-counselling-card { gap: .85rem .75rem; min-height: 9rem; padding: .9rem; border-width: 2px; background: var(--tag-fill, var(--surface)); color: var(--tag-ink, var(--foreground)); box-shadow: 4px 4px var(--shadow); }
+.directory-counselling-card h2 { font-size: clamp(1.4rem, 3vw, 2.25rem); letter-spacing: -.045em; }
+.directory-counselling-coverage { grid-column: 1 / -1; align-self: end; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .65rem; padding-top: .65rem; border-top: 1px solid currentColor; font-size: .85rem; }
+.directory-counselling-coverage dt { font-size: .75rem; }
+.directory-counselling-coverage dd { margin-top: .1rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 37rem) {
+  .directory-exams { width: 100%; }
+}
+
 .source-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); align-items: start; gap: 1rem; }
 .source-card { border: 2px solid var(--border); background: var(--surface); box-shadow: 4px 4px var(--shadow); }
 .source-card-heading { padding: .8rem 1rem; border-bottom: 2px solid var(--border); background: var(--subtle); font-size: 1.25rem; }

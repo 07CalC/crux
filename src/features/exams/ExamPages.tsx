@@ -1,12 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { NotFoundState } from "../../components/NotFoundState";
+import { CollegeContext } from "../colleges/CollegeContext";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
 import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
 import { label } from "../explorer/labels";
 import { SourceCards } from "../sources/SourceCards";
 import { groupSources } from "../sources/source-groups";
+import {
+	CatalogDirectory,
+	CounsellingOverview,
+	DirectoryHeader,
+} from "./CatalogDirectory";
 import type { CatalogEntry } from "./catalog";
 import { type ExamPageData, examPageTitle } from "./exam-page";
 
@@ -65,14 +69,17 @@ export function ExamLinks({ exams }: { exams: ExamDirectory["exams"] }) {
 
 export function ExamPage({ page }: { page: ExamPageData }) {
 	if (page.kind === "overview") return <ExamOverview page={page} />;
+	if (page.kind === "colleges" || page.kind === "counsellings") {
+		return <CatalogDirectory page={page} />;
+	}
+	if (page.kind === "counselling") return <CounsellingOverview page={page} />;
+	if (page.kind === "exams") return <ExamDirectoryPage page={page} />;
 	return (
 		<main
 			className={
-				page.kind === "exams"
-					? "page-wrap exams-directory"
-					: page.kind === "college"
-						? "page-wrap catalog-page college-page"
-						: "page-wrap catalog-page"
+				page.kind === "college"
+					? "page-wrap catalog-page college-page"
+					: "page-wrap catalog-page"
 			}
 		>
 			<h1>{examPageTitle(page)}</h1>
@@ -84,20 +91,14 @@ export function ExamPage({ page }: { page: ExamPageData }) {
 function ExamPageContent({
 	page,
 }: {
-	page: Exclude<ExamPageData, { kind: "overview" }>;
+	page: Exclude<
+		ExamPageData,
+		{ kind: "overview" | "colleges" | "counsellings" | "counselling" | "exams" }
+	>;
 }) {
 	switch (page.kind) {
-		case "exams":
-			return <ExamLinks exams={page.exams} />;
 		case "exam":
 			return null;
-		case "colleges":
-			return (
-				<>
-					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
-					<CollegeDirectory page={page} />
-				</>
-			);
 		case "college":
 			return (
 				<>
@@ -166,61 +167,6 @@ function ExamPageContent({
 					</ul>
 				</>
 			);
-		case "counsellings":
-			return (
-				<>
-					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
-					<ul className="catalog-list">
-						{page.counsellings.map((item) => (
-							<li key={item.slug}>
-								<Link
-									to="/cnsls/$counselling"
-									params={{ counselling: item.slug }}
-									search={{ exam: page.exam?.slug }}
-								>
-									{item.name}
-								</Link>
-							</li>
-						))}
-					</ul>
-				</>
-			);
-		case "counselling":
-			return (
-				<>
-					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
-					<ul className="catalog-list">
-						{(page.exam ? [page.exam] : page.exams).map((exam) => (
-							<li key={exam.slug}>
-								<Link
-									to="/exams/$exam/cutoffs"
-									params={{ exam: exam.slug }}
-									search={{ counselling: page.counselling.slug }}
-								>
-									{exam.name} cutoffs
-								</Link>
-							</li>
-						))}
-					</ul>
-					<h2>Admission years</h2>
-					<ul className="catalog-list">
-						{page.years.map((year) => (
-							<li key={year}>
-								<Link
-									to="/cnsls/$counselling/$year"
-									params={{
-										counselling: page.counselling.slug,
-										year: String(year),
-									}}
-									search={{ exam: page.exam?.slug }}
-								>
-									{year}
-								</Link>
-							</li>
-						))}
-					</ul>
-				</>
-			);
 		case "year":
 			return (
 				<>
@@ -257,6 +203,26 @@ function ExamPageContent({
 				</>
 			);
 	}
+}
+
+function ExamDirectoryPage({ page }: { page: ExamDirectory }) {
+	return (
+		<main className="page-wrap directory-page">
+			<DirectoryHeader
+				title={examPageTitle(page)}
+				description="Explore past cutoffs, participating colleges and counselling processes by exam."
+			>
+				<Link to="/cigtc" className="button">
+					Check my results <span aria-hidden="true">→</span>
+				</Link>
+			</DirectoryHeader>
+			{page.exams.length ? (
+				<ExamLinks exams={page.exams} />
+			) : (
+				<p>Exam coverage is currently unavailable.</p>
+			)}
+		</main>
+	);
 }
 
 function ExamFilter({
@@ -374,71 +340,5 @@ function ExamOverview({
 				Explore cutoffs <span aria-hidden="true">→</span>
 			</Link>
 		</main>
-	);
-}
-
-type CollegeDirectoryPage = Extract<ExamPageData, { kind: "colleges" }>;
-type College = CollegeDirectoryPage["colleges"][number];
-
-function CollegeContext({ college }: { college: College }) {
-	const location = [college.city, college.region].filter(Boolean).join(", ");
-	if (!college.type && !location) return null;
-	return (
-		<span className="college-context">
-			{college.type && (
-				<span className="entity-tag" data-entity={college.type}>
-					{label(college.type)}
-				</span>
-			)}
-			{location && <span>{location}</span>}
-		</span>
-	);
-}
-
-function CollegeDirectory({ page }: { page: CollegeDirectoryPage }) {
-	const [query, setQuery] = useState("");
-	const text = query.trim().toLowerCase();
-	const colleges = page.colleges.filter((college) =>
-		[
-			college.name,
-			college.slug,
-			college.type,
-			college.city,
-			college.region,
-		].some((value) => value?.toLowerCase().includes(text)),
-	);
-	return (
-		<>
-			<label className="catalog-search">
-				<span className="sr-only">Find a college</span>
-				<input
-					type="search"
-					value={query}
-					onChange={(event) => setQuery(event.target.value)}
-					placeholder="Find a college by name or location"
-				/>
-			</label>
-			{colleges.length === 0 ? (
-				<NotFoundState
-					title="No matching colleges"
-					description="Try another name or location."
-				/>
-			) : (
-				<ul className="catalog-list">
-					{colleges.map((college) => (
-						<li key={college.slug}>
-							<Link
-								to="/inst/$institution"
-								params={{ institution: college.slug }}
-								search={{ exam: page.exam?.slug }}
-							>
-								{college.name}
-							</Link>
-							<CollegeContext college={college} />
-						</li>
-					))}
-				</ul>
-			)}
-		</>
 	);
 }

@@ -34,7 +34,15 @@ export function encodeMatchResults(entries: MatchEntry[]) {
 	return entries.map(({ option, value }) => `${option}:${value}`).join(",");
 }
 
-export const collegeMatchSearch = z.object({
+export const matchPage = z.coerce.number().int().min(1).max(100_000);
+export const matchFilters = z.object({
+	strength: z.enum(["full", "partial"]).optional().catch(undefined),
+	q: z.string().trim().min(1).max(100).optional().catch(undefined),
+});
+
+export type MatchFilters = z.infer<typeof matchFilters>;
+
+export const collegeMatchSearch = matchFilters.extend({
 	result: z
 		.string()
 		.max(maxMatchEntries * 58)
@@ -43,10 +51,5 @@ export const collegeMatchSearch = z.object({
 		)
 		.optional()
 		.catch(undefined),
-});
-
-export const matchPage = z.coerce.number().int().min(1).max(100_000);
-
-export const allCollegeMatchSearch = collegeMatchSearch.extend({
 	page: matchPage.optional().catch(undefined),
 });

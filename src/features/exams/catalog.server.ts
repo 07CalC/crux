@@ -76,7 +76,6 @@ export function readExamPage(input: {
 	institution?: string;
 	programme?: string;
 	counselling?: string;
-	year?: string;
 }) {
 	if (input.section === "colleges") return readCollegePage(input);
 	if (input.section === "counsellings") return readCounsellingPage(input);
@@ -208,11 +207,7 @@ function readCollegePage(input: {
 	return { kind: "college" as const, exam, exams, college };
 }
 
-function readCounsellingPage(input: {
-	exam?: string;
-	counselling?: string;
-	year?: string;
-}) {
+function readCounsellingPage(input: { exam?: string; counselling?: string }) {
 	if (!input.counselling) {
 		const { selected, exam, exams } = directoryExams(
 			input.exam,
@@ -251,12 +246,14 @@ function readCounsellingPage(input: {
 		const counselling = entry.counsellings.find(
 			({ slug }) => slug === input.counselling,
 		);
-		if (!counselling) return [];
-		const years = input.year
-			? counselling.years.filter(({ year }) => String(year) === input.year)
-			: counselling.years;
-		return years.length
-			? [{ exam: identity(entry), counselling: identity(counselling), years }]
+		return counselling?.years.length
+			? [
+					{
+						exam: identity(entry),
+						counselling: identity(counselling),
+						years: counselling.years,
+					},
+				]
 			: [];
 	});
 	const first = coverage[0];
@@ -266,30 +263,22 @@ function readCounsellingPage(input: {
 	if (!first || !selected.length) throw notFound();
 
 	const exam = input.exam ? selected[0]?.exam : undefined;
-	const exams = coverage.map((entry) => entry.exam);
-	if (input.year) {
-		return {
-			kind: "year" as const,
-			exam,
-			exams,
-			counselling: first.counselling,
-			year: Number(input.year),
-			datasets: selected.map(({ exam, years }) => ({
-				exam,
-				rounds: years[0]?.rounds ?? [],
-			})),
-		};
+	const years = new Map<number, CatalogEntry[]>();
+	for (const { exam, years: admissionYears } of selected) {
+		for (const { year } of admissionYears) {
+			const exams = years.get(year) ?? [];
+			exams.push(exam);
+			years.set(year, exams);
+		}
 	}
 	return {
 		kind: "counselling" as const,
 		exam,
-		exams,
+		exams: coverage.map((entry) => entry.exam),
 		counselling: first.counselling,
-		years: [
-			...new Set(
-				selected.flatMap(({ years }) => years.map(({ year }) => year)),
-			),
-		].sort((a, b) => b - a),
+		years: [...years]
+			.sort(([left], [right]) => right - left)
+			.map(([year, exams]) => ({ year, exams })),
 	};
 }
 

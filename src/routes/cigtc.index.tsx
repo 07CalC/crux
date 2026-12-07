@@ -2,21 +2,22 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { CollegeMatch } from "../features/colleges/CollegeMatch";
 import { getAllCollegeMatches } from "../features/colleges/college-match.functions";
 import {
-	allCollegeMatchSearch,
+	collegeMatchSearch,
 	decodeMatchResults,
 } from "../features/colleges/college-match-search";
 
 export const Route = createFileRoute("/cigtc/")({
-	validateSearch: allCollegeMatchSearch,
+	validateSearch: collegeMatchSearch,
 	loaderDeps: ({ search }) => ({
 		result: search.result,
 		page: search.page ?? 1,
+		filters: { q: search.q, strength: search.strength },
 	}),
 	loader: async ({ deps, abortController }) => {
 		const submitted = decodeMatchResults(deps.result);
 		const comparison = submitted.length
 			? await getAllCollegeMatches({
-					data: { entries: submitted, page: deps.page },
+					data: { entries: submitted, page: deps.page, filters: deps.filters },
 					signal: abortController.signal,
 				})
 			: undefined;
@@ -30,7 +31,10 @@ export const Route = createFileRoute("/cigtc/")({
 				content:
 					"Compare exam results with historical closing cutoffs across colleges and programmes.",
 			},
-			...(match.search.result || match.search.page
+			...(match.search.result ||
+			match.search.page ||
+			match.search.q ||
+			match.search.strength
 				? [{ name: "robots", content: "noindex, follow" }]
 				: []),
 		],
@@ -41,15 +45,19 @@ export const Route = createFileRoute("/cigtc/")({
 
 function Page() {
 	const { comparison, submitted } = Route.useLoaderData();
-	const { result } = Route.useSearch();
+	const { result, q, strength } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	return (
 		<CollegeMatch
 			key={result ?? ""}
 			comparison={comparison}
 			submitted={submitted}
-			onCheck={(next) =>
-				navigate({ search: { result: next }, hash: "match-results" })
+			filters={{ q, strength }}
+			onCheck={(next, filters) =>
+				navigate({
+					search: { ...filters, result: next },
+					hash: result ? undefined : "match-results",
+				})
 			}
 		/>
 	);

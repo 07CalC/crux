@@ -1,9 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-	Explore,
-	ExploreError,
-	ExplorePending,
-} from "../features/explorer/Explore";
+import { Explore, ExploreError } from "../features/explorer/Explore";
 import { getExplorer } from "../features/explorer/explorer";
 import { explorerSearch } from "../features/explorer/search";
 
@@ -30,7 +26,6 @@ export const Route = createFileRoute("/exams/$exam/cutoffs")({
 				: []),
 		],
 	}),
-	pendingComponent: ExplorePending,
 	errorComponent: ExploreError,
 	component: Cutoffs,
 });

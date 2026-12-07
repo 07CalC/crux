@@ -1,5 +1,9 @@
-import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { createLink, Link } from "@tanstack/react-router";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import {
+	LoadingState,
+	usePendingNavigation,
+} from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import { CollegeContext } from "../colleges/CollegeContext";
 import { formatAdmissionYears } from "./catalog";
@@ -37,7 +41,17 @@ export function DirectoryHeader({
 	);
 }
 
+// The selected exam follows the loaded coverage while navigation is pending.
+const DirectoryFilterLink = createLink(function DirectoryFilterAnchor({
+	"aria-current": _current,
+	children,
+	...props
+}: ComponentProps<"a">) {
+	return <a {...props}>{children}</a>;
+});
+
 function DirectoryExamFilter({ page }: { page: Directory | CounsellingPage }) {
+	const updating = usePendingNavigation() === "results";
 	if (!page.exams.length) return null;
 	const counselling =
 		page.kind === "counselling" ? page.counselling.slug : undefined;
@@ -53,24 +67,30 @@ function DirectoryExamFilter({ page }: { page: Directory | CounsellingPage }) {
 			<span id="directory-exam-label">Exam</span>
 			<nav aria-labelledby="directory-exam-label">
 				{[{ slug: undefined, name: "All exams" }, ...page.exams].map(
-					({ slug, name }) => (
-						<Link
-							key={slug ?? ""}
-							to={to}
-							params={counselling ? { counselling } : undefined}
-							search={{ exam: slug }}
-							data-entity={slug}
-							activeOptions={{
-								exact: true,
-								explicitUndefined: true,
-								includeSearch: true,
-							}}
-						>
-							{name}
-						</Link>
-					),
+					({ slug, name }) =>
+						slug === page.exam?.slug ? (
+							<span key={slug ?? ""} aria-current="page" data-entity={slug}>
+								{name}
+							</span>
+						) : (
+							<DirectoryFilterLink
+								key={slug ?? ""}
+								to={to}
+								params={counselling ? { counselling } : undefined}
+								search={{ exam: slug }}
+								data-entity={slug}
+								activeOptions={{
+									exact: true,
+									explicitUndefined: true,
+									includeSearch: true,
+								}}
+							>
+								{name}
+							</DirectoryFilterLink>
+						),
 				)}
 			</nav>
+			{updating && <LoadingState message="Updating exam filter…" />}
 		</div>
 	);
 }
@@ -252,19 +272,30 @@ export function CounsellingOverview({ page }: { page: CounsellingPage }) {
 			>
 				<h2 id="counselling-years-heading">Admission years</h2>
 				<ul className="directory-grid directory-years">
-					{years.map((year) => (
-						<li key={year}>
-							<Link
-								className="directory-card directory-year-card"
-								to="/cnsls/$counselling/$year"
-								params={{ counselling: counselling.slug, year: String(year) }}
-								search={{ exam: exam?.slug }}
-							>
-								<h3>{year}</h3>
-								<span className="directory-card-arrow" aria-hidden="true">
-									↗
-								</span>
-							</Link>
+					{years.map(({ year, exams }) => (
+						<li
+							key={year}
+							id={`admission-year-${year}`}
+							className="directory-card directory-year-card"
+						>
+							<h3>{year}</h3>
+							<ul className="directory-year-links">
+								{exams.map(({ slug, name }) => (
+									<li key={slug}>
+										<Link
+											to="/exams/$exam/cutoffs"
+											params={{ exam: slug }}
+											search={{ counselling: counselling.slug, year }}
+											aria-label={`${year} ${name} cutoffs`}
+										>
+											<span className="entity-tag" data-entity={slug}>
+												{name}
+											</span>
+											<span aria-hidden="true">↗</span>
+										</Link>
+									</li>
+								))}
+							</ul>
 						</li>
 					))}
 				</ul>

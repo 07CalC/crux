@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+	LoadingState,
+	usePendingNavigation,
+} from "../../components/LoadingState";
+import { NotFoundState } from "../../components/NotFoundState";
 import type { CatalogEntry } from "../exams/catalog";
 import { cutoffMetricKey } from "./college-cutoff-metric";
 import {
@@ -12,7 +17,11 @@ import {
 	type getCollegeMatches,
 	getMatchOptions,
 } from "./college-match.functions";
-import { encodeMatchResults } from "./college-match-search";
+import {
+	encodeMatchResults,
+	type MatchFilters,
+	matchFilters,
+} from "./college-match-search";
 import {
 	blankMatchEntry,
 	type FormEntry,
@@ -45,14 +54,17 @@ export function CollegeMatch({
 	college,
 	comparison,
 	submitted,
+	filters,
 	onCheck,
 }: {
 	college?: CatalogEntry;
 	comparison?: Awaited<ReturnType<typeof getCollegeMatches>>;
 	submitted: MatchEntry[];
-	onCheck: (result: string) => Promise<void>;
+	filters: MatchFilters;
+	onCheck: (result: string, filters: MatchFilters) => Promise<void>;
 }) {
 	const institution = college?.slug;
+	const updating = usePendingNavigation() === "results";
 	const sequence = useRef(Math.max(1, submitted.length));
 	const form = useRef<HTMLFormElement>(null);
 	const focusEntry = useRef<number | undefined>(undefined);
@@ -60,6 +72,8 @@ export function CollegeMatch({
 	const [attempt, setAttempt] = useState(0);
 	const [loading, setLoading] = useState(!comparison);
 	const [checking, setChecking] = useState(false);
+	const [filtering, setFiltering] = useState(false);
+	const [shareStatus, setShareStatus] = useState("");
 	const [dirty, setDirty] = useState(false);
 	const [editing, setEditing] = useState(comparison?.kind !== "matches");
 	const [error, setError] = useState(
@@ -164,7 +178,7 @@ export function CollegeMatch({
 		}
 		setChecking(true);
 		try {
-			await onCheck(encodeMatchResults(data));
+			await onCheck(encodeMatchResults(data), filters);
 			setDirty(false);
 			setEditing(false);
 		} catch {
@@ -174,163 +188,322 @@ export function CollegeMatch({
 		}
 	}
 
+	async function applyFilters(next: MatchFilters) {
+		setFiltering(true);
+		setShareStatus("");
+		setError("");
+		try {
+			await onCheck(encodeMatchResults(submitted), next);
+		} catch {
+			setError("Could not apply filters. Try again.");
+		} finally {
+			setFiltering(false);
+		}
+	}
+
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			setShareStatus("Link copied.");
+		} catch {
+			setShareStatus("Copy the link from your address bar.");
+		}
+	}
+
+	const result = encodeMatchResults(submitted);
+	const canFilter = !!matches && !editing && !filtering;
+	const searchLabel = institution
+		? "Search programmes"
+		: "Search institutions and programmes";
+
 	return (
-		<main className="page-wrap college-match-page">
-			<header className="college-match-header">
-				{college && (
-					<div className="college-match-header-links">
-						<Link
-							className="college-match-back"
-							to="/inst/$institution"
-							params={{ institution: college.slug }}
-						>
-							<span aria-hidden="true">← </span>
-							{college.name}
-						</Link>
-						<Link
-							className="college-match-back"
-							to="/cigtc"
-							search={{
-								result: matches ? encodeMatchResults(submitted) : undefined,
-							}}
-						>
-							Check all colleges
-						</Link>
+		<main className="page-wrap explore college-match-workspace">
+			<h1 className="sr-only">
+				{college
+					? "Can I get into this college?"
+					: "Which colleges can I get into?"}
+			</h1>
+			<div className="explore-layout">
+				{matches && (
+					<div className="results-tools">
+						<div className="results-toolbar">
+							<search>
+								<form
+									key={filters.q}
+									className="search-form"
+									onSubmit={(event) => {
+										event.preventDefault();
+										const next = matchFilters.parse({
+											...filters,
+											q: new FormData(event.currentTarget).get("q"),
+										});
+										if (next.q) void applyFilters(next);
+									}}
+								>
+									<label htmlFor="match-search" className="sr-only">
+										{searchLabel}
+									</label>
+									<input
+										id="match-search"
+										required
+										name="q"
+										type="search"
+										maxLength={100}
+										placeholder={searchLabel}
+										enterKeyHint="search"
+										disabled={!canFilter}
+									/>
+									<button
+										className="button add-filter-button"
+										type="submit"
+										disabled={!canFilter}
+									>
+										Add filter
+									</button>
+								</form>
+							</search>
+							<button
+								className="button"
+								type="button"
+								onClick={() => void copyLink()}
+							>
+								Copy link
+							</button>
+						</div>
+						{shareStatus && (
+							<output className="field-note">{shareStatus}</output>
+						)}
 					</div>
 				)}
-				<h1>
-					{college
-						? "Can I get into this college?"
-						: "Which colleges can I get into?"}
-				</h1>
-				<p>
-					{college
-						? "Compare your exam results with this college’s published closing cutoffs."
-						: "Add your exam results to find colleges and programmes where you met published closing cutoffs."}
-				</p>
-			</header>
-			<section
-				className="college-match-input-panel"
-				aria-labelledby="match-input-heading"
-			>
-				<h2 id="match-input-heading">Your exam results</h2>
-				{loading && <output>Loading exam options…</output>}
-				{error && (
-					<p className="college-match-error" role="alert">
-						{error}
-					</p>
-				)}
-				{!options && !loading && error && (
-					<button
-						className="button"
-						type="button"
-						onClick={() => {
-							setLoading(true);
-							setError("");
-							setAttempt((value) => value + 1);
-						}}
+				<aside
+					className="filters-panel college-match-sidebar"
+					aria-label="Exam results and filters"
+				>
+					<div className="filter-heading">
+						<h2>Your exam results</h2>
+					</div>
+					<section
+						className="filter-body"
+						data-scroll-restoration-id="match-options"
+						// biome-ignore lint/a11y/noNoninteractiveTabindex: The overflow region needs keyboard scrolling.
+						tabIndex={0}
+						aria-label="Result options"
 					>
-						Reload options
-					</button>
-				)}
-				{options?.length === 0 && (
-					<p>
-						No comparable closing cutoffs are available
-						{college ? " for this college" : ""}.
-					</p>
-				)}
-				{!editing && matches && (
-					<ul className="college-match-submitted">
-						{submitted.map(({ option: id, value }) => {
-							const option = optionsById.get(id);
-							if (!option) return null;
-							const seat = matchSeatLabel(option);
-							return (
-								<li key={id}>
-									<span>
-										<strong>{option.examName}</strong> ·{" "}
-										{matchResultLabel(option, value)}
-									</span>
-									{seat && <small>{seat}</small>}
-								</li>
-							);
-						})}
-					</ul>
-				)}
-				{editing && !!options?.length && (
-					<form
-						ref={form}
-						className="college-match-form"
-						onSubmit={(event) => void check(event)}
-					>
-						{entries.map((entry, index) => (
-							<MatchEntryFields
-								key={entry.key}
-								entry={entry}
-								index={index}
-								exams={exams}
-								options={options}
-								checking={checking}
-								onEdit={(changes) => edit(entry.key, changes)}
-								onRemove={
-									entries.length > 1 ? () => remove(entry.key) : undefined
-								}
-							/>
-						))}
-						<div className="college-match-actions">
-							<button
-								type="button"
-								className="button"
-								disabled={
-									checking ||
-									entries.length >= Math.min(options.length, maxMatchEntries)
-								}
-								onClick={add}
+						{college && (
+							<nav
+								className="college-match-header-links"
+								aria-label="College checker links"
 							>
-								Add another result
-							</button>
-							<div>
-								{matches && (
-									<button
-										type="button"
-										className="college-match-text-button"
-										onClick={cancelEdit}
-										disabled={checking}
-									>
-										Cancel
-									</button>
-								)}
+								<Link
+									className="reset-link"
+									to="/inst/$institution"
+									params={{ institution: college.slug }}
+								>
+									{college.name}
+								</Link>
+								<Link
+									className="reset-link"
+									to="/cigtc"
+									search={{ result: matches ? result : undefined }}
+								>
+									Check all colleges
+								</Link>
+							</nav>
+						)}
+						<section
+							className="college-match-input-panel"
+							aria-label="Submitted results"
+						>
+							{!editing && matches && (
 								<button
-									type="submit"
-									className="button button-accent"
+									className="college-match-text-button"
+									type="button"
+									onClick={() => {
+										focusEntry.current = entries[0]?.key;
+										setEditing(true);
+									}}
+								>
+									Edit results
+								</button>
+							)}
+							{loading && <LoadingState message="Loading exam options…" />}
+							{error && (
+								<p className="college-match-error" role="alert">
+									{error}
+								</p>
+							)}
+							{!options && !loading && error && (
+								<button
+									className="button"
+									type="button"
+									onClick={() => {
+										setLoading(true);
+										setError("");
+										setAttempt((value) => value + 1);
+									}}
+								>
+									Reload options
+								</button>
+							)}
+							{options?.length === 0 && (
+								<p>
+									No comparable closing cutoffs are available
+									{college ? " for this college" : ""}.
+								</p>
+							)}
+							{!editing && matches && (
+								<ul className="college-match-submitted">
+									{submitted.map(({ option: id, value }) => {
+										const option = optionsById.get(id);
+										if (!option) return null;
+										const seat = matchSeatLabel(option);
+										return (
+											<li key={id}>
+												<span>
+													<strong>{option.examName}</strong> ·{" "}
+													{matchResultLabel(option, value)}
+												</span>
+												{seat && <small>{seat}</small>}
+											</li>
+										);
+									})}
+								</ul>
+							)}
+							{editing && !!options?.length && (
+								<form
+									ref={form}
+									id="match-entry-form"
+									className="college-match-form"
+									onSubmit={(event) => void check(event)}
+								>
+									{entries.map((entry, index) => (
+										<MatchEntryFields
+											key={entry.key}
+											entry={entry}
+											index={index}
+											exams={exams}
+											options={options}
+											checking={checking}
+											onEdit={(changes) => edit(entry.key, changes)}
+											onRemove={
+												entries.length > 1 ? () => remove(entry.key) : undefined
+											}
+										/>
+									))}
+									<div className="college-match-actions">
+										<button
+											type="button"
+											className="button"
+											disabled={
+												checking ||
+												entries.length >=
+													Math.min(options.length, maxMatchEntries)
+											}
+											onClick={add}
+										>
+											Add another result
+										</button>
+									</div>
+								</form>
+							)}
+						</section>
+						{matches && (
+							<form
+								key={filters.strength}
+								id="match-filter-form"
+								onSubmit={(event) => {
+									event.preventDefault();
+									void applyFilters(
+										matchFilters.parse({
+											...filters,
+											strength: new FormData(event.currentTarget).get(
+												"strength",
+											),
+										}),
+									);
+								}}
+							>
+								<fieldset disabled={!canFilter}>
+									<legend>Filters</legend>
+									<label className="filter-field">
+										<span>Match strength</span>
+										<select
+											name="strength"
+											defaultValue={filters.strength ?? ""}
+										>
+											<option value="">All matches</option>
+											<option value="full">Met all cutoffs</option>
+											<option value="partial">Met some cutoffs</option>
+										</select>
+									</label>
+								</fieldset>
+							</form>
+						)}
+					</section>
+					{editing && !!options?.length ? (
+						<div className="filter-actions college-match-submit">
+							{matches && (
+								<button
+									type="button"
+									className="button"
+									onClick={cancelEdit}
 									disabled={checking}
 								>
-									{checking ? "Checking cutoffs…" : "Find matches"}
+									Cancel
+								</button>
+							)}
+							<button
+								type="submit"
+								form="match-entry-form"
+								className="button button-accent"
+								disabled={checking}
+							>
+								{checking ? "Checking cutoffs…" : "Find matches"}
+							</button>
+						</div>
+					) : (
+						matches && (
+							<div className="filter-actions">
+								<button
+									type="submit"
+									form="match-filter-form"
+									className="button button-accent"
+									disabled={!canFilter}
+								>
+									{filtering ? "Applying…" : "Apply filters"}
 								</button>
 							</div>
-						</div>
-					</form>
+						)
+					)}
+				</aside>
+				{matches ? (
+					<MatchResults
+						key={JSON.stringify([matches.page, filters])}
+						rows={matches.rows}
+						total={matches.total}
+						page={matches.page}
+						options={optionsById}
+						submitted={submitted}
+						institution={institution}
+						filters={filters}
+						pending={checking || filtering || updating}
+						dirty={dirty}
+					/>
+				) : (
+					<section id="match-results" className="results">
+						{checking ? (
+							<div className="results-placeholder">
+								<LoadingState message="Checking published cutoffs…" />
+							</div>
+						) : (
+							<NotFoundState
+								title="Historical matches"
+								description="Add your ranks or scores to see which programmes’ published closing cutoffs you met."
+							/>
+						)}
+					</section>
 				)}
-			</section>
-			{matches && !dirty && (
-				<MatchResults
-					key={matches.page}
-					rows={matches.rows}
-					total={matches.total}
-					page={matches.page}
-					options={optionsById}
-					submitted={submitted}
-					showInstitutions={!college}
-					onEdit={
-						editing
-							? undefined
-							: () => {
-									focusEntry.current = entries[0]?.key;
-									setEditing(true);
-								}
-					}
-				/>
-			)}
+			</div>
 		</main>
 	);
 }

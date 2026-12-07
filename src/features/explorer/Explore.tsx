@@ -1,6 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { LoadingState } from "../../components/LoadingState";
+import {
+	LoadingState,
+	usePendingNavigation,
+} from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import { CutoffTable } from "./CutoffTable";
 import type { ExplorerData } from "./explorer.server";
@@ -13,14 +16,6 @@ import {
 	pageSize,
 	searchTerm,
 } from "./search";
-
-export function ExplorePending() {
-	return (
-		<main className="page-wrap explore">
-			<LoadingState message="Loading cutoffs…" layout="table" />
-		</main>
-	);
-}
 
 export function ExploreError() {
 	const router = useRouter();
@@ -59,6 +54,7 @@ export function Explore({
 	const params = { exam };
 	const action = `/exams/${encodeURIComponent(exam)}/cutoffs`;
 	const [toolbarMessage, setToolbarMessage] = useState("");
+	const updating = usePendingNavigation() === "results";
 	const { coverage, covered, total, page, rows } = data;
 	const lastPage = Math.max(1, Math.ceil(total / pageSize));
 	const { page: _page, ...filters } = search;
@@ -203,7 +199,11 @@ export function Explore({
 					search={search}
 					onApply={update}
 				/>
-				<section className="results" aria-labelledby="results-heading">
+				<section
+					id="cutoff-results"
+					className="results"
+					aria-labelledby="results-heading"
+				>
 					<div className="results-summary">
 						<h2 id="results-heading">
 							{formatNumber(total)} {total === 1 ? "result" : "results"}
@@ -235,8 +235,18 @@ export function Explore({
 							))}
 						</ul>
 					)}
+					{updating && (
+						<div className="results-loading">
+							<LoadingState message="Updating cutoffs… Previous results shown." />
+						</div>
+					)}
 					{rows.length > 0 ? (
-						<CutoffTable rows={rows} exam={exam} />
+						<CutoffTable
+							key={page}
+							rows={rows}
+							exam={exam}
+							pending={updating}
+						/>
 					) : (
 						<NotFoundState
 							title={
@@ -268,17 +278,18 @@ export function Explore({
 					)}
 					{rows.length > 0 && (
 						<nav className="pagination" aria-label="Results pages">
-							<p>
+							<output>
 								Showing {formatNumber((page - 1) * pageSize + 1)}–
 								{formatNumber((page - 1) * pageSize + rows.length)} of{" "}
 								{formatNumber(total)}
-							</p>
+							</output>
 							<div className="page-links">
 								{page > 1 ? (
 									<Link
 										className="button"
 										to="/exams/$exam/cutoffs"
 										params={params}
+										hash="cutoff-results"
 										search={{
 											...filters,
 											page: page === 2 ? undefined : page - 1,
@@ -296,6 +307,7 @@ export function Explore({
 										className="button"
 										to="/exams/$exam/cutoffs"
 										params={params}
+										hash="cutoff-results"
 										search={{ ...filters, page: page + 1 }}
 									>
 										Next

@@ -1,9 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+	LoadingState,
+	usePendingNavigation,
+} from "../../components/LoadingState";
 import { CollegeContext } from "../colleges/CollegeContext";
 import { CollegeCutoffs } from "../colleges/CollegeCutoffs";
 import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { CollegeSummary } from "../colleges/CollegeSummary";
-import { label } from "../explorer/labels";
 import { SourceCards } from "../sources/SourceCards";
 import { groupSources } from "../sources/source-groups";
 import {
@@ -167,41 +170,6 @@ function ExamPageContent({
 					</ul>
 				</>
 			);
-		case "year":
-			return (
-				<>
-					<Link
-						to="/cnsls/$counselling"
-						params={{ counselling: page.counselling.slug }}
-						search={{ exam: page.exam?.slug }}
-					>
-						All admission years
-					</Link>
-					<ExamFilter exam={page.exam} exams={page.exams} allowAll />
-					<h2>Published rounds</h2>
-					{page.datasets.map(({ exam, rounds }) => (
-						<section key={exam.slug}>
-							<h3>{exam.name}</h3>
-							<ul className="catalog-list">
-								{rounds.map((round) => (
-									<li key={`${round.track}:${round.slug}`}>
-										{round.name}
-										{round.track === "main" ? "" : ` · ${label(round.track)}`}
-									</li>
-								))}
-							</ul>
-							<Link
-								className="button"
-								to="/exams/$exam/cutoffs"
-								params={{ exam: exam.slug }}
-								search={{ counselling: page.counselling.slug, year: page.year }}
-							>
-								View {exam.name} cutoffs
-							</Link>
-						</section>
-					))}
-				</>
-			);
 	}
 }
 
@@ -228,25 +196,35 @@ function ExamDirectoryPage({ page }: { page: ExamDirectory }) {
 function ExamFilter({
 	exam,
 	exams,
-	allowAll = false,
 }: {
-	exam?: CatalogEntry;
+	exam: CatalogEntry;
 	exams: CatalogEntry[];
-	allowAll?: boolean;
 }) {
+	const navigate = useNavigate({ from: "/inst/$institution/" });
+	const updating = usePendingNavigation() === "results";
 	if (!exams.length) return null;
-	if (!allowAll && exams.length === 1) return <p>{exams[0]?.name}</p>;
+	if (exams.length === 1) return <p>{exams[0]?.name}</p>;
 
 	return (
-		<form method="get" className="catalog-exam-filter">
+		<form
+			method="get"
+			className="catalog-exam-filter"
+			onSubmit={(event) => {
+				event.preventDefault();
+				const value = new FormData(event.currentTarget).get("exam");
+				void navigate({
+					to: ".",
+					params: true,
+					search: {
+						exam: typeof value === "string" && value ? value : undefined,
+					},
+					resetScroll: false,
+				});
+			}}
+		>
 			<label>
 				Exam
-				<select
-					name="exam"
-					key={exam?.slug ?? ""}
-					defaultValue={exam?.slug ?? ""}
-				>
-					{allowAll && <option value="">All exams</option>}
+				<select name="exam" key={exam.slug} defaultValue={exam.slug}>
 					{exams.map(({ slug, name }) => (
 						<option key={slug} value={slug}>
 							{name}
@@ -254,9 +232,10 @@ function ExamFilter({
 					))}
 				</select>
 			</label>
-			<button className="button" type="submit">
+			<button className="button" type="submit" disabled={updating}>
 				Apply
 			</button>
+			{updating && <LoadingState message="Updating exam…" />}
 		</form>
 	);
 }

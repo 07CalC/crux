@@ -1,6 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LoadingState } from "../../components/LoadingState";
+import { LoadingProgrammeTable } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
 import { CutoffValue } from "../explorer/CutoffValue";
@@ -215,7 +215,11 @@ export function CollegeCutoffs({
 									update({ round: event.currentTarget.value, seat: undefined })
 								}
 							>
-								{!round && <option value="">No rounds</option>}
+								{!round && (
+									<option value="">
+										{current ? "No rounds" : "Loading rounds…"}
+									</option>
+								)}
 								{Array.from(rounds, ([id, name]) => (
 									<option key={id} value={id}>
 										{name}
@@ -281,7 +285,9 @@ export function CollegeCutoffs({
 						</search>
 					</div>
 					{!current ? (
-						<LoadingState message={`Loading ${year} cutoffs…`} layout="table" />
+						<LoadingProgrammeTable
+							message={`Loading ${year} programme cutoffs…`}
+						/>
 					) : !current.rows ? (
 						<div className="results-placeholder" role="alert">
 							<p>Cutoffs for {year} couldn’t be loaded.</p>

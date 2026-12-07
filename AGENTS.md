@@ -78,9 +78,9 @@ Show the lowest and highest published closing ranks for OPEN, non-PwD, All India
 
 Below the cutoff table, show the best published opening cutoff and least selective published closing cutoff for each year across all programmes, counsellings and rounds. For ranks, show the smallest opening rank and largest closing rank. For scores and percentiles, show the highest opening value and lowest closing value. Build the chart and latest-year closing summary from the published metric. Show the score scale where applicable and keep different metrics and score scales separate. Preserve the selected exam, seat pool, gender and rank list. Default to OPEN, Gender-neutral seats outside the PwD pool when that coverage is available. Let students choose a seat pool and gender when applicable, leave gaps for missing years or values, and reveal exact values on hover, keyboard focus and tap.
 
-Offer a prominent “Can I get into this college?” action to check published closing cutoffs. Require a result, its examination, its ranking system and the complete published seat pool for each entry. Keep submitted entries in the URL. Within each compatible selection, sort programmes by their average closing rank across comparable published rounds, lowest first. Sort score and percentile results highest first. Show each programme once in the order of its first matching submitted entry, with all matching exam results, counsellings, seat pools and tracks beneath it. Keep the sorting averages out of the display. Use green for pathways where the result met every comparable published cutoff and yellow where it met some. Explain both as historical matches and show only the matched rounds, with official sources.
+Offer a prominent “Can I get into this college?” action to check published closing cutoffs. Require a result, its examination, its ranking system and the complete published seat pool for each entry. Keep submitted entries in the URL. Within each compatible selection, sort programmes by their average closing rank across comparable published rounds, lowest first. Sort score and percentile results highest first. Show programmes that meet every comparable closing cutoff for at least one matching pathway first, followed by partial matches. Within each group, sort comparable results by average closing cutoff and keep incompatible ranking systems separate. Show each programme once, with all matching exam results, counsellings, seat pools and tracks beneath it. Keep the sorting averages out of the display. Use green for pathways where the result met every comparable published cutoff and yellow where it met some. Explain both as historical matches and show only the matched rounds, with official sources.
 
-Offer the same historical cutoff check across all covered colleges. Keep results and pagination shareable, show each institutional programme once with links to its college and programme pages, and paginate programme matches on the server. Eligibility and quota rules can differ by college and must be checked separately from numeric cutoff matches.
+Offer the same historical cutoff check across all covered colleges. Keep results, keyword and match-strength filters, and pagination shareable. Use the exam cutoff explorer layout. Put submitted results and filters on the left and the search toolbar, active filters and independently scrollable match table on the right on wide screens. Keep the table headers and pagination visible. Stack the controls and matches on smaller screens. Show each institutional programme once with links to its college and programme pages, and paginate programme matches on the server. Eligibility and quota rules can differ by college and must be checked separately from numeric cutoff matches.
 
 ### Programme pages and historical trends
 
@@ -120,7 +120,6 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 │       └── /:programme
 ├── /cnsls
 │   └── /:counselling
-│       └── /:year
 ├── /cigtc
 │   └── /:institution
 ├── /sources
@@ -138,8 +137,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 | `/inst/:institution` | Institution programmes and cutoffs by covered exam |
 | `/inst/:institution/:programme` | Institutional programme cutoff history by exam |
 | `/cnsls` | Counselling directory with an optional exam filter |
-| `/cnsls/:counselling` | Counselling overview with covered exams and years |
-| `/cnsls/:counselling/:year` | Published rounds and cutoffs by exam for a counselling year |
+| `/cnsls/:counselling` | Counselling overview with links to cutoffs by exam and year |
 | `/cigtc` | Compare entered results with published closing cutoffs across colleges |
 | `/cigtc/:institution` | Compare entered results with a college's published closing cutoffs |
 | `/sources` | Dataset coverage and official source links |
@@ -237,8 +235,9 @@ Use compact stacked results or a horizontally scrollable table with clear overfl
 
 ### Loading, empty and error states
 
-- Initial loading: use restrained skeletons matching the eventual layout.
-- Filter updates: preserve previous results where practical, indicate fetching and avoid presenting stale data as the new result.
+- Navigation: keep the current page visible until the new page is ready and show a compact loading indicator near the header.
+- Section loading: indicate progress in the affected section. Use a restrained skeleton when an unloaded table needs space reserved.
+- Filtering and pagination: keep controls and previous results visible while loading. Label the previous results until the update arrives.
 - No matches: explain that filters returned no records and offer reset or adjustment.
 - Missing coverage: explain that the selected dataset/year/round is not available; do not imply zero admissions.
 - Page not found: keep the site header and offer a direct link to browse exams. Use the shared inline state for unavailable data or empty results.

@@ -251,9 +251,7 @@ function examPagePaths(exams: CatalogExam[]) {
 		}
 		for (const counselling of exam.counsellings) {
 			paths.add("/cnsls");
-			const counsellingPath = `/cnsls/${encodeURIComponent(counselling.slug)}`;
-			paths.add(counsellingPath);
-			for (const year of counselling.years) paths.add(`${counsellingPath}/${year.year}`);
+			paths.add(`/cnsls/${encodeURIComponent(counselling.slug)}`);
 		}
 	}
 	return Array.from(paths, (path) => ({ path }));

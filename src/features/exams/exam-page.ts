@@ -29,7 +29,6 @@ export const getExamPage = createServerFn({ method: "GET" })
 			institution: slug,
 			programme: slug,
 			counselling: slug,
-			year: slug,
 		}),
 	)
 	.handler(({ data }) => readExamPage(data));
@@ -53,7 +52,5 @@ export function examPageTitle(page: ExamPageData) {
 			return page.exam ? `${page.exam.name} counsellings` : "Counsellings";
 		case "counselling":
 			return page.counselling.name;
-		case "year":
-			return `${page.counselling.name} ${page.year}`;
 	}
 }

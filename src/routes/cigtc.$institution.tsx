@@ -1,0 +1,52 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CollegeMatch } from "../features/colleges/CollegeMatch";
+import {
+	collegeMatchSearch,
+	decodeMatchResults,
+} from "../features/colleges/college-match-search";
+import {
+	getCollegeMatches,
+	getCollegeMatchPage,
+} from "../features/colleges/college-match.functions";
+
+export const Route = createFileRoute("/cigtc/$institution")({
+	validateSearch: collegeMatchSearch,
+	loaderDeps: ({ search }) => ({ result: search.result }),
+	loader: async ({ params, deps, abortController }) => {
+		const submitted = decodeMatchResults(deps.result);
+		const college = await getCollegeMatchPage({ data: params });
+		const comparison = submitted.length
+			? await getCollegeMatches({
+					data: { institution: params.institution, entries: submitted },
+					signal: abortController.signal,
+				})
+			: undefined;
+		return { college, comparison, submitted };
+	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: loaderData
+					? `Check cutoffs · ${loaderData.college.name} | Crux`
+					: "Check cutoffs | Crux",
+			},
+			{ name: "robots", content: "noindex, follow" },
+		],
+	}),
+	component: Page,
+});
+
+function Page() {
+	const { college, comparison, submitted } = Route.useLoaderData();
+	const { result } = Route.useSearch();
+	const navigate = Route.useNavigate();
+	return (
+		<CollegeMatch
+			key={`${college.slug}/${result ?? ""}`}
+			college={college}
+			comparison={comparison}
+			submitted={submitted}
+			onCheck={(result) => navigate({ search: { result }, resetScroll: false })}
+		/>
+	);
+}

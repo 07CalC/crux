@@ -26,36 +26,34 @@ export function readSiteNavigation() {
 }
 
 export function readPublishedSources() {
-	const sources = new Map<
-		string,
-		{ counselling: string; url: string; years: Set<number> }
-	>();
+	const sources = new Map<string, Map<string, Set<number>>>();
 	for (const { colleges } of catalog) {
 		for (const college of colleges) {
 			for (const { counselling, url, years } of college.sources ?? []) {
-				const key = JSON.stringify([counselling, url]);
-				const entry = sources.get(key) ?? {
-					counselling,
-					url,
-					years: new Set(),
-				};
-				for (const year of years) entry.years.add(year);
-				sources.set(key, entry);
+				const publications =
+					sources.get(counselling) ?? new Map<string, Set<number>>();
+				const publishedYears = publications.get(url) ?? new Set<number>();
+				for (const year of years) publishedYears.add(year);
+				publications.set(url, publishedYears);
+				sources.set(counselling, publications);
 			}
 		}
 	}
-	return [...sources.values()]
-		.map(({ counselling, url, years }) => ({
+	return [...sources]
+		.sort(([left], [right]) => left.localeCompare(right, "en-IN"))
+		.map(([counselling, publications]) => ({
 			counselling,
-			url,
-			years: [...years].sort((left, right) => right - left),
-		}))
-		.sort(
-			(left, right) =>
-				left.counselling.localeCompare(right.counselling, "en-IN") ||
-				(right.years[0] ?? 0) - (left.years[0] ?? 0) ||
-				left.url.localeCompare(right.url, "en-IN"),
-		);
+			publications: [...publications]
+				.map(([url, years]) => ({
+					url,
+					years: [...years].sort((left, right) => left - right),
+				}))
+				.sort(
+					(left, right) =>
+						(right.years.at(-1) ?? 0) - (left.years.at(-1) ?? 0) ||
+						left.url.localeCompare(right.url, "en-IN"),
+				),
+		}));
 }
 
 export function readCollegeIdentity(institution: string): CatalogEntry {

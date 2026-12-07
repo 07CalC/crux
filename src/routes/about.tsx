@@ -17,24 +17,33 @@ function About() {
 			<h2>What you can do on Crux</h2>
 			<ul>
 				<li>Browse past cutoffs by exam, college and programme.</li>
-				<li>Filter results by year, round, counselling process and seat pool.</li>
-				<li>See how a college’s ranks changed across years and compare your result with past closing cutoffs.</li>
+				<li>
+					Filter results by year, round, counselling process and seat pool.
+				</li>
+				<li>
+					See how a college’s ranks changed across years and compare your result
+					with past closing cutoffs.
+				</li>
 			</ul>
-			<h2>What Crux is not</h2>
+			<h2>Scope and limits</h2>
 			<p>
 				Crux operates independently of exam authorities, counselling bodies and
 				colleges. Applications, choice filling, seat allocation and official
-				eligibility decisions belong to the relevant admission authority.
-				Crux’s result checker compares numbers against historical records. It
-				cannot tell you whether you qualify or will receive a seat.
+				eligibility decisions belong to the relevant admission authority. Crux’s
+				result checker compares numbers against historical records. It cannot
+				tell you whether you qualify or will receive a seat.
+			</p>
+			<p>
+				Crux focuses on cutoff data. College rankings, reviews, placement
+				statistics and personal counselling are outside that scope.
 			</p>
 			<h2>Where the data comes from</h2>
 			<p>
-				Crux uses automated scripts to scrape publicly accessible cutoff
-				tables from official admissions portals. The scripts put records into a
-				common format while preserving details such as the year, round, ranking
-				system and seat pool. Missing values appear as an em dash. You can
-				follow the source links to check the original publications.
+				Crux uses automated scripts to scrape publicly accessible cutoff tables
+				from official admissions portals. The scripts put records into a common
+				format while preserving details such as the year, round, ranking system
+				and seat pool. Missing values appear as an em dash. You can follow the
+				source links to check the original publications.
 			</p>
 			<h2>How to read a cutoff</h2>
 			<p>
@@ -44,13 +53,15 @@ function About() {
 				their own scale.
 			</p>
 			<section className="about-notice" aria-labelledby="about-verification">
-				<h2 id="about-verification">Check the official source before you decide</h2>
+				<h2 id="about-verification">
+					Check the official source before you decide
+				</h2>
 				<p>
-					Automated collection can miss rows or introduce errors, and authorities
-					can revise their publications after an import. If values differ, use
-					the official publication. Check the latest rules, deadlines and
-					cutoffs on the official portal before submitting choices, paying
-					fees or making any final admission decision.
+					Automated collection can miss rows or introduce errors, and
+					authorities can revise their publications after an import. If values
+					differ, use the official publication. Check the latest rules,
+					deadlines and cutoffs on the official portal before submitting
+					choices, paying fees or making any final admission decision.
 				</p>
 				<p>
 					Crux provides this information as a reference and, to the extent

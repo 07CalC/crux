@@ -4,14 +4,37 @@ import type { groupSources } from "./source-groups";
 export function SourceCards({
 	sources,
 	heading: Heading = "h2",
+	bento = false,
 }: {
 	sources: ReturnType<typeof groupSources>;
 	heading?: "h2" | "h3";
+	bento?: boolean;
 }) {
+	const cards = bento
+		? [...sources].sort(
+				(left, right) => right.publications.length - left.publications.length,
+			)
+		: sources;
+
 	return (
-		<div className="source-directory">
-			{sources.map(({ counselling, publications }) => (
-				<section className="source-card" key={counselling}>
+		<div
+			className={
+				bento ? "source-directory source-directory-bento" : "source-directory"
+			}
+		>
+			{cards.map(({ counselling, publications }) => (
+				<section
+					className="source-card"
+					key={counselling}
+					data-entity={
+						bento
+							? counselling
+									.toLowerCase()
+									.replace(/ counselling$/, "")
+									.replaceAll(" ", "-")
+							: undefined
+					}
+				>
 					<Heading className="source-card-heading">{counselling}</Heading>
 					<ul>
 						{publications.map(({ url, years }) => (

@@ -120,7 +120,7 @@ main { min-height: 65vh; }
 .mobile-discovery-theme { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem; }
 @media (max-width: 46rem) {
   .desktop-discovery, .desktop-theme { display: none; }
-  .nav-actions :is(.global-search-trigger, .mobile-discovery-trigger) { display: inline-grid; place-items: center; width: 2.75rem; min-width: 0; min-height: 2.75rem; padding: 0; box-shadow: 2px 2px var(--shadow); }
+  .nav-actions :is(.global-search-trigger, .mobile-discovery-trigger) { display: inline-grid; place-content: center; width: 2.75rem; min-width: 0; min-height: 2.75rem; padding: 0; box-shadow: 2px 2px var(--shadow); }
   .nav-actions .global-search-trigger > :is(span, kbd) { display: none; }
   .nav-actions .global-search-trigger .nav-icon { display: block; }
 }

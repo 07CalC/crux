@@ -58,9 +58,33 @@ function counsellingIdentities(exams: CatalogExam[]) {
 }
 
 export function readSiteNavigation() {
+	const colleges = new Map<
+		string,
+		{ college: CatalogEntry; programmes: Set<string> }
+	>();
+	for (const exam of catalog) {
+		for (const college of exam.colleges) {
+			const entry = colleges.get(college.slug) ?? {
+				college: identity(college),
+				programmes: new Set<string>(),
+			};
+			for (const { slug } of college.programmes) entry.programmes.add(slug);
+			colleges.set(college.slug, entry);
+		}
+	}
+	const featuredColleges = [...colleges.values()]
+		.sort(
+			(left, right) =>
+				right.programmes.size - left.programmes.size ||
+				compareNames(left.college, right.college),
+		)
+		.slice(0, 6)
+		.map(({ college }) => college);
+
 	return {
 		exams: catalog.map(identity),
 		counsellings: counsellingIdentities(catalog),
+		colleges: featuredColleges,
 	};
 }
 

@@ -1,9 +1,15 @@
 import { Link } from "@tanstack/react-router";
+import type { getSiteNavigation } from "../features/exams/exam-page";
 import { GlobalSearch, SearchTrigger } from "../features/search/GlobalSearch";
+import { DiscoveryNavigation } from "./DiscoveryNavigation";
 import { LoadingState, usePendingNavigation } from "./LoadingState";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Header() {
+export default function Header({
+	navigation,
+}: {
+	navigation?: Awaited<ReturnType<typeof getSiteNavigation>>;
+}) {
 	const navigating = usePendingNavigation() === "page";
 	return (
 		<header className="site-header">
@@ -14,16 +20,12 @@ export default function Header() {
 					</span>
 					Crux
 				</Link>
-				<Link
-					to="/exams"
-					className="nav-link"
-					activeProps={{ className: "nav-link is-active" }}
-				>
-					Exams
-				</Link>
+				<DiscoveryNavigation navigation={navigation} />
 				<div className="nav-actions">
 					<SearchTrigger />
-					<ThemeToggle />
+					<div className="desktop-theme">
+						<ThemeToggle />
+					</div>
 				</div>
 			</nav>
 			<GlobalSearch />

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const themeChanged = "crux:theme-change";
+
 type ThemeMode = "light" | "dark" | "auto";
 
 function getInitialMode(): ThemeMode {
@@ -40,9 +42,14 @@ export default function ThemeToggle() {
 	const [mode, setMode] = useState<ThemeMode>("auto");
 
 	useEffect(() => {
-		const initialMode = getInitialMode();
-		setMode(initialMode);
-		applyThemeMode(initialMode);
+		const syncTheme = () => {
+			const current = getInitialMode();
+			setMode(current);
+			applyThemeMode(current);
+		};
+		syncTheme();
+		window.addEventListener(themeChanged, syncTheme);
+		return () => window.removeEventListener(themeChanged, syncTheme);
 	}, []);
 
 	useEffect(() => {
@@ -64,6 +71,7 @@ export default function ThemeToggle() {
 		applyThemeMode(nextMode);
 		try {
 			window.localStorage.setItem("theme", nextMode);
+			window.dispatchEvent(new Event(themeChanged));
 		} catch {
 			return;
 		}

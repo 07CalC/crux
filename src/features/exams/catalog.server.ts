@@ -69,26 +69,21 @@ function readExamDirectory() {
 		slug,
 		name,
 		collegeCount: colleges.length,
+		years: [
+			...new Set(
+				counsellings.flatMap(({ years }) => years.map(({ year }) => year)),
+			),
+		].sort((a, b) => a - b),
 		counsellings: counsellings.map(({ name }) => name),
 	}));
 }
 
 export function readHomePage() {
-	const colleges = new Set<string>();
-	const years = new Set<number>();
-	for (const exam of catalog) {
-		for (const college of exam.colleges) {
-			colleges.add(college.slug);
-			for (const { year } of college.coverage) years.add(year);
-		}
-	}
 	return {
 		exams: readExamDirectory(),
 		previews: catalog.flatMap(({ slug, name, preview }) =>
 			preview ? [{ slug, name, data: preview }] : [],
 		),
-		collegeCount: colleges.size,
-		yearCount: years.size,
 	};
 }
 

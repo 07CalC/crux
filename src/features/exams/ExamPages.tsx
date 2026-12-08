@@ -14,7 +14,7 @@ import {
 	CounsellingOverview,
 	DirectoryHeader,
 } from "./CatalogDirectory";
-import type { CatalogEntry } from "./catalog";
+import { type CatalogEntry, formatAdmissionYears } from "./catalog";
 import { type ExamPageData, examPageTitle } from "./exam-page";
 
 const examMarks: Record<string, [string, string]> = {
@@ -36,14 +36,20 @@ function ExamMark({ exam }: { exam: CatalogEntry }) {
 	);
 }
 
-export function ExamLinks({ exams }: { exams: ExamDirectory["exams"] }) {
+export function ExamLinks({
+	exams,
+	cutoffs = false,
+}: {
+	exams: ExamDirectory["exams"];
+	cutoffs?: boolean;
+}) {
 	return (
 		<ul className="exam-links">
 			{exams.map((exam) => {
 				return (
 					<li key={exam.slug}>
 						<Link
-							to="/exams/$exam"
+							to={cutoffs ? "/exams/$exam/cutoffs" : "/exams/$exam"}
 							params={{ exam: exam.slug }}
 							className="exam-card"
 							data-entity={exam.slug}
@@ -54,12 +60,23 @@ export function ExamLinks({ exams }: { exams: ExamDirectory["exams"] }) {
 							</span>
 							<span className="exam-card-name">{exam.name}</span>
 							<span className="exam-card-coverage">
-								<span>
-									<strong>{exam.collegeCount.toLocaleString("en-IN")}</strong>{" "}
-									{exam.collegeCount === 1 ? "college" : "colleges"}
-								</span>
-								{exam.counsellings.length > 0 && (
-									<span>{exam.counsellings.join(", ")}</span>
+								{cutoffs ? (
+									<>
+										<span>{formatAdmissionYears(exam.years)}</span>
+										<strong>View cutoffs</strong>
+									</>
+								) : (
+									<>
+										<span>
+											<strong>
+												{exam.collegeCount.toLocaleString("en-IN")}
+											</strong>{" "}
+											{exam.collegeCount === 1 ? "college" : "colleges"}
+										</span>
+										{exam.counsellings.length > 0 && (
+											<span>{exam.counsellings.join(", ")}</span>
+										)}
+									</>
 								)}
 							</span>
 						</Link>

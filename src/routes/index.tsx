@@ -3,7 +3,6 @@ import { ExamLinks } from "../features/exams/ExamPages";
 import { getHomePage } from "../features/exams/exam-page";
 import { HomeCommunities } from "../features/home/HomeCommunities";
 import { HomeCutoffPreview } from "../features/home/HomeCutoffPreview";
-import { SearchTrigger } from "../features/search/GlobalSearch";
 
 export const Route = createFileRoute("/")({
 	loader: () => getHomePage(),
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-	const { exams, previews } = Route.useLoaderData();
+	const { exams, previews, collegeCount, yearCount } = Route.useLoaderData();
 	return (
 		<main className="home">
 			<section className="home-hero" aria-labelledby="home-title">
@@ -23,16 +22,38 @@ function Home() {
 							Find your <mark>cutoff.</mark>
 						</h1>
 						<p>
-							Explore published admission cutoffs from previous years across
-							India.
+							Explore past admission cutoffs across India. Check your rank or
+							score against published results, or browse by exam and college.
 						</p>
+						<div className="home-actions">
+							<Link
+								to="/cigtc"
+								className="button button-accent college-match-cta"
+							>
+								Check my results <span aria-hidden="true">→</span>
+							</Link>
+							<a href="#home-exams" className="button college-match-cta">
+								Browse exams <span aria-hidden="true">↓</span>
+							</a>
+						</div>
+						{collegeCount > 0 && (
+							<dl className="home-coverage" aria-label="Published coverage">
+								<div>
+									<dt>Colleges</dt>
+									<dd>{collegeCount.toLocaleString("en-IN")}</dd>
+								</div>
+								<div>
+									<dt>Exams</dt>
+									<dd>{exams.length.toLocaleString("en-IN")}</dd>
+								</div>
+								<div>
+									<dt>Admission years</dt>
+									<dd>{yearCount.toLocaleString("en-IN")}</dd>
+								</div>
+							</dl>
+						)}
 					</div>
-					<div className="home-hero-search">
-						<SearchTrigger home />
-						<Link to="/cigtc" className="button college-match-cta">
-							Check my rank or score <span aria-hidden="true">→</span>
-						</Link>
-					</div>
+					<HomeCutoffPreview options={previews} />
 				</div>
 			</section>
 			<section
@@ -57,11 +78,6 @@ function Home() {
 					<p>Exam coverage is currently unavailable.</p>
 				)}
 			</section>
-			{previews.length > 0 && (
-				<div className="page-wrap home-section">
-					<HomeCutoffPreview options={previews} />
-				</div>
-			)}
 			<HomeCommunities />
 		</main>
 	);

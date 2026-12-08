@@ -6,20 +6,16 @@ import type { SearchResult } from "./search-data";
 const dialogId = "global-search";
 const openSearch = "crux:open-search";
 
-export function SearchTrigger({ home = false }: { home?: boolean }) {
+export function SearchTrigger() {
 	return (
 		<button
 			type="button"
-			className={
-				home
-					? "button global-search-trigger home-search-trigger"
-					: "button global-search-trigger"
-			}
+			className="button global-search-trigger"
 			aria-haspopup="dialog"
 			aria-controls={dialogId}
 			onClick={() => window.dispatchEvent(new Event(openSearch))}
 		>
-			<span>{home ? "Search colleges, programmes, and exams" : "Search"}</span>
+			<span>Search</span>
 			<kbd>Ctrl / ⌘ K</kbd>
 		</button>
 	);

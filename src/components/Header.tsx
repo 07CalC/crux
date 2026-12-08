@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { LoadingState, usePendingNavigation } from "./LoadingState";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
+	const navigating = usePendingNavigation() === "page";
 	return (
 		<header className="site-header">
 			<nav className="page-wrap site-nav" aria-label="Main navigation">
@@ -22,6 +24,11 @@ export default function Header() {
 					<ThemeToggle />
 				</div>
 			</nav>
+			{navigating && (
+				<div className="site-navigation-loading">
+					<LoadingState message="Loading page…" />
+				</div>
+			)}
 		</header>
 	);
 }

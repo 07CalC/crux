@@ -3,11 +3,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute(
 	"/exams/$exam/counsellings/$counselling/$year",
 )({
-	beforeLoad: ({ params: { exam, ...params }, location }) => {
+	beforeLoad: ({ params: { exam, counselling, year }, location }) => {
 		throw redirect({
-			to: "/cnsls/$counselling/$year",
-			params,
-			search: { ...location.search, exam },
+			to: "/exams/$exam/cutoffs",
+			params: { exam },
+			search: { ...location.search, counselling, year: Number(year) },
 			hash: location.hash,
 			statusCode: 308,
 		});

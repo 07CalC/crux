@@ -3,6 +3,7 @@ import { Client } from "pg";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
 import { readHomePreviews } from "./build-home-previews.ts";
+import { writeProgrammeData } from "./build-programme-data.ts";
 
 type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingCutoffsByQuota" | "cutoffTrends" | "sources">;
 
@@ -224,6 +225,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 				cutoffTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 			})),
 		}));
+		await writeProgrammeData(client, exams.map(({ slug }) => slug));
 		await client.query("COMMIT");
 	} finally {
 		await client.end();
@@ -251,9 +253,7 @@ function examPagePaths(exams: CatalogExam[]) {
 		}
 		for (const counselling of exam.counsellings) {
 			paths.add("/cnsls");
-			const counsellingPath = `/cnsls/${encodeURIComponent(counselling.slug)}`;
-			paths.add(counsellingPath);
-			for (const year of counselling.years) paths.add(`${counsellingPath}/${year.year}`);
+			paths.add(`/cnsls/${encodeURIComponent(counselling.slug)}`);
 		}
 	}
 	return Array.from(paths, (path) => ({ path }));

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type {
-	CatalogCollege,
 	CollegeCutoffMetric,
 	CollegeCutoffPoint,
 	CollegeCutoffTrendPool,
@@ -61,8 +60,15 @@ function defaultPool(pools: CollegeCutoffTrendPool[]) {
 	return openPools[0]?.pool ?? pools[0];
 }
 
-export function CollegeCutoffTrends({ college }: { college: CatalogCollege }) {
-	const pools = college.cutoffTrends ?? [];
+export function CollegeCutoffTrends({
+	pools,
+	years: coveredYears,
+	scope = "across all programmes, counsellings and rounds",
+}: {
+	pools: CollegeCutoffTrendPool[];
+	years: number[];
+	scope?: string;
+}) {
 	const [selectedPool, setSelectedPool] = useState<string>();
 	const [selectedGender, setSelectedGender] = useState(defaultGender);
 	const [selectedMetric, setSelectedMetric] = useState<string>();
@@ -111,9 +117,7 @@ export function CollegeCutoffTrends({ college }: { college: CatalogCollege }) {
 			alternativesByYear.set(year, alternatives);
 		}
 	}
-	const years = college.coverage
-		.map(({ year }) => year)
-		.concat(series.points.map(({ year }) => year));
+	const years = coveredYears.concat(series.points.map(({ year }) => year));
 	const firstYear = Math.min(...years);
 	const lastYear = Math.max(...years);
 	const points: PlotPoint[] = Array.from(
@@ -152,7 +156,7 @@ export function CollegeCutoffTrends({ college }: { college: CatalogCollege }) {
 			<h2 id="cutoff-trends-heading">Yearly {kind} trends</h2>
 			<p>
 				{hasOpening ? `${opening} and ${closing.toLowerCase()}` : closing}{" "}
-				across all programmes, counsellings and rounds. {direction}
+				{scope}. {direction}
 			</p>
 			<div className="college-rank-trend-panel">
 				{(showSeatPool || showGender || metrics.length > 1) && (

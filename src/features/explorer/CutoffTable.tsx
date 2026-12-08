@@ -12,9 +12,11 @@ import { label } from "./labels";
 export function CutoffTable({
 	rows,
 	exam,
+	pending,
 }: {
 	rows: CutoffRow[];
 	exam: string;
+	pending: boolean;
 }) {
 	const columns: ColumnDef<CutoffRow>[] = [
 		{
@@ -148,6 +150,7 @@ export function CutoffTable({
 				// biome-ignore lint/a11y/noNoninteractiveTabindex: The overflow region needs keyboard scrolling.
 				tabIndex={0}
 				aria-label="Cutoff results table"
+				aria-busy={pending}
 			>
 				<table className="cutoff-table">
 					<caption className="sr-only">

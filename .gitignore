@@ -15,3 +15,5 @@ __unconfig*
 todos.json
 .archive
 /src/features/exams/exam-catalog.generated.json
+
+/public/_programme-cutoffs/

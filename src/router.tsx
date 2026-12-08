@@ -10,9 +10,12 @@ export function getRouter() {
 		notFoundMode: "root",
 		defaultNotFoundComponent: NotFoundPage,
 		defaultPendingComponent: LoadingPage,
-		defaultPendingMs: 200,
-		defaultPendingMinMs: 250,
-		scrollToTopSelectors: ['[data-scroll-restoration-id="cutoff-results"]'],
+		// Keep the current view mounted while new route data loads.
+		defaultPendingMs: Infinity,
+		scrollToTopSelectors: [
+			'[data-scroll-restoration-id="cutoff-results"]',
+			'[data-scroll-restoration-id="match-programmes"]',
+		],
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
 	});

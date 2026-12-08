@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { getSiteNavigation } from "../features/exams/exam-page";
 import ThemeToggle from "./ThemeToggle";
 
@@ -58,8 +58,10 @@ function DiscoveryLinks({
 
 export function DiscoveryNavigation({
 	navigation,
+	children,
 }: {
 	navigation?: Navigation;
+	children: ReactNode;
 }) {
 	const [expanded, setExpanded] = useState<Group["key"]>();
 	const desktop = useRef<HTMLUListElement>(null);
@@ -156,22 +158,36 @@ export function DiscoveryNavigation({
 					);
 				})}
 			</ul>
-			<button
-				type="button"
-				className="button mobile-discovery-trigger"
-				ref={trigger}
-				aria-haspopup="dialog"
-				aria-controls="mobile-discovery"
-				onClick={() => drawer.current?.showModal()}
-			>
-				Menu
-			</button>
+			<div className="nav-actions">
+				{children}
+				<button
+					type="button"
+					className="button mobile-discovery-trigger"
+					ref={trigger}
+					aria-label="Open site menu"
+					aria-haspopup="dialog"
+					aria-controls="mobile-discovery"
+					onClick={() => drawer.current?.showModal()}
+				>
+					<svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M3 6h18M3 12h18M3 18h18" />
+					</svg>
+				</button>
+			</div>
+			{/* biome-ignore lint/a11y/useKeyWithClickEvents: Escape and the Close button dismiss the native dialog by keyboard. */}
 			<dialog
 				id="mobile-discovery"
 				className="mobile-discovery"
 				ref={drawer}
 				aria-labelledby="mobile-discovery-title"
 				onClose={() => trigger.current?.focus()}
+				onClick={(event) => {
+					if (event.target !== event.currentTarget) return;
+					const panel = event.currentTarget.getBoundingClientRect();
+					if (event.clientX < panel.left || event.clientX > panel.right) {
+						event.currentTarget.close();
+					}
+				}}
 			>
 				<div className="mobile-discovery-header">
 					<h2 id="mobile-discovery-title">Browse Crux</h2>

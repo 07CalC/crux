@@ -20,13 +20,12 @@ export default function Header({
 					</span>
 					Crux
 				</Link>
-				<DiscoveryNavigation navigation={navigation} />
-				<div className="nav-actions">
+				<DiscoveryNavigation navigation={navigation}>
 					<SearchTrigger />
 					<div className="desktop-theme">
 						<ThemeToggle />
 					</div>
-				</div>
+				</DiscoveryNavigation>
 			</nav>
 			<GlobalSearch />
 			{navigating && (

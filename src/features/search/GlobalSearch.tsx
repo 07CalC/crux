@@ -11,10 +11,15 @@ export function SearchTrigger() {
 		<button
 			type="button"
 			className="button global-search-trigger"
+			aria-label="Search"
 			aria-haspopup="dialog"
 			aria-controls={dialogId}
 			onClick={() => window.dispatchEvent(new Event(openSearch))}
 		>
+			<svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="10" cy="10" r="6" />
+				<path d="m14.5 14.5 5.5 5.5" />
+			</svg>
 			<span>Search</span>
 			<kbd>Ctrl / ⌘ K</kbd>
 		</button>

@@ -11,7 +11,8 @@ type Options<Row extends ScopedSourceRow> = {
 	root: string;
 	label: string;
 	filename: (year: number, round: number, revision: string) => string;
-	urls: readonly string[];
+	urls: readonly string[] | ((source: string) => boolean);
+	sourceFile?: (type: string, year: number, round: number) => string;
 	columns: readonly (keyof Row & string)[];
 	scrape: (
 		year: number,
@@ -34,11 +35,13 @@ export function createImporter<Row extends ScopedSourceRow>({
 	label,
 	filename,
 	urls,
+	sourceFile,
 	columns,
 	scrape,
 	createMigration,
 }: Options<Row>) {
 	function csvPath(type: string, year: number, round: number) {
+		if (sourceFile) return join(root, sourceFile(type, year, round));
 		const { exam, slug } = institutionTypes[institutionType(type)];
 		return join(root, exam, String(year), String(round), `${slug}.csv`);
 	}
@@ -80,7 +83,10 @@ export function createImporter<Row extends ScopedSourceRow>({
 		}
 		if (
 			!manifest ||
-			!urls.includes(manifest.source) ||
+			typeof manifest.source !== "string" ||
+			!(typeof urls === "function"
+				? urls(manifest.source)
+				: urls.includes(manifest.source)) ||
 			!Array.isArray(manifest.files) ||
 			manifest.files.length === 0 ||
 			new Set(manifest.files.map((file) => file.type)).size !==

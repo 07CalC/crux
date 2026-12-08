@@ -35,9 +35,9 @@ function Privacy() {
 				server and used to query the hosted cutoff database. Some choices,
 				including submitted results and seat pool selections, appear in the page
 				URL. That URL may be visible in browser history, bookmarks, shared
-				messages and technical request logs. Review a link before sharing it.
-				Leave out names, roll numbers, application numbers, login details and
-				other information that identifies you.
+				messages. Review a link before sharing it. Leave out names, roll
+				numbers, application numbers, login details and other information that
+				identifies you.
 			</p>
 			<h2>Browser preferences</h2>
 			<p>
@@ -54,6 +54,13 @@ function Privacy() {
 					Cloudflare’s privacy policy
 				</a>
 				.
+			</p>
+			<p>
+				Crux uses Cloudflare to measure site performance and aggregate activity,
+				such as how often a cutoff search returns no results or readers open an
+				official source. Crux excludes URL query strings from its Worker logs
+				and traces and leaves submitted ranks, scores and raw search terms out
+				of its custom analytics events.
 			</p>
 			<p>
 				Official admissions portals and other linked websites handle their own

@@ -5,6 +5,7 @@ import {
 	usePendingNavigation,
 } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
+import { trackBrowserEvent } from "../observability/browser-events";
 import { CutoffTable } from "./CutoffTable";
 import type { ExplorerData } from "./explorer.server";
 import { Filters } from "./Filters";
@@ -149,6 +150,7 @@ export function Explore({
 										return;
 									}
 									form.reset();
+									trackBrowserEvent("cutoff_search");
 									update((previous) =>
 										explorerSearch.parse({
 											...previous,

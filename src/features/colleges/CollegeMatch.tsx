@@ -6,6 +6,7 @@ import {
 } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import type { CatalogEntry } from "../exams/catalog";
+import { trackBrowserEvent } from "../observability/browser-events";
 import { cutoffMetricKey } from "./college-cutoff-metric";
 import {
 	type MatchEntry,
@@ -176,6 +177,7 @@ export function CollegeMatch({
 			setError("Use one result for each exam, ranking system and seat pool.");
 			return;
 		}
+		trackBrowserEvent("checker_submit");
 		setChecking(true);
 		try {
 			await onCheck(encodeMatchResults(data), filters);

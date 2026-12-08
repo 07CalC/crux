@@ -14,6 +14,13 @@ import {
 	seatCategory,
 	slug,
 } from "./cutoff-data.ts";
+import {
+	classify,
+	readRound,
+	type Track,
+	wbjeeRank,
+	type WbjeeRow,
+} from "./wbjee/data.ts";
 
 function literal(value: string) {
 	return `E'${value.replaceAll("\\", "\\\\").replaceAll("'", "''")}'`;
@@ -29,29 +36,51 @@ export function createMigration(
 	round: number,
 	source: string,
 	revision: string,
-	rows: (SourceRow | BitsatRow)[],
-	counselling: "josaa" | "csab" | "bitsat" = "josaa",
+	rows: (SourceRow | BitsatRow | WbjeeRow)[],
+	counselling: "josaa" | "csab" | "bitsat" | "wbjee" = "josaa",
+	track: Track = "main",
 ) {
 	const csab = counselling === "csab";
 	const bitsat = counselling === "bitsat";
-	const label = bitsat ? "BITS Admissions" : csab ? "CSAB" : "JoSAA";
+	const wbjee = counselling === "wbjee";
+	const label = wbjee
+		? "WBJEE Counselling"
+		: bitsat
+			? "BITS Admissions"
+			: csab
+				? "CSAB"
+				: "JoSAA";
+	const boardRound =
+		wbjee && rows[0] && "round_label" in rows[0]
+			? readRound(rows[0].round_label)
+			: null;
+	if (wbjee && (!boardRound || boardRound.order !== round)) {
+		throw new Error(`Invalid WBJEE round ${round}`);
+	}
 	const authority = bitsat
 		? "Birla Institute of Technology and Science, Pilani"
 		: csab
 			? "Central Seat Allocation Board"
-			: "Joint Seat Allocation Authority";
+			: wbjee
+				? "West Bengal Joint Entrance Examinations Board"
+				: "Joint Seat Allocation Authority";
 	const website = bitsat
 		? pageUrl
 		: csab
 			? "https://csab.nic.in/"
-			: "https://josaa.nic.in/";
-	const roundLabel = bitsat
-		? "Final"
-		: `${csab ? "Special Round" : "Round"} ${round}`;
-	const roundSlug = bitsat ? "final" : `round-${round}`;
+			: wbjee
+				? "https://wbjeeb.nic.in/ewbjee/"
+				: "https://josaa.nic.in/";
+	const roundLabel =
+		boardRound && "round_label" in rows[0]
+			? rows[0].round_label
+			: bitsat
+				? "Final"
+				: `${csab ? "Special Round" : "Round"} ${round}`;
+	const roundSlug = boardRound?.slug ?? (bitsat ? "final" : `round-${round}`);
 	const publicationLabel = bitsat
 		? `BITSAT ${academicYear(year)} final cutoff scores`
-		: `${label} ${year} ${roundLabel} opening and closing ranks`;
+		: `${label}${track === "pharmacy" ? " (Pharmacy)" : ""} ${year} ${roundLabel} opening and closing ranks`;
 	const scope = `${counselling}_import_scope`;
 
 	const allocated = new Set<string>();
@@ -66,11 +95,23 @@ export function createMigration(
 
 	const institutions = new Map<
 		string,
-		{ id: string; slug: string; name: string; type: string; code: string }
+		{
+			id: string;
+			slug: string;
+			name: string;
+			type: string | null;
+			code: string;
+		}
 	>();
 	const programmes = new Map<
 		string,
-		{ id: string; institution: string; slug: string; name: string }
+		{
+			id: string;
+			institution: string;
+			slug: string;
+			name: string;
+			discipline: string | null;
+		}
 	>();
 	const pools = new Map<
 		string,
@@ -80,10 +121,12 @@ export function createMigration(
 			quota: string | null;
 			gender: string | null;
 			pwd: string | null;
+			attributes: { source_variant?: number };
 		}
 	>();
 	const exams = new Set<string>();
 	const cutoffKeys = new Map<string, string>();
+	const variants = new Map<string, number>();
 	const cutoffs = rows.map((row) => {
 		function readField<T>(field: string, parse: () => T) {
 			try {
@@ -95,8 +138,26 @@ export function createMigration(
 				);
 			}
 		}
-		const { slug: type, exam } =
-			institutionTypes[institutionType(row.institution_type)];
+		const isWbjeeRow = "stream" in row;
+		if (
+			wbjee !== isWbjeeRow ||
+			(isWbjeeRow &&
+				(row.institution_type !== "WBJEE" || row.round_label !== roundLabel))
+		) {
+			throw new Error(`Unexpected ${label} source row ${row.source_row}`);
+		}
+		const wbjeeFields = isWbjeeRow
+			? readField("examination", () => classify(row, year, track))
+			: null;
+		const institutionTypeInfo = wbjeeFields
+			? null
+			: institutionTypes[institutionType(row.institution_type)];
+		const type = institutionTypeInfo?.slug ?? null;
+		const exam = wbjeeFields?.exam ?? institutionTypeInfo?.exam;
+		if (!exam)
+			throw new Error(
+				`Missing examination in ${label} source row ${row.source_row}`,
+			);
 		if (csab && exam !== "jee-main")
 			throw new Error(
 				`Unexpected CSAB institution type: ${row.institution_type}`,
@@ -139,7 +200,11 @@ export function createMigration(
 			});
 		const programmeKey = `${institution}/${programme}`;
 		const existingProgramme = programmes.get(programmeKey);
-		if (existingProgramme && existingProgramme.name !== row.programme) {
+		if (
+			existingProgramme &&
+			(existingProgramme.name !== row.programme ||
+				existingProgramme.discipline !== (wbjeeFields?.discipline ?? null))
+		) {
 			throw new Error(`Two ${label} programmes share the slug ${programmeKey}`);
 		}
 		if (!existingProgramme)
@@ -148,6 +213,7 @@ export function createMigration(
 				institution,
 				slug: programme,
 				name: row.programme,
+				discipline: wbjeeFields?.discipline ?? null,
 			});
 
 		const {
@@ -156,25 +222,46 @@ export function createMigration(
 			list,
 		} = isScore
 			? { category: null, pwd_status: null, list: null }
-			: readField("seat category", () => seatCategory(row.seat_category));
+			: readField("seat category", () => {
+					const seat = seatCategory(row.seat_category);
+					return wbjeeFields
+						? {
+								...seat,
+								pwd_status: seat.pwd_status === "pwd" ? "pwd" : "non-pwd",
+								list: wbjeeFields.list,
+							}
+						: seat;
+				});
 		const quota = isScore ? null : slug(row.quota) || "unknown";
 		const gender = isScore ? null : slug(row.gender_pool) || null;
 		const pool = JSON.stringify([category, quota, gender, pwd]);
-		if (!pools.has(pool))
-			pools.set(pool, { id: id("pol", 10), category, quota, gender, pwd });
 		const key = JSON.stringify([exam, programmeKey, pool]);
 		const originalRow = cutoffKeys.get(key);
-		if (originalRow !== undefined)
+		if (originalRow !== undefined && !wbjee)
 			throw new Error(
 				`Duplicate ${label} cutoff in source rows ${originalRow} and ${row.source_row} (${row.institution} / ${row.programme}${isScore ? "" : `, ${row.quota}, ${row.seat_category}, ${row.gender_pool}`})`,
 			);
-		cutoffKeys.set(key, row.source_row);
+		if (originalRow === undefined) cutoffKeys.set(key, row.source_row);
+		// Some WBJEE reports publish multiple entries with identical seat labels.
+		// Store each entry using the existing seat-pool attributes in published order.
+		const variant = (variants.get(key) ?? 0) + 1;
+		if (wbjee) variants.set(key, variant);
+		const attributes = variant > 1 ? { source_variant: variant } : {};
+		const poolKey = JSON.stringify([pool, attributes]);
+		if (!pools.has(poolKey))
+			pools.set(poolKey, {
+				id: id("pol", 10),
+				category,
+				quota,
+				gender,
+				pwd,
+				attributes,
+			});
 		exams.add(exam);
+		const readRank = csab ? csabRank : wbjee ? wbjeeRank : rank;
 		const opening = isScore
 			? { value: null, list: null }
-			: readField("opening rank", () =>
-					csab ? csabRank(row.opening_rank) : rank(row.opening_rank, list),
-				);
+			: readField("opening rank", () => readRank(row.opening_rank, list));
 		const closing = isScore
 			? {
 					value: readField("closing score", () =>
@@ -182,9 +269,7 @@ export function createMigration(
 					),
 					list: null,
 				}
-			: readField("closing rank", () =>
-					csab ? csabRank(row.closing_rank) : rank(row.closing_rank, list),
-				);
+			: readField("closing rank", () => readRank(row.closing_rank, list));
 		return {
 			id: id("ctf", 12),
 			exam,
@@ -194,6 +279,7 @@ export function createMigration(
 			quota,
 			gender,
 			pwd,
+			attributes,
 			opening: opening.value,
 			closing: closing.value,
 			opening_list: opening.list,
@@ -201,9 +287,11 @@ export function createMigration(
 			opening_raw: isScore ? null : row.opening_rank || null,
 			closing_raw: (isScore ? row.closing_score : row.closing_rank) || null,
 			max_marks: isScore ? row.max_marks : null,
-			locator: isScore
-				? `Academic year ${academicYear(year)}, results row ${row.source_row} (${row.source_campus})`
-				: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
+			locator: wbjeeFields
+				? `Year ${year}, ${roundLabel}, results row ${row.source_row}`
+				: isScore
+					? `Academic year ${academicYear(year)}, results row ${row.source_row} (${row.source_campus})`
+					: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
 		};
 	});
 	const examRows = [...exams].map((exam) => ({
@@ -212,9 +300,11 @@ export function createMigration(
 		name:
 			exam === "bitsat"
 				? "BITSAT"
-				: exam === "jee-advanced"
-					? "JEE Advanced"
-					: "JEE Main",
+				: exam === "wbjee"
+					? "WBJEE"
+					: exam === "jee-advanced"
+						? "JEE Advanced"
+						: "JEE Main",
 		coverage: id("cov", 10),
 	}));
 	const examData = records(
@@ -226,7 +316,7 @@ export function createMigration(
 
 	const cutoffData = records(
 		cutoffs,
-		`id text, exam text, institution text, programme text, category text, quota text, gender text, pwd text,
+		`id text, exam text, institution text, programme text, category text, quota text, gender text, pwd text, attributes jsonb,
     opening numeric, closing numeric, opening_raw text, closing_raw text, opening_list text, closing_list text, max_marks numeric, locator text`,
 	);
 
@@ -235,7 +325,7 @@ export function createMigration(
 BEGIN;
 
 INSERT INTO disciplines (id, slug, name)
-VALUES (${literal(id("dsc", 8))}, 'engineering', 'Engineering')
+VALUES (${literal(id("dsc", 8))}, 'engineering', 'Engineering')${wbjee ? `, (${literal(id("dsc", 8))}, 'pharmacy', 'Pharmacy')` : ""}
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO counsellings (id, slug, name, authority, website)
@@ -256,8 +346,8 @@ ON CONFLICT (counselling_id, admission_year) ${
 SET attributes = admission_cycles.attributes || EXCLUDED.attributes`
 	};
 
-INSERT INTO rounds (id, admission_cycle_id, slug, label, display_order, round_number)
-VALUES (${literal(id("rnd", 8))}, ${cycle}, '${roundSlug}', '${roundLabel}', ${round}, ${bitsat ? "NULL" : round})
+INSERT INTO rounds (id, admission_cycle_id, track_key, slug, label, display_order, round_number)
+VALUES (${literal(id("rnd", 8))}, ${cycle}, ${literal(track)}, ${literal(roundSlug)}, ${literal(roundLabel)}, ${round}, ${bitsat ? "NULL" : boardRound ? (boardRound.number ?? "NULL") : round})
 ON CONFLICT (admission_cycle_id, track_key, slug) DO NOTHING;
 
 INSERT INTO source_publications (id, admission_cycle_id, official_url, label, revision)
@@ -267,7 +357,7 @@ ON CONFLICT (admission_cycle_id, official_url, revision) DO NOTHING;
 CREATE TEMP TABLE ${scope} ON COMMIT DROP AS
 SELECT r.id AS round_id, r.admission_cycle_id, r.track_key, p.id AS publication_id
 FROM rounds r JOIN source_publications p USING (admission_cycle_id)
-WHERE r.admission_cycle_id = ${cycle} AND r.track_key = 'main' AND r.slug = '${roundSlug}'
+WHERE r.admission_cycle_id = ${cycle} AND r.track_key = ${literal(track)} AND r.slug = ${literal(roundSlug)}
   AND p.official_url = ${literal(source)} AND p.revision = 'sha256:${revision}';
 
 INSERT INTO source_coverage (id, source_publication_id, round_id, examination_id, admission_cycle_id, track_key)
@@ -289,10 +379,14 @@ SET institution_type = COALESCE(institutions.institution_type, EXCLUDED.institut
 -- Match technology degrees in the published duration and degree label.
 INSERT INTO institution_programmes (id, institution_id, discipline_id, slug, name)
 SELECT data.id, i.id, d.id, data.slug, data.name
-FROM ${records([...programmes.values()], "id text, institution text, slug text, name text")}
+FROM ${records([...programmes.values()], "id text, institution text, slug text, name text, discipline text")}
 JOIN institutions i ON i.slug = data.institution
-LEFT JOIN disciplines d ON d.slug = 'engineering'
-    AND data.name ~* '[(][0-9]+ years?, [^)]*(of technology|in technology|[bm][.] *tech)'
+LEFT JOIN disciplines d ON d.slug = ${
+		wbjee
+			? "data.discipline"
+			: `'engineering'
+    AND data.name ~* '[(][0-9]+ years?, [^)]*(of technology|in technology|[bm][.] *tech)'`
+	}
 ON CONFLICT (institution_id, slug) ${
 		csab
 			? "DO NOTHING"
@@ -326,9 +420,9 @@ WHERE NOT EXISTS (
 
 `
 		: ""
-}INSERT INTO seat_pools (id, admission_cycle_id, track_key, category, quota, gender_pool, pwd_status)
-SELECT data.id, s.admission_cycle_id, s.track_key, data.category, data.quota, data.gender, data.pwd
-FROM ${records([...pools.values()], "id text, category text, quota text, gender text, pwd text")}
+}INSERT INTO seat_pools (id, admission_cycle_id, track_key, category, quota, gender_pool, pwd_status, attributes)
+SELECT data.id, s.admission_cycle_id, s.track_key, data.category, data.quota, data.gender, data.pwd, data.attributes
+FROM ${records([...pools.values()], "id text, category text, quota text, gender text, pwd text, attributes jsonb")}
 CROSS JOIN ${scope} s${
 		csab
 			? `
@@ -358,9 +452,9 @@ JOIN seat_pools pool ON pool.admission_cycle_id = s.admission_cycle_id AND pool.
 				? "pool.category IS NULL AND pool.quota IS NULL AND pool.pwd_status IS NULL"
 				: "pool.category = data.category AND pool.quota = data.quota AND pool.pwd_status = data.pwd"
 		}
-    AND pool.gender_pool IS NOT DISTINCT FROM data.gender AND pool.attributes = '{}'::jsonb
+    AND pool.gender_pool IS NOT DISTINCT FROM data.gender AND pool.attributes = data.attributes
 ON CONFLICT (round_id, institution_programme_id, examination_id, seat_pool_id) ${
-		csab
+		csab || wbjee
 			? "DO NOTHING"
 			: `DO UPDATE
 SET source_publication_id = EXCLUDED.source_publication_id, source_locator = EXCLUDED.source_locator,

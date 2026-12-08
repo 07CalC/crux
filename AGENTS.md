@@ -86,7 +86,7 @@ Offer the same historical cutoff check across all covered colleges. Keep results
 
 Each institutional programme with published coverage has a dedicated page under its institution for exploring cutoff history by exam.
 
-Generate each programme page and its cutoff data from the build snapshot. Show the institution and programme names, a seat-pool table with counselling, year and round controls, a compact yearly trend, and the official sources for the selected exam. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
+Render programme pages on demand from PostgreSQL. Fetch published coverage, the selected round’s cutoff rows, and aggregated trends and source links for that programme and exam. Show the institution and programme names, a seat-pool table with counselling, year and round controls, a compact yearly trend, and the official sources for the selected exam. Comparisons must preserve equivalent ranking systems, seat pools and counselling context. Missing rounds or values should be shown as unavailable rather than estimated.
 
 ### Global search
 
@@ -286,6 +286,7 @@ Use parameterized queries, server-side filtering and pagination. Whitelist sorta
 - Treat the official results table as the source of truth for the selected year and round. Keep every published cutoff row, including DASA quotas on the combined CSAB portal. Exclude published rows only when an explicit product requirement calls for it.
 - Read quota, seat category and gender values from the source. Preserve the published labels in the source CSVs and derive database keys mechanically where possible. Do not use hardcoded lists to decide which published values to accept. Use documented mappings only to preserve meaning, such as the rank lists JoSAA defines for specific categories. If the rank list cannot be established, keep the cutoff and leave its rank list unknown.
 - Check the exported row counts against the official table when changing an importer. Verify a previously unseen quota or category and replay the migration against existing data to confirm it preserves college IDs and avoids duplicating or overwriting old cutoffs.
+- For WBJEE counselling, publish only WBJEE examination coverage before 2023. From 2023 onward, keep published JEE Main seats under JEE Main. Classify pharmacy programmes in the Pharmacy discipline, including pharmacy rows in combined reports.
 
 ### Database IDs
 
@@ -293,7 +294,7 @@ Use prefixed random IDs in place of UUIDs. Give each table a stable, distinct pr
 
 ### SEO and rendering
 
-Prerender public exam, institution and counselling pages at build time, including the directories, supported detail routes and exam Cutoffs pages. Build the college, programme, counselling, year and round lists from imported coverage. Serve those lists from the build snapshot. Cutoff filtering and pagination can query the runtime database. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
+Prerender public exam, institution and counselling pages at build time, including the directories, institution and counselling detail routes, and exam Cutoffs pages. Render institution programme detail routes at runtime. Build the college, programme, counselling, year and round lists from imported coverage. Serve those lists from the build snapshot. Cutoff filtering and pagination can query the runtime database. Use descriptive titles, descriptions, canonical URLs and a sitemap for supported public routes. Avoid indexing arbitrary filter permutations or empty datasets. Preserve useful HTML content without requiring client-side JavaScript for the initial page. Do not invent structured data or admission claims.
 
 ### Maintainability
 

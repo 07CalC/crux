@@ -9,6 +9,37 @@ const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
 });
 const catalog = files["./exam-catalog.generated.json"] ?? [];
 
+export function publishedExamSlug(slug: string) {
+	return catalog.find((exam) => exam.slug === slug)?.slug;
+}
+
+export function readExplorerCatalog(slug: string) {
+	const exam = catalog.find((item) => item.slug === slug);
+	return {
+		coverage: (exam?.counsellings ?? [])
+			.flatMap(({ slug: counselling, name, years }) =>
+				years.flatMap(({ year, rounds }) =>
+					rounds.map(({ slug: round, name: roundName, track }) => ({
+						counselling,
+						counselling_name: name,
+						year,
+						round,
+						round_name: roundName,
+						track,
+					})),
+				),
+			)
+			.sort(
+				(a, b) =>
+					b.year - a.year ||
+					a.counselling.localeCompare(b.counselling) ||
+					a.track.localeCompare(b.track) ||
+					a.round.localeCompare(b.round),
+			),
+		datasets: exam?.explorerFilters ?? [],
+	};
+}
+
 function counsellingIdentities(exams: CatalogExam[]) {
 	return [
 		...new Map(
@@ -74,7 +105,6 @@ export function readExamPage(input: {
 	exam?: string;
 	section?: "overview" | "colleges" | "counsellings";
 	institution?: string;
-	programme?: string;
 	counselling?: string;
 }) {
 	if (input.section === "colleges") return readCollegePage(input);
@@ -142,11 +172,7 @@ function directoryExams(exam: string | undefined, exams: CatalogExam[]) {
 	};
 }
 
-function readCollegePage(input: {
-	exam?: string;
-	institution?: string;
-	programme?: string;
-}) {
+function readCollegePage(input: { exam?: string; institution?: string }) {
 	if (!input.institution) {
 		const { selected, exam, exams } = directoryExams(input.exam, catalog);
 		const colleges = new Map<
@@ -182,28 +208,15 @@ function readCollegePage(input: {
 			({ slug }) => slug === input.institution,
 		);
 		if (!college) return [];
-		const programme = college.programmes.find(
-			({ slug }) => slug === input.programme,
-		);
-		if (input.programme && !programme) return [];
-		return [{ exam: identity(entry), college, programme }];
+		return [{ exam: identity(entry), college }];
 	});
 	const selected = input.exam
 		? coverage.find(({ exam }) => exam.slug === input.exam)
 		: coverage[0];
 	if (!selected) throw notFound();
 
-	const { college, exam, programme } = selected;
+	const { college, exam } = selected;
 	const exams = coverage.map((entry) => entry.exam);
-	if (programme) {
-		return {
-			kind: "programme" as const,
-			exam,
-			exams,
-			college: collegeIdentity(college),
-			programme,
-		};
-	}
 	return { kind: "college" as const, exam, exams, college };
 }
 

@@ -1,15 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { createReadClient } from "../../db/client.server";
+import { readExplorerCatalog } from "../exams/catalog.server";
 import { type ExplorerSearch, pageSize } from "./search";
-
-interface Coverage {
-	counselling: string;
-	counselling_name: string;
-	year: number;
-	round: string;
-	round_name: string;
-	track: string;
-}
 
 export interface CutoffRow {
 	cutoff_id: string;
@@ -39,14 +31,10 @@ export interface CutoffRow {
 	source_locator: string | null;
 }
 
-const datasetColumns = {
+const resultColumns = {
 	counselling: "counselling_slug",
 	year: "admission_year",
 	round: "round_slug",
-} as const;
-
-const resultColumns = {
-	...datasetColumns,
 	type: "institution_type",
 	institution: "institution_slug",
 	programme: "programme_slug",
@@ -56,28 +44,21 @@ const resultColumns = {
 	pwd: "pwd_status",
 } as const;
 
-type FilterColumns = Partial<
-	Record<Exclude<keyof ExplorerSearch, "q">, string>
->;
-
-function where(
-	exam: string,
-	search: ExplorerSearch,
-	columns: FilterColumns,
-	includeText = false,
-) {
+function where(exam: string, search: ExplorerSearch) {
 	const parameters: (string | number)[] = [exam];
 	const conditions = ["examination_slug = $1"];
 
-	for (const key of Object.keys(columns) as (keyof FilterColumns)[]) {
+	for (const key of Object.keys(
+		resultColumns,
+	) as (keyof typeof resultColumns)[]) {
 		const value = search[key];
 		if (value !== undefined) {
 			parameters.push(value);
-			conditions.push(`${columns[key]} = $${parameters.length}`);
+			conditions.push(`${resultColumns[key]} = $${parameters.length}`);
 		}
 	}
 
-	for (const term of (includeText ? search.q : undefined) ?? []) {
+	for (const term of search.q ?? []) {
 		const pattern = term.replace(/[\\%_]/g, "\\$&");
 		parameters.push(`%${pattern}%`);
 		const value = `$${parameters.length}`;
@@ -93,64 +74,36 @@ function where(
 }
 
 export async function readExplorer(exam: string, search: ExplorerSearch) {
+	const { coverage, datasets } = readExplorerCatalog(exam);
+	const covered = coverage.some(
+		(entry) =>
+			(!search.counselling || search.counselling === entry.counselling) &&
+			(!search.year || search.year === entry.year) &&
+			(!search.round || search.round === entry.round),
+	);
+	const filters = datasets.find(
+		(entry) =>
+			entry.counselling === (search.counselling ?? null) &&
+			entry.year === (search.year ?? null) &&
+			entry.round === (search.round ?? null),
+	)?.filters ?? {
+		types: [],
+		categories: [],
+		quotas: [],
+		genders: [],
+		pwd: [],
+	};
+	const page = search.page ?? 1;
+	const rows: CutoffRow[] = [];
+	if (!covered) {
+		return { coverage, covered, filters, total: 0, page, rows };
+	}
+
 	const client = createReadClient();
 
 	try {
 		await client.connect();
-		const { rows: coverage } = await client.query<Coverage>(
-			`
-      SELECT DISTINCT
-        counselling.slug AS counselling, counselling.name AS counselling_name,
-        cycle.admission_year AS year, round.slug AS round, round.label AS round_name,
-        round.track_key AS track
-      FROM source_coverage AS coverage
-      JOIN examinations AS exam ON exam.id = coverage.examination_id
-      JOIN rounds AS round ON round.id = coverage.round_id
-      JOIN admission_cycles AS cycle ON cycle.id = coverage.admission_cycle_id
-      JOIN counsellings AS counselling ON counselling.id = cycle.counselling_id
-      WHERE exam.slug = $1
-      ORDER BY year DESC, counselling, track, round
-    `,
-			[exam],
-		);
-
-		const covered = coverage.some(
-			(entry) =>
-				(!search.counselling || search.counselling === entry.counselling) &&
-				(!search.year || search.year === entry.year) &&
-				(!search.round || search.round === entry.round),
-		);
-
-		const rows: CutoffRow[] = [];
-		const filters = {
-			types: [],
-			categories: [],
-			quotas: [],
-			genders: [],
-			pwd: [],
-		} as Record<
-			"types" | "categories" | "quotas" | "genders" | "pwd",
-			string[]
-		>;
-		const page = search.page ?? 1;
-		if (!covered) {
-			return { coverage, covered, filters, total: 0, page, rows };
-		}
-
-		const dataset = where(exam, search, datasetColumns);
-		const results = where(exam, search, resultColumns, true);
-		const facets = await client.query<typeof filters>(
-			`
-      SELECT COALESCE(array_remove(array_agg(DISTINCT institution_type ORDER BY institution_type), NULL), '{}'::text[]) AS types,
-        COALESCE(array_remove(array_agg(DISTINCT category ORDER BY category), NULL), '{}'::text[]) AS categories,
-        COALESCE(array_remove(array_agg(DISTINCT quota ORDER BY quota), NULL), '{}'::text[]) AS quotas,
-        COALESCE(array_remove(array_agg(DISTINCT gender_pool ORDER BY gender_pool), NULL), '{}'::text[]) AS genders,
-        COALESCE(array_remove(array_agg(DISTINCT pwd_status ORDER BY pwd_status), NULL), '{}'::text[]) AS pwd
-      FROM cutoff_details
-      ${dataset.clause}
-    `,
-			dataset.parameters,
-		);
+		const results = where(exam, search);
 
 		const count = await client.query<{ total: string }>(
 			`SELECT count(*) AS total FROM cutoff_details ${results.clause}`,
@@ -158,7 +111,7 @@ export async function readExplorer(exam: string, search: ExplorerSearch) {
 		);
 		const total = Number(count.rows[0].total);
 		if (total === 0 || (page - 1) * pageSize >= total) {
-			return { coverage, covered, filters: facets.rows[0], total, page, rows };
+			return { coverage, covered, filters, total, page, rows };
 		}
 
 		const result = await client.query<CutoffRow>(
@@ -178,7 +131,7 @@ export async function readExplorer(exam: string, search: ExplorerSearch) {
 		return {
 			coverage,
 			covered,
-			filters: facets.rows[0],
+			filters,
 			total,
 			page,
 			rows: result.rows,

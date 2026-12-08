@@ -27,7 +27,7 @@ function Sources() {
 				</Link>
 			</header>
 			{sources.length ? (
-				<SourceCards sources={sources} />
+				<SourceCards sources={sources} bento />
 			) : (
 				<p>Source links are currently unavailable.</p>
 			)}

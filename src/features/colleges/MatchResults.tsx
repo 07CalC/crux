@@ -335,7 +335,9 @@ function MatchPathway({
 									showRankList={false}
 								/>
 							</span>
-							<a href={round.source}>Official source</a>
+							<a href={round.source} data-official-source>
+								Official source
+							</a>
 						</li>
 					))}
 				</ul>

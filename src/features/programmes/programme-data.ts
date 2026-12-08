@@ -1,3 +1,5 @@
+import type { z } from "zod";
+import { collegeSearch } from "../colleges/college-cutoffs";
 import type { CollegeCutoff } from "../colleges/college-cutoffs.server";
 import type { CatalogEntry } from "../exams/catalog";
 
@@ -26,15 +28,12 @@ export interface ProgrammeRound {
 	year: number;
 	counselling: CatalogEntry;
 	track: string;
-	cutoffs: ProgrammeCutoff[];
 }
 
-export const programmeDataDirectory = "_programme-cutoffs";
-
-export function programmeAssetPath(
-	exam: string,
-	institution: string,
-	programme: string,
-) {
-	return `/${programmeDataDirectory}/${[exam, institution, programme].map(encodeURIComponent).join("/")}.json`;
-}
+export const programmeSearch = collegeSearch.pick({
+	exam: true,
+	counselling: true,
+	year: true,
+	round: true,
+});
+export type ProgrammeSearch = z.infer<typeof programmeSearch>;

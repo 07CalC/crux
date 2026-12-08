@@ -1,25 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { collegeSearch } from "../features/colleges/college-cutoffs";
-import { ExamPage } from "../features/exams/ExamPages";
-import { examPageTitle, getExamPage } from "../features/exams/exam-page";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { NotFoundState } from "../components/NotFoundState";
+import { ProgrammePage } from "../features/programmes/ProgrammePage";
+import { programmeSearch } from "../features/programmes/programme-data";
+import { getProgrammePage } from "../features/programmes/programme-page";
 
 export const Route = createFileRoute("/inst/$institution/$programme")({
-	validateSearch: collegeSearch.pick({
-		exam: true,
-		counselling: true,
-		year: true,
-		round: true,
-	}),
-	staleTime: Infinity,
-	loaderDeps: ({ search }) => ({ exam: search.exam }),
-	loader: ({ params, deps }) =>
-		getExamPage({ data: { ...params, ...deps, section: "colleges" } }),
+	validateSearch: programmeSearch,
+	loaderDeps: ({ search }) => search,
+	loader: ({ params, deps, abortController }) =>
+		getProgrammePage({
+			data: { ...params, ...deps },
+			signal: abortController.signal,
+		}),
 	head: ({ loaderData, match }) => ({
 		meta: [
 			{
 				title: loaderData
-					? `${examPageTitle(loaderData)} | Crux`
-					: "Colleges | Crux",
+					? `${loaderData.programme.name} · ${loaderData.college.name} | Crux`
+					: "Programme cutoffs | Crux",
 			},
 			...(Object.values(match.search).some((value) => value !== undefined)
 				? [{ name: "robots", content: "noindex, follow" }]
@@ -27,8 +25,30 @@ export const Route = createFileRoute("/inst/$institution/$programme")({
 		],
 	}),
 	component: Page,
+	errorComponent: ProgrammeError,
 });
 
 function Page() {
-	return <ExamPage page={Route.useLoaderData()} />;
+	return <ProgrammePage page={Route.useLoaderData()} />;
+}
+
+function ProgrammeError() {
+	const router = useRouter();
+	return (
+		<main className="page-wrap state-page">
+			<NotFoundState
+				heading="h1"
+				title="Programme cutoffs could not be loaded"
+				description="Try loading the selected cutoffs again."
+			>
+				<button
+					type="button"
+					className="button"
+					onClick={() => void router.invalidate()}
+				>
+					Try again
+				</button>
+			</NotFoundState>
+		</main>
+	);
 }

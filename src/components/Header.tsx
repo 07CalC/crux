@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { GlobalSearch, SearchTrigger } from "../features/search/GlobalSearch";
 import { LoadingState, usePendingNavigation } from "./LoadingState";
 import ThemeToggle from "./ThemeToggle";
 
@@ -20,10 +21,12 @@ export default function Header() {
 				>
 					Exams
 				</Link>
-				<div className="nav-theme">
+				<div className="nav-actions">
+					<SearchTrigger />
 					<ThemeToggle />
 				</div>
 			</nav>
+			<GlobalSearch />
 			{navigating && (
 				<div className="site-navigation-loading">
 					<LoadingState message="Loading page…" />

@@ -58,18 +58,38 @@ main { min-height: 65vh; }
 
 .page-wrap { width: min(100% - 3rem, 93rem); margin-inline: auto; }
 .site-header { background: var(--surface); border-bottom: 2px solid var(--border); }
-.site-nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); min-height: 4.25rem; }
+.site-nav { display: flex; align-items: center; gap: clamp(.6rem, 2vw, 1.6rem); min-height: 3.75rem; }
 .wordmark { display: inline-flex; align-items: center; gap: .6rem; color: inherit; font-size: 1.45rem; font-weight: 850; text-decoration: none; letter-spacing: -.045em; }
 .crux-mark { display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 1.5rem; line-height: 1; border: 2px solid var(--border); background: var(--crux-yellow); color: var(--crux-black); box-shadow: 2px 2px var(--shadow); }
 .nav-link { padding: .45rem .125rem; font-size: .95rem; font-weight: 700; text-decoration: underline; text-decoration-color: transparent; }
 .nav-link:hover, .nav-link.is-active { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-.nav-theme { margin-left: auto; }
+.nav-actions { display: flex; align-items: center; gap: clamp(.35rem, 1.5vw, .85rem); margin-inline-start: auto; }
 
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border: 2px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--foreground); font-size: .875rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .button:not(:disabled):hover { background: var(--subtle); }
 .button.button-accent { background: var(--crux-yellow); color: var(--crux-black); box-shadow: 3px 3px var(--shadow); }
 .button.button-accent:hover { background: var(--crux-yellow); box-shadow: 1px 1px var(--shadow); }
-.theme-button { min-width: 4.3rem; }
+.theme-button { padding-inline: .45rem; }
+.global-search-trigger { justify-content: space-between; gap: .65rem; min-width: 8.5rem; }
+.global-search-trigger kbd { border: 1px solid var(--divider); padding: .1rem .3rem; color: var(--muted); font: inherit; font-size: .7rem; white-space: nowrap; }
+.global-search-dialog { position: fixed; inset: min(12vh, 5rem) 0 auto; width: min(37rem, 100% - 2rem); max-height: 80dvh; margin-inline: auto; padding: 0; overflow: auto; border: 2px solid var(--border); background: var(--surface); color: var(--foreground); box-shadow: 5px 5px var(--shadow); }
+.global-search-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.global-search-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .65rem .8rem; border-bottom: 2px solid var(--border); background: var(--subtle); }
+.global-search-heading h2 { font-size: 1.25rem; }
+.global-search-dialog form { padding: .8rem; }
+.global-search-dialog input { width: 100%; min-height: 2.75rem; padding: .5rem; border: 2px solid var(--border); background: var(--canvas); font-size: 1rem; }
+.global-search-results { display: grid; gap: .7rem; padding: 0 .8rem .8rem; }
+.global-search-results :is(h3, output, small) { font-size: .85rem; color: var(--muted); }
+.global-search-results h3 { padding-block: .45rem; border-bottom: 1px solid var(--divider); }
+.global-search-results a { display: grid; align-content: center; min-height: 2.75rem; padding: .3rem .5rem; overflow-wrap: anywhere; }
+.global-search-results a:is(:hover, :focus-visible) { background: var(--subtle); text-decoration: underline; }
+.global-search-results a:focus-visible { outline-offset: -2px; }
+@media (max-width: 38rem) {
+  .global-search-trigger { min-width: 0; padding-inline: .45rem; }
+  .global-search-trigger kbd { display: none; }
+  .site-nav .wordmark { gap: .3rem; font-size: 1.2rem; }
+  .site-nav .crux-mark { width: 1.65rem; height: 1.65rem; font-size: 1.25rem; }
+}
 .site-footer { border-top: 2px solid var(--border); margin-top: 4rem; background: var(--surface); }
 .footer-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 5vw, 6rem); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .footer-brand { display: grid; justify-items: start; align-content: start; gap: 1rem; }

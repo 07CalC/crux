@@ -59,9 +59,7 @@ export default function ThemeToggle() {
 		};
 	}, [mode]);
 
-	function toggleMode() {
-		const nextMode: ThemeMode =
-			mode === "light" ? "dark" : mode === "dark" ? "auto" : "light";
+	function selectMode(nextMode: ThemeMode) {
 		setMode(nextMode);
 		applyThemeMode(nextMode);
 		try {
@@ -71,20 +69,25 @@ export default function ThemeToggle() {
 		}
 	}
 
-	const label =
-		mode === "auto"
-			? "Theme mode: auto (system). Click to switch to light mode."
-			: `Theme mode: ${mode}. Click to switch mode.`;
-
 	return (
-		<button
-			type="button"
-			onClick={toggleMode}
-			aria-label={label}
-			title={label}
+		<select
 			className="button theme-button"
+			aria-label="Colour theme"
+			value={mode}
+			onChange={(event) => {
+				const selection = event.target.value;
+				if (
+					selection === "light" ||
+					selection === "dark" ||
+					selection === "auto"
+				) {
+					selectMode(selection);
+				}
+			}}
 		>
-			{mode === "auto" ? "System" : mode === "dark" ? "Dark" : "Light"}
-		</button>
+			<option value="auto">System</option>
+			<option value="light">Light</option>
+			<option value="dark">Dark</option>
+		</select>
 	);
 }

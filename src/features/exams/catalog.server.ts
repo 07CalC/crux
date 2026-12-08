@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { notFound } from "@tanstack/react-router";
+import { createSearchIndex, searchCatalog } from "../search/search-data";
 import { groupSources } from "../sources/source-groups";
 import type { CatalogCollege, CatalogEntry, CatalogExam } from "./catalog";
 
@@ -8,6 +9,12 @@ const files = import.meta.glob<CatalogExam[]>("./exam-catalog.generated.json", {
 	import: "default",
 });
 const catalog = files["./exam-catalog.generated.json"] ?? [];
+let searchIndex: ReturnType<typeof createSearchIndex> | undefined;
+
+export function readGlobalSearch(query: string) {
+	searchIndex ??= createSearchIndex(catalog);
+	return searchCatalog(searchIndex, query);
+}
 
 export function publishedExamSlug(slug: string) {
 	return catalog.find((exam) => exam.slug === slug)?.slug;

@@ -518,7 +518,7 @@ main { min-height: 65vh; }
 .college-matrix .college-matrix-first { position: sticky; left: 0; z-index: 1; min-width: clamp(9.5rem, 24vw, 18rem); max-width: 19rem; background: var(--surface); }
 .college-matrix thead .college-matrix-first { background: var(--subtle); }
 .college-cutoff-details { justify-self: start; font-size: .875rem; }
-.about { padding-block: 3rem; }
+.about { max-width: 42rem; padding-block: 3rem; }
 .about h1 { font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -.055em; margin-bottom: 1rem; }
 .about h2 { font-size: 1.3rem; margin-top: 1.5rem; margin-bottom: .45rem; }
 .about p + p { margin-top: .75rem; }

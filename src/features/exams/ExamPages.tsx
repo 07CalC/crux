@@ -38,10 +38,10 @@ function ExamMark({ exam }: { exam: CatalogEntry }) {
 
 export function ExamLinks({
 	exams,
-	cutoffs = false,
+	showYears = false,
 }: {
 	exams: ExamDirectory["exams"];
-	cutoffs?: boolean;
+	showYears?: boolean;
 }) {
 	return (
 		<ul className="exam-links">
@@ -49,7 +49,7 @@ export function ExamLinks({
 				return (
 					<li key={exam.slug}>
 						<Link
-							to={cutoffs ? "/exams/$exam/cutoffs" : "/exams/$exam"}
+							to="/exams/$exam"
 							params={{ exam: exam.slug }}
 							className="exam-card"
 							data-entity={exam.slug}
@@ -60,10 +60,10 @@ export function ExamLinks({
 							</span>
 							<span className="exam-card-name">{exam.name}</span>
 							<span className="exam-card-coverage">
-								{cutoffs ? (
+								{showYears ? (
 									<>
 										<span>{formatAdmissionYears(exam.years)}</span>
-										<strong>View cutoffs</strong>
+										<strong>View exam</strong>
 									</>
 								) : (
 									<>

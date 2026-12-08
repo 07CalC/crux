@@ -73,7 +73,7 @@ function Home() {
 					</div>
 				</div>
 				{exams.length ? (
-					<ExamLinks exams={exams} cutoffs />
+					<ExamLinks exams={exams} showYears />
 				) : (
 					<p>Exam coverage is currently unavailable.</p>
 				)}

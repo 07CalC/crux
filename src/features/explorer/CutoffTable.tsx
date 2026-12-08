@@ -3,7 +3,9 @@ import {
 	type ColumnDef,
 	flexRender,
 	getCoreRowModel,
+	type Row,
 	useReactTable,
+	type VisibilityState,
 } from "@tanstack/react-table";
 import { CutoffValue } from "./CutoffValue";
 import type { CutoffRow } from "./explorer.server";
@@ -13,10 +15,14 @@ export function CutoffTable({
 	rows,
 	exam,
 	pending,
+	columnVisibility,
+	fullTable,
 }: {
 	rows: CutoffRow[];
 	exam: string;
 	pending: boolean;
+	columnVisibility: VisibilityState;
+	fullTable: boolean;
 }) {
 	const columns: ColumnDef<CutoffRow>[] = [
 		{
@@ -138,12 +144,16 @@ export function CutoffTable({
 	const table = useReactTable({
 		data: rows,
 		columns,
+		state: { columnVisibility },
 		getCoreRowModel: getCoreRowModel(),
 		getRowId: (row) => row.cutoff_id,
 	});
+	const hiddenDetails = detailColumns.filter(
+		([id]) => columnVisibility[id] === false,
+	);
 
 	return (
-		<>
+		<div className="cutoff-results-views" data-full-table={fullTable}>
 			<p className="table-hint">Scroll the table to see more columns.</p>
 			<section
 				className="table-scroll"
@@ -181,6 +191,10 @@ export function CutoffTable({
 								{row.getVisibleCells().map((cell) => (
 									<td key={cell.id} data-column={cell.column.id}>
 										{flexRender(cell.column.columnDef.cell, cell.getContext())}
+										{cell.column.id === "programme" &&
+											hiddenDetails.length > 0 && (
+												<CutoffDetails row={row} columns={hiddenDetails} />
+											)}
 									</td>
 								))}
 							</tr>
@@ -188,6 +202,63 @@ export function CutoffTable({
 					</tbody>
 				</table>
 			</section>
-		</>
+			<ul
+				className="cutoff-compact"
+				aria-label="Cutoff results"
+				aria-busy={pending}
+			>
+				{table.getRowModel().rows.map((row) => (
+					<li key={row.id}>
+						<div className="cutoff-compact-primary">
+							<div className="cutoff-compact-name">
+								{renderColumn(row, "institution")}
+								{renderColumn(row, "programme")}
+							</div>
+							<div className="cutoff-compact-value">
+								<span className="cell-note">Closing cutoff</span>
+								{renderColumn(row, "closing")}
+							</div>
+						</div>
+						<CutoffDetails row={row} columns={detailColumns} />
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+const detailColumns = [
+	["dataset", "Dataset"],
+	["seat", "Seat pool"],
+	["opening", "Opening cutoff"],
+	["source", "Source"],
+] as const;
+
+function renderColumn(row: Row<CutoffRow>, id: string) {
+	const cell = row.getAllCells().find((cell) => cell.column.id === id);
+	return cell
+		? flexRender(cell.column.columnDef.cell, cell.getContext())
+		: null;
+}
+
+function CutoffDetails({
+	row,
+	columns,
+}: {
+	row: Row<CutoffRow>;
+	columns: readonly (typeof detailColumns)[number][];
+}) {
+	return (
+		<details className="cutoff-row-details">
+			<summary>Cutoff details</summary>
+			<dl>
+				{columns.map(([id, label]) => (
+					<div key={id}>
+						<dt>{label}</dt>
+						<dd>{renderColumn(row, id)}</dd>
+					</div>
+				))}
+			</dl>
+		</details>
 	);
 }

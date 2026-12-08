@@ -714,6 +714,7 @@ a.directory-card:is(:hover, :active) { box-shadow: none; }
   .active-filters a { min-height: 1.7rem; }
   .table-hint { flex: none; margin-bottom: .25rem; }
   .results-placeholder, .table-scroll { min-height: 0; overflow: auto; }
+  .cutoff-results-views { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .table-scroll { flex: 1; scrollbar-gutter: stable; scroll-padding-top: 2.25rem; }
   .cutoff-table { border-collapse: separate; border-spacing: 0; line-height: 1.35; }
   .cutoff-table th { position: sticky; top: 0; z-index: 1; }
@@ -751,4 +752,47 @@ output.field-note, output.results-placeholder { display: block; }
 
 @media (max-width: 23rem) {
   .home-hero-copy .home-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+.mobile-filter-trigger.button, .cutoff-compact, .mobile-full-table-option { display: none; }
+.desktop-columns { position: relative; }
+.desktop-columns > summary { cursor: pointer; }
+.desktop-columns > .column-settings { position: absolute; z-index: 4; inset-inline-end: 0; top: calc(100% + .3rem); width: 14rem; border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
+.column-settings { display: grid; gap: .3rem; padding: .7rem; }
+.column-settings p { color: var(--muted); font-size: .85rem; }
+.column-settings label { align-items: center; gap: .45rem; min-height: 2.2rem; font-size: .875rem; }
+.column-settings label:not(.mobile-full-table-option) { display: flex; }
+.column-settings input { accent-color: var(--crux-blue); }
+.column-settings .button { width: fit-content; margin-top: .25rem; }
+.cutoff-row-details { font-size: .85rem; }
+.cutoff-row-details summary { min-height: 2.25rem; padding-block: .35rem; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.cutoff-row-details dl { display: grid; gap: .55rem; padding-block: .3rem .65rem; }
+.cutoff-row-details dt { font-weight: 750; }
+.cutoff-row-details dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
+.cutoff-row-details a { text-decoration: underline; }
+@media (max-width: 54rem) {
+  .explore-layout .filter-heading, .desktop-advanced-filters, .desktop-columns { display: none; }
+  .filters-panel .filter-field { min-width: 0; }
+  .filters-panel .inline-filter-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 0; }
+  .mobile-filter-trigger.button, .column-settings .mobile-full-table-option { display: inline-flex; }
+  .cutoff-filter-sheet { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; padding: 0; max-height: 85dvh; border: 2px solid var(--border); background: var(--surface); color: var(--foreground); }
+  .cutoff-filter-sheet[open] { display: flex; flex-direction: column; }
+  .cutoff-filter-sheet::backdrop { background: rgb(0 0 0 / .55); }
+  .filter-sheet-heading { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .65rem .9rem; border-bottom: 2px solid var(--border); background: var(--subtle); }
+  .filter-sheet-body { min-height: 0; overflow-y: auto; }
+  .filter-sheet-columns { padding: .65rem .9rem; border-top: 1px solid var(--divider); }
+  .filter-sheet-columns summary { font-weight: 750; cursor: pointer; }
+  .cutoff-filter-sheet .filter-actions { display: flex; flex-wrap: wrap; gap: .5rem; border-top: 1px solid var(--divider); padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  .cutoff-results-views[data-full-table="false"] > :is(.table-hint, .table-scroll) { display: none; }
+  .cutoff-results-views[data-full-table="false"] .cutoff-compact { display: grid; gap: .6rem; }
+  .cutoff-compact > li { min-width: 0; padding: .65rem; border: 1px solid var(--border); background: var(--surface); }
+  .cutoff-compact-primary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7rem); align-items: start; gap: .4rem; }
+  .cutoff-compact-name { display: grid; justify-items: start; gap: .2rem; min-width: 0; overflow-wrap: anywhere; }
+  .cutoff-compact-name > a { text-decoration: underline; }
+  .cutoff-compact-name > a:last-child { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  .cutoff-compact-value { text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .cutoff-compact-value strong { font-size: 1.25rem; }
+  .cutoff-compact .cutoff-row-details { margin-top: .45rem; border-top: 1px solid var(--divider); }
+  .cutoff-compact .cutoff-row-details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cutoff-results-views[data-full-table="true"] > .table-hint { display: block; }
 }

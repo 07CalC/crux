@@ -41,7 +41,7 @@ function Cutoffs() {
 			examName={examName}
 			search={search}
 			data={data}
-			onNavigate={(next) => void navigate({ search: next })}
+			onNavigate={(next) => void navigate({ search: next, resetScroll: false })}
 		/>
 	);
 }

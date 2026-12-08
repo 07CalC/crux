@@ -6,6 +6,7 @@ import {
 } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import { trackBrowserEvent } from "../observability/browser-events";
+import { useCutoffColumns } from "./Columns";
 import { CutoffTable } from "./CutoffTable";
 import type { ExplorerData } from "./explorer.server";
 import { Filters } from "./Filters";
@@ -55,6 +56,7 @@ export function Explore({
 	const params = { exam };
 	const action = `/exams/${encodeURIComponent(exam)}/cutoffs`;
 	const [toolbarMessage, setToolbarMessage] = useState("");
+	const { columnVisibility, fullTable, settings } = useCutoffColumns();
 	const updating = usePendingNavigation() === "results";
 	const { coverage, covered, total, page, rows } = data;
 	const lastPage = Math.max(1, Math.ceil(total / pageSize));
@@ -182,6 +184,10 @@ export function Explore({
 								</button>
 							</form>
 						</search>
+						<details className="desktop-columns">
+							<summary className="button">Columns</summary>
+							{settings}
+						</details>
 						<button
 							className="button"
 							type="button"
@@ -195,8 +201,9 @@ export function Explore({
 					)}
 				</div>
 				<Filters
-					key={JSON.stringify(filters)}
 					data={data}
+					activeCount={active.length}
+					columnSettings={settings}
 					action={action}
 					search={search}
 					onApply={update}
@@ -216,6 +223,7 @@ export function Explore({
 								to="/exams/$exam/cutoffs"
 								params={params}
 								search={{}}
+								resetScroll={false}
 							>
 								Reset filters
 							</Link>
@@ -229,6 +237,7 @@ export function Explore({
 										to="/exams/$exam/cutoffs"
 										params={params}
 										search={search}
+										resetScroll={false}
 										aria-label={`Remove filter ${name}`}
 									>
 										{name} <span aria-hidden="true">×</span>
@@ -248,6 +257,8 @@ export function Explore({
 							rows={rows}
 							exam={exam}
 							pending={updating}
+							columnVisibility={columnVisibility}
+							fullTable={fullTable}
 						/>
 					) : (
 						<NotFoundState

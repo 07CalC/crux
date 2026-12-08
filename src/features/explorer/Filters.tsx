@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { ExplorerData } from "./explorer.server";
 import { label } from "./labels";
 import { type ExplorerSearch, explorerSearch } from "./search";
@@ -60,14 +60,37 @@ export function Filters({
 	action,
 	search,
 	onApply,
+	activeCount,
+	columnSettings,
 }: {
 	data: ExplorerData;
 	action: string;
 	search: ExplorerSearch;
 	onApply: (search: ExplorerSearch) => void;
+	activeCount: number;
+	columnSettings: ReactNode;
 }) {
 	const [dataset, setDataset] = useState(search);
 	const [notice, setNotice] = useState("");
+	const [mobile, setMobile] = useState(false);
+	const sheet = useRef<HTMLDialogElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+	useEffect(() => {
+		const breakpoint = window.matchMedia("(max-width: 54rem)");
+		const sync = () => {
+			if (!breakpoint.matches) sheet.current?.close();
+			setMobile(breakpoint.matches);
+		};
+		sync();
+		breakpoint.addEventListener("change", sync);
+		return () => breakpoint.removeEventListener("change", sync);
+	}, []);
+	const [draftKey, setDraftKey] = useState(0);
+	useEffect(() => {
+		setDataset(search);
+		setNotice("");
+		setDraftKey((value) => value + 1);
+	}, [search]);
 	const { coverage, filters } = data;
 	const counselling = new Map(
 		coverage.map((entry) => [entry.counselling, entry.counselling_name]),
@@ -117,6 +140,63 @@ export function Filters({
 		);
 	}
 
+	const advanced = (
+		<>
+			<fieldset>
+				<legend>Institution</legend>
+				<FilterSelect
+					name="type"
+					title="Institution type"
+					any="All types"
+					choices={options(filters.types)}
+					value={search.type}
+				/>
+			</fieldset>
+			{(filters.categories.length > 0 ||
+				filters.quotas.length > 0 ||
+				filters.genders.length > 0 ||
+				filters.pwd.length > 0 ||
+				search.category ||
+				search.quota ||
+				search.gender ||
+				search.pwd) && (
+				<details className="seat-filters">
+					<summary>Seat pool</summary>
+					<div className="filter-grid">
+						<FilterSelect
+							name="category"
+							title="Seat category"
+							any="All categories"
+							choices={options(filters.categories)}
+							value={search.category}
+						/>
+						<FilterSelect
+							name="quota"
+							title="Quota"
+							any="All quotas"
+							choices={options(filters.quotas)}
+							value={search.quota}
+						/>
+						<FilterSelect
+							name="gender"
+							title="Gender pool"
+							any="All gender pools"
+							choices={options(filters.genders)}
+							value={search.gender}
+						/>
+						<FilterSelect
+							name="pwd"
+							title="PwD status"
+							any="All PwD statuses"
+							choices={options(filters.pwd)}
+							value={search.pwd}
+						/>
+					</div>
+				</details>
+			)}
+		</>
+	);
+
 	return (
 		<aside className="filters-panel" aria-label="Cutoff filters">
 			<form
@@ -131,6 +211,7 @@ export function Filters({
 							q: form.getAll("q"),
 						}),
 					);
+					sheet.current?.close();
 				}}
 			>
 				<div className="filter-heading">
@@ -190,62 +271,72 @@ export function Filters({
 						</div>
 						{notice && <output className="field-note">{notice}</output>}
 					</fieldset>
-					<fieldset>
-						<legend>Institution</legend>
-						<FilterSelect
-							name="type"
-							title="Institution type"
-							any="All types"
-							choices={options(filters.types)}
-							value={search.type}
-						/>
-					</fieldset>
-					{(filters.categories.length > 0 ||
-						filters.quotas.length > 0 ||
-						filters.genders.length > 0 ||
-						filters.pwd.length > 0 ||
-						search.category ||
-						search.quota ||
-						search.gender ||
-						search.pwd) && (
-						<details className="seat-filters">
-							<summary>Seat pool</summary>
-							<div className="filter-grid">
-								<FilterSelect
-									name="category"
-									title="Seat category"
-									any="All categories"
-									choices={options(filters.categories)}
-									value={search.category}
-								/>
-								<FilterSelect
-									name="quota"
-									title="Quota"
-									any="All quotas"
-									choices={options(filters.quotas)}
-									value={search.quota}
-								/>
-								<FilterSelect
-									name="gender"
-									title="Gender pool"
-									any="All gender pools"
-									choices={options(filters.genders)}
-									value={search.gender}
-								/>
-								<FilterSelect
-									name="pwd"
-									title="PwD status"
-									any="All PwD statuses"
-									choices={options(filters.pwd)}
-									value={search.pwd}
-								/>
+					{mobile ? (
+						<dialog
+							ref={sheet}
+							id="cutoff-filter-sheet"
+							className="cutoff-filter-sheet"
+							aria-labelledby="cutoff-filter-sheet-title"
+							onClose={() => {
+								trigger.current?.focus({ preventScroll: true });
+								setDraftKey((value) => value + 1);
+							}}
+						>
+							<div className="filter-sheet-heading">
+								<h2 id="cutoff-filter-sheet-title">Filters and display</h2>
+								<button
+									className="button"
+									type="button"
+									onClick={() => sheet.current?.close()}
+								>
+									Close
+								</button>
 							</div>
-						</details>
+							<div className="filter-sheet-body">
+								<div key={draftKey}>{advanced}</div>
+								<details className="filter-sheet-columns">
+									<summary>Columns</summary>
+									{columnSettings}
+								</details>
+							</div>
+							<div className="filter-actions">
+								<button className="button button-accent" type="submit">
+									Apply
+								</button>
+								<button
+									className="button"
+									type="button"
+									onClick={() => {
+										const cleared = explorerSearch.parse({});
+										sheet.current?.close();
+										setDataset(cleared);
+										setNotice("");
+										onApply(cleared);
+									}}
+								>
+									Reset all filters
+								</button>
+							</div>
+						</dialog>
+					) : (
+						<div className="desktop-advanced-filters" key={draftKey}>
+							{advanced}
+						</div>
 					)}
 				</section>
-				<div className="filter-actions">
+				<div className="filter-actions inline-filter-actions">
 					<button className="button button-accent" type="submit">
 						Apply filters
+					</button>
+					<button
+						className="button mobile-filter-trigger"
+						type="button"
+						ref={trigger}
+						aria-haspopup="dialog"
+						aria-controls="cutoff-filter-sheet"
+						onClick={() => sheet.current?.showModal()}
+					>
+						Filters ({activeCount})
 					</button>
 				</div>
 			</form>

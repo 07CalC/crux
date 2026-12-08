@@ -54,7 +54,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					<Header navigation={navigation} />
 					{children}
 				</div>
-				<Footer navigation={navigation} />
+				<Footer />
 				<BrowserAnalytics />
 				<Scripts />
 			</body>

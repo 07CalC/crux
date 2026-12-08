@@ -16,7 +16,7 @@ export function SourceCards({
 					<ul>
 						{publications.map(({ url, years }) => (
 							<li key={url}>
-								<a href={url}>
+								<a href={url} data-official-source>
 									<span className="source-link-label">
 										Official cutoff results{" "}
 										<span className="sr-only">for {counselling}</span>

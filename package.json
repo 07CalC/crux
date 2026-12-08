@@ -14,7 +14,7 @@
     "lint": "biome lint",
     "check": "biome check",
     "typecheck": "tsc --noEmit",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun scripts/deploy.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",

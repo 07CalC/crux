@@ -75,9 +75,25 @@ export interface CatalogCounselling extends CatalogEntry {
 	years: CatalogYear[];
 }
 
+export interface ExplorerFilterOptions {
+	types: string[];
+	categories: string[];
+	quotas: string[];
+	genders: string[];
+	pwd: string[];
+}
+
+export interface ExplorerDatasetOptions {
+	counselling: string | null;
+	year: number | null;
+	round: string | null;
+	filters: ExplorerFilterOptions;
+}
+
 export interface CatalogExam extends CatalogEntry {
 	colleges: CatalogCollege[];
 	counsellings: CatalogCounselling[];
+	explorerFilters: ExplorerDatasetOptions[];
 	preview?: CatalogCutoffPreview;
 }
 

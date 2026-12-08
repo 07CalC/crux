@@ -23,7 +23,7 @@ const communities = [
 		name: "iTeachChem",
 		platform: "Discord",
 		description: "Chemistry doubt-solving and study discussions.",
-		href: "https://discord.com/servers/1226379612238385242",
+		href: "https://discord.gg/jvEcxybBEP",
 	},
 ];
 

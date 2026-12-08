@@ -1,9 +1,9 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { Client } from "pg";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
-import type { CatalogCollege, CatalogExam } from "../src/features/exams/catalog";
+import type { CatalogCollege, CatalogExam, ExplorerDatasetOptions } from "../src/features/exams/catalog";
+import { coveragePath, type PublishedCoverage } from "../src/features/observability/events.ts";
 import { readHomePreviews } from "./build-home-previews.ts";
-import { writeProgrammeData } from "./build-programme-data.ts";
 
 type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingCutoffsByQuota" | "cutoffTrends" | "sources">;
 
@@ -14,11 +14,12 @@ export async function buildExamCatalog(databaseUrl: string) {
 		statement_timeout: 60_000,
 	});
 	let exams: CatalogExam[];
+	let datasets: PublishedCoverage["datasets"];
 	try {
 		await client.connect();
 		await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
 
-		const catalog = await client.query<Omit<CatalogExam, "colleges"> & {
+		const catalog = await client.query<Pick<CatalogExam, "slug" | "name"> & {
 			colleges: Omit<CatalogCollege, keyof CollegeSummary>[];
 		}>(`
 			WITH programmes AS (
@@ -74,6 +75,27 @@ export async function buildExamCatalog(databaseUrl: string) {
 			const entries = counsellings.get(exam) ?? [];
 			entries.push(counselling);
 			counsellings.set(exam, entries);
+		}
+		// Each dataset filter can be omitted independently in a shared URL.
+		const explorerFilters = await client.query<ExplorerDatasetOptions & { exam: string }>(`
+			SELECT examination_slug AS exam, counselling_slug AS counselling,
+				admission_year AS year, round_slug AS round,
+				json_build_object(
+					'types', array_remove(array_agg(DISTINCT institution_type ORDER BY institution_type), NULL),
+					'categories', array_remove(array_agg(DISTINCT category ORDER BY category), NULL),
+					'quotas', array_remove(array_agg(DISTINCT quota ORDER BY quota), NULL),
+					'genders', array_remove(array_agg(DISTINCT gender_pool ORDER BY gender_pool), NULL),
+					'pwd', array_remove(array_agg(DISTINCT pwd_status ORDER BY pwd_status), NULL)
+				) AS filters
+			FROM cutoff_details
+			GROUP BY examination_slug, CUBE (counselling_slug, admission_year, round_slug)
+			ORDER BY exam, counselling, year, round
+		`);
+		const filtersByExam = new Map<string, ExplorerDatasetOptions[]>();
+		for (const { exam, ...options } of explorerFilters.rows) {
+			const entries = filtersByExam.get(exam) ?? [];
+			entries.push(options);
+			filtersByExam.set(exam, entries);
 		}
 		const collegeCoverage = await client.query<{
 			exam: string;
@@ -217,6 +239,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 			...exam,
 			preview: previews.get(exam.slug),
 			counsellings: counsellings.get(exam.slug) ?? [],
+			explorerFilters: filtersByExam.get(exam.slug) ?? [],
 			colleges: exam.colleges.map((college) => ({
 				...college,
 				coverage: coverageByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
@@ -225,7 +248,13 @@ export async function buildExamCatalog(databaseUrl: string) {
 				cutoffTrends: trendsByCollege.get(`${exam.slug}/${college.slug}`) ?? [],
 			})),
 		}));
-		await writeProgrammeData(client, exams.map(({ slug }) => slug));
+		({ rows: datasets } = await client.query<PublishedCoverage["datasets"][number]>(`
+			SELECT examination_slug AS exam, counselling_slug AS counselling,
+				max(admission_year) AS "latestYear", count(*)::int AS rows
+			FROM cutoff_details
+			GROUP BY exam, counselling
+			ORDER BY exam, counselling
+		`));
 		await client.query("COMMIT");
 	} finally {
 		await client.end();
@@ -234,6 +263,9 @@ export async function buildExamCatalog(databaseUrl: string) {
 	if (!exams.length) throw new Error("The database has no imported cutoff records to publish.");
 	await writeFile(new URL("../src/features/exams/exam-catalog.generated.json", import.meta.url), JSON.stringify(exams));
 
+	const coverageAsset = new URL(`../public${coveragePath}`, import.meta.url);
+	await mkdir(new URL(".", coverageAsset), { recursive: true });
+	await writeFile(coverageAsset, JSON.stringify({ builtAt: new Date().toISOString(), datasets }));
 	return examPagePaths(exams);
 }
 
@@ -247,9 +279,6 @@ function examPagePaths(exams: CatalogExam[]) {
 			const collegePath = `/inst/${encodeURIComponent(college.slug)}`;
 			paths.add(collegePath);
 			paths.add(`/cigtc/${encodeURIComponent(college.slug)}`);
-			for (const programme of college.programmes) {
-				paths.add(`${collegePath}/${encodeURIComponent(programme.slug)}`);
-			}
 		}
 		for (const counselling of exam.counsellings) {
 			paths.add("/cnsls");

@@ -4,6 +4,7 @@ import { run as runBitsat } from "./bitsat/index.ts";
 import { run as runCsab } from "./csab/index.ts";
 import { describeError } from "./errors.ts";
 import { run as runJosaa } from "./josaa/index.ts";
+import { run as runWbjee } from "./wbjee/index.ts";
 
 const importers = new Map([
 	["jossa", runJosaa],
@@ -12,8 +13,10 @@ const importers = new Map([
 ]);
 const usage = `Usage: bun scripts/scrape.ts <josaa|csab> <year> <round> [--stage all|scrape|migration]
        bun scripts/scrape.ts bitsat [year] [--stage all|scrape|migration]
+       bun scripts/scrape.ts wbjee [year] [--stage all|scrape|migration]
 
   BITSAT accepts 2022–2026 and defaults to all five years of final cutoffs.
+  WBJEE defaults to all listed years and includes separate pharmacy reports.
 
   all        Fetch official CSVs and generate the SQL migration (default).
   scrape     Fetch official data and write CSVs only.
@@ -44,6 +47,13 @@ try {
 		)
 			throw new Error(usage);
 		await runBitsat(selectedYear, stage);
+	} else if (key === "wbjee") {
+		if (
+			positionals.length > 2 ||
+			(year !== undefined && !/^[1-9]\d{3}$/.test(year))
+		)
+			throw new Error(usage);
+		await runWbjee(year === undefined ? undefined : Number(year), stage);
 	} else {
 		const run = importers.get(key);
 		if (

@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import { getSiteNavigation } from "../features/exams/exam-page";
+import { BrowserAnalytics } from "../features/observability/BrowserAnalytics";
 
 import appCss from "../styles.css?url";
 
@@ -54,6 +55,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					{children}
 				</div>
 				<Footer navigation={navigation} />
+				<BrowserAnalytics />
 				<Scripts />
 			</body>
 		</html>

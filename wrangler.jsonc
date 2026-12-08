@@ -7,8 +7,18 @@
   "assets": {
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/exams/*/cutoffs", "/exams/*/cutoffs/", "/inst", "/inst/*", "/cnsls", "/cnsls/*", "/cigtc", "/cigtc/*"]
+    "run_worker_first": ["/_crux/events", "/_crux/publish", "/exams/*/cutoffs", "/exams/*/cutoffs/", "/inst", "/inst/*", "/cnsls", "/cnsls/*", "/cigtc", "/cigtc/*"]
   },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 },
+    "issues": { "enabled": true }
+  },
+  "analytics_engine_datasets": [
+    { "binding": "CRUX_ANALYTICS", "dataset": "crux_events" }
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

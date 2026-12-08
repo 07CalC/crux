@@ -111,6 +111,7 @@ export function HomeCutoffPreview({
 							<td>
 								<a
 									href={row.source}
+									data-official-source
 									aria-label={`Official source for ${row.name}`}
 									title="Official source"
 								>

@@ -123,6 +123,7 @@ export function CutoffTable({
 			cell: ({ row: { original: row } }) => (
 				<a
 					href={row.source_url}
+					data-official-source
 					target="_blank"
 					rel="noreferrer"
 					title={row.source_locator ?? undefined}

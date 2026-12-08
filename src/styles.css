@@ -193,6 +193,46 @@ main { min-height: 65vh; }
 @media (max-width: 58rem) {
   .home-exams .exam-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.home-start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.home-start-card { display: grid; grid-template-rows: auto 1fr auto; gap: .55rem; height: 100%; min-width: 0; padding: clamp(.9rem, 2vw, 1.4rem); border: 2px solid var(--border); border-top-width: .45rem; border-top-color: var(--home-card-accent); background: var(--surface); box-shadow: 4px 4px var(--shadow); }
+.home-start-card[data-accent="blue"] { --home-card-accent: var(--crux-blue); }
+.home-start-card[data-accent="yellow"] { --home-card-accent: var(--crux-yellow); }
+.home-start-card[data-accent="lavender"] { --home-card-accent: var(--crux-lavender); }
+.home-start-card h3 { font-size: clamp(1.25rem, 2.65vw, 1.8rem); letter-spacing: -.035em; }
+.home-start-card p { color: var(--muted); }
+.home-start-action { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .55rem; padding-top: .65rem; border-top: 1px solid var(--divider); font-weight: 800; }
+.home-start-card:hover .home-start-action { text-decoration: underline; }
+.home-start-action > span { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; flex: none; border: 1px solid var(--border); background: var(--home-card-accent); color: var(--crux-black); }
+.home-cutoff-guide { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+.home-cutoff-definitions { display: grid; gap: .85rem; margin-top: 1rem; }
+.home-cutoff-definitions > div { border-inline-start: .25rem solid var(--border); padding-inline-start: .75rem; }
+.home-cutoff-definitions dt, .home-cutoff-comparison dt { font-weight: 800; }
+.home-cutoff-definitions dd { margin-top: .15rem; color: var(--muted); }
+.home-cutoff-comparison { border: 2px solid var(--border); background: var(--surface); box-shadow: 4px 4px var(--shadow); }
+.home-cutoff-comparison h3 { padding: .7rem .9rem; border-bottom: 2px solid var(--border); background: var(--crux-yellow); color: var(--crux-black); font-size: 1.2rem; }
+.home-cutoff-comparison dl > div { display: grid; grid-template-columns: minmax(5.25rem, .7fr) minmax(0, 2fr); gap: .65rem; padding: .75rem .9rem; }
+.home-cutoff-comparison dl > div + div { border-top: 1px solid var(--divider); }
+.home-cutoff-comparison > p { padding: .75rem .9rem; border-top: 1px solid var(--divider); background: var(--subtle); color: var(--muted); font-size: .875rem; }
+.home-sources { background: var(--subtle); border-block: 2px solid var(--border); }
+.home-sources-layout { padding-block: clamp(1.3rem, 4vw, 2.8rem); }
+.home-sources-layout .home-section-heading p { max-width: 44rem; }
+.home-sources-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--border); background: var(--surface); }
+.home-sources-steps li { padding: clamp(.75rem, 2.3vw, 1.2rem); }
+.home-sources-steps li + li { border-inline-start: 1px solid var(--divider); }
+.home-sources-steps h3 { font-size: 1.125rem; }
+.home-sources-steps p { margin-top: .4rem; color: var(--muted); }
+.home-sources-layout .button-accent { gap: .45rem; }
+.home-questions { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+.home-question-list { border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
+.home-question-list details + details { border-top: 1px solid var(--divider); }
+.home-question-list summary { padding: .75rem .9rem; font-weight: 750; cursor: pointer; }
+.home-question-list summary:focus-visible { outline-offset: -2px; }
+.home-question-list summary:is(:hover, :focus-visible), .home-question-list details[open] summary { background: var(--subtle); }
+.home-question-list p { padding: .65rem .9rem .9rem; color: var(--muted); }
+@media (max-width: 48rem) {
+  .home-start-grid, .home-cutoff-guide, .home-sources-steps, .home-questions { grid-template-columns: minmax(0, 1fr); }
+  .home-sources-steps li + li { border-inline-start: 0; border-top: 1px solid var(--divider); }
+}
 .home-community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
 .home-community-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .45rem .6rem; height: 100%; padding: .8rem; border: 2px solid var(--border); box-shadow: 3px 3px var(--shadow); color: var(--crux-black); background: var(--crux-lavender); }
 .home-community-link[data-platform="reddit"] { background: var(--crux-coral); }

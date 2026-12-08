@@ -3,6 +3,12 @@ import { ExamLinks } from "../features/exams/ExamPages";
 import { getHomePage } from "../features/exams/exam-page";
 import { HomeCommunities } from "../features/home/HomeCommunities";
 import { HomeCutoffPreview } from "../features/home/HomeCutoffPreview";
+import {
+	HomeCutoffGuide,
+	HomeQuestions,
+	HomeSources,
+	HomeStartingPoints,
+} from "../features/home/HomeGuide";
 
 export const Route = createFileRoute("/")({
 	loader: () => getHomePage(),
@@ -78,6 +84,10 @@ function Home() {
 					<p>Exam coverage is currently unavailable.</p>
 				)}
 			</section>
+			<HomeStartingPoints />
+			<HomeCutoffGuide />
+			<HomeSources />
+			<HomeQuestions />
 			<HomeCommunities />
 		</main>
 	);

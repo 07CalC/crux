@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { Client } from "pg";
+import { type ProgrammeCoverage, type ProgrammeCoverageEntry, programmeCoveragePath } from "../src/features/bookmarks/programme-coverage.ts";
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam, ExplorerDatasetOptions } from "../src/features/exams/catalog";
 import { coveragePath, type PublishedCoverage } from "../src/features/observability/events.ts";
@@ -15,6 +16,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 	});
 	let exams: CatalogExam[];
 	let datasets: PublishedCoverage["datasets"];
+	const programmeCoverage: ProgrammeCoverage = Object.create(null);
 	try {
 		await client.connect();
 		await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
@@ -255,6 +257,16 @@ export async function buildExamCatalog(databaseUrl: string) {
 			GROUP BY exam, counselling
 			ORDER BY exam, counselling
 		`));
+		const { rows: programmeCoverageRows } = await client.query<ProgrammeCoverageEntry & { programmeKey: string }>(`
+			SELECT DISTINCT institution_slug || '/' || programme_slug AS "programmeKey",
+				counselling_slug AS counselling, counselling_name AS "counsellingName",
+				examination_slug AS exam, examination_name AS "examName"
+			FROM cutoff_details
+			ORDER BY "programmeKey", "counsellingName", counselling, "examName", exam
+		`);
+		for (const { programmeKey, ...coverage } of programmeCoverageRows) {
+			(programmeCoverage[programmeKey] ??= []).push(coverage);
+		}
 		await client.query("COMMIT");
 	} finally {
 		await client.end();
@@ -266,6 +278,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 	const coverageAsset = new URL(`../public${coveragePath}`, import.meta.url);
 	await mkdir(new URL(".", coverageAsset), { recursive: true });
 	await writeFile(coverageAsset, JSON.stringify({ builtAt: new Date().toISOString(), datasets }));
+	await writeFile(new URL(`../public${programmeCoveragePath}`, import.meta.url), JSON.stringify(programmeCoverage));
 	return examPagePaths(exams);
 }
 

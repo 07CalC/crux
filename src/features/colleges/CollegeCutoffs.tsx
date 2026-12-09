@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { LoadingProgrammeTable } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import { BookmarkButton } from "../bookmarks/BookmarkButton";
-import type { Bookmark } from "../bookmarks/bookmarks";
 import type { CatalogCollege, CatalogEntry } from "../exams/catalog";
 import { CutoffValue } from "../explorer/CutoffValue";
 import { label } from "../explorer/labels";
@@ -338,14 +337,7 @@ export function CollegeCutoffs({
 									counselling: counselling?.slug,
 									round,
 								}}
-								institution={institution}
-								bookmarkContext={{
-									institution_slug: institution,
-									institution_name: college.name,
-									examination_slug: exam.slug,
-									examination_name: exam.name,
-									admission_year: year,
-								}}
+								college={college}
 								rows={visibleRows}
 							/>
 							<Link
@@ -378,24 +370,13 @@ export function CollegeCutoffs({
 	);
 }
 
-type BookmarkContext = Pick<
-	Bookmark,
-	| "institution_slug"
-	| "institution_name"
-	| "examination_slug"
-	| "examination_name"
-	| "admission_year"
->;
-
 function ProgrammeMatrix({
 	selection,
-	institution,
-	bookmarkContext,
+	college,
 	rows,
 }: {
 	selection: Pick<CollegeSearch, "exam" | "year" | "counselling" | "round">;
-	institution: string;
-	bookmarkContext: BookmarkContext;
+	college: CatalogCollege;
 	rows: CollegeCutoff[];
 }) {
 	const pools = new Map<string, string>();
@@ -447,20 +428,27 @@ function ProgrammeMatrix({
 								className="college-matrix-first"
 								id={`programme-${slug}`}
 							>
-								<Link
-									to="/inst/$institution/$programme"
-									params={{ institution, programme: slug }}
-									search={selection}
-								>
-									{programme.name}
-								</Link>
+								<div className="programme-bookmark-row">
+									<Link
+										to="/inst/$institution/$programme"
+										params={{ institution: college.slug, programme: slug }}
+										search={selection}
+									>
+										{programme.name}
+									</Link>
+									<BookmarkButton
+										bookmark={{
+											institution_slug: college.slug,
+											institution_name: college.name,
+											programme_slug: slug,
+											programme_name: programme.name,
+										}}
+									/>
+								</div>
 							</th>
 							{columns.map(([id]) => (
 								<td key={id} headers={`programme-${slug} pool-${id}`}>
-									<CollegeCutoffCell
-										cutoff={programme.cutoffs.get(id)}
-										context={bookmarkContext}
-									/>
+									<CollegeCutoffCell cutoff={programme.cutoffs.get(id)} />
 								</td>
 							))}
 						</tr>
@@ -471,13 +459,7 @@ function ProgrammeMatrix({
 	);
 }
 
-function CollegeCutoffCell({
-	cutoff,
-	context,
-}: {
-	cutoff?: CollegeCutoff;
-	context: BookmarkContext;
-}) {
+function CollegeCutoffCell({ cutoff }: { cutoff?: CollegeCutoff }) {
 	if (
 		!cutoff ||
 		(cutoff.opening_value === null && cutoff.closing_value === null)
@@ -486,28 +468,25 @@ function CollegeCutoffCell({
 	}
 
 	return (
-		<div className="college-bookmark-cell">
-			<BookmarkButton bookmark={{ ...cutoff, ...context }} />
-			<div className="college-cutoff-values">
-				{(["closing", "opening"] as const).map((end) => (
-					<span key={end} data-end={end}>
-						<span className="sr-only">
-							{end === "closing" ? "Closing " : "Opening "}
-						</span>
-						<CutoffValue
-							value={cutoff[`${end}_value`]}
-							rankList={cutoff[`${end}_rank_list`]}
-							kind={cutoff.cutoff_kind}
-							scale={cutoff.max_marks}
-							showRankList={
-								end === "closing" ||
-								cutoff.closing_value === null ||
-								cutoff.opening_rank_list !== cutoff.closing_rank_list
-							}
-						/>
+		<div className="college-cutoff-values">
+			{(["closing", "opening"] as const).map((end) => (
+				<span key={end} data-end={end}>
+					<span className="sr-only">
+						{end === "closing" ? "Closing " : "Opening "}
 					</span>
-				))}
-			</div>
+					<CutoffValue
+						value={cutoff[`${end}_value`]}
+						rankList={cutoff[`${end}_rank_list`]}
+						kind={cutoff.cutoff_kind}
+						scale={cutoff.max_marks}
+						showRankList={
+							end === "closing" ||
+							cutoff.closing_value === null ||
+							cutoff.opening_rank_list !== cutoff.closing_rank_list
+						}
+					/>
+				</span>
+			))}
 		</div>
 	);
 }

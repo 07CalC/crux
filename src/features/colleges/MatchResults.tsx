@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { LoadingState } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
+import { BookmarkButton } from "../bookmarks/BookmarkButton";
 import { CutoffValue } from "../explorer/CutoffValue";
 import { label } from "../explorer/labels";
 import {
@@ -174,17 +175,27 @@ export function MatchResults({
 												</td>
 											)}
 											<td data-column="programme">
-												<Link
-													className="record-link college-match-programme-name"
-													to="/inst/$institution/$programme"
-													params={{
-														institution: first.institution,
-														programme: first.programme,
-													}}
-													search={{ exam }}
-												>
-													{first.programmeName}
-												</Link>
+												<div className="programme-bookmark-row">
+													<Link
+														className="record-link college-match-programme-name"
+														to="/inst/$institution/$programme"
+														params={{
+															institution: first.institution,
+															programme: first.programme,
+														}}
+														search={{ exam }}
+													>
+														{first.programmeName}
+													</Link>
+													<BookmarkButton
+														bookmark={{
+															institution_slug: first.institution,
+															institution_name: first.institutionName,
+															programme_slug: first.programme,
+															programme_name: first.programmeName,
+														}}
+													/>
+												</div>
 											</td>
 											<td data-column="match">
 												<span

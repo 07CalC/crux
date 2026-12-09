@@ -99,7 +99,7 @@ export async function readProgrammePage({
 				SELECT cutoff_id, admission_year AS year, round_id, track_key,
 					counselling_slug, counselling_name, category, quota, gender_pool, pwd_status,
 					seat_pool_id, seat_pool_attributes::text, opening_value, closing_value, opening_rank_list,
-					closing_rank_list, cutoff_kind AS kind, trim_scale(max_marks)::text AS scale, source_url, source_locator
+					closing_rank_list, cutoff_kind AS kind, trim_scale(max_marks)::text AS scale, source_url
 				FROM cutoff_details
 				WHERE institution_slug = $1 AND programme_slug = $2 AND examination_slug = $3
 			), points AS (
@@ -146,7 +146,7 @@ export async function readProgrammePage({
 					'pwd_status', pwd_status, 'seat_pool_attributes', seat_pool_attributes,
 					'opening_value', opening_value::text, 'closing_value', closing_value::text,
 					'opening_rank_list', opening_rank_list, 'closing_rank_list', closing_rank_list,
-					'cutoff_kind', kind, 'max_marks', scale, 'source', source_url, 'source_locator', source_locator
+					'cutoff_kind', kind, 'max_marks', scale, 'source', source_url
 				) ORDER BY category, quota, gender_pool, pwd_status, seat_pool_id, cutoff_id)
 					FROM published WHERE round_id = $4 AND track_key = $6), '[]'::json) AS cutoffs,
 				coalesce((SELECT json_agg(pools ORDER BY category, quota, pwd_status, seat_pool_attributes)

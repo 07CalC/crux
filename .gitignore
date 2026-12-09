@@ -18,3 +18,4 @@ todos.json
 *.duckdb
 
 /public/_crux/data-coverage.json
+/public/_crux/programme-coverage.json

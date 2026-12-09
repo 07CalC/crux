@@ -849,6 +849,7 @@ output.field-note, output.results-placeholder { display: block; }
 .bookmarks-nav { gap: .35rem; }
 .bookmarks-nav[aria-current="page"] .bookmark-icon,
 .bookmark-toggle[aria-pressed="true"] .bookmark-icon,
+.programme-bookmark[aria-pressed="true"] .bookmark-icon,
 .bookmark-toggle[data-saved] .bookmark-icon { fill: var(--crux-yellow); }
 .bookmark-toggle { display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--divider); border-radius: 2px; background: var(--surface); color: var(--foreground); vertical-align: middle; }
 .bookmark-toggle:hover, .bookmark-toggle:focus-visible { border-color: var(--border); background: var(--subtle); }
@@ -856,23 +857,23 @@ output.field-note, output.results-placeholder { display: block; }
 .bookmark-error { display: block; max-width: 14rem; margin-top: .25rem; white-space: normal; font-size: .8125rem; text-align: start; }
 .cutoff-table [data-column="bookmark"] { width: 1%; }
 .cutoff-compact-value .bookmark-toggle { display: grid; margin: .35rem 0 0 auto; }
-.college-bookmark-cell { display: flex; gap: .45rem; align-items: start; justify-content: space-between; }
+.programme-bookmark-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: start; }
+.programme-bookmark-row > a { overflow-wrap: anywhere; }
+.programme-bookmark-row > .bookmark-error { grid-column: 1 / -1; }
+.programme-bookmark { gap: .4rem; }
 .bookmarks-page { max-width: 66rem; }
 .bookmarks-page > header p { margin-top: .45rem; color: var(--muted); }
 .bookmark-feedback { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
 .bookmark-feedback:has(output:empty):not(:has(button)) { position: absolute; }
 .bookmark-groups { width: 100%; display: grid; gap: 1rem; }
 .bookmark-group { border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
-.bookmark-group > header { padding: .7rem .9rem; border-bottom: 1px solid var(--border); background: var(--subtle); }
-.bookmark-group > header a { color: var(--muted); font-size: .875rem; text-decoration: underline; }
+.bookmark-group > header { display: flex; align-items: start; justify-content: space-between; gap: .6rem 1rem; padding: .7rem .9rem; background: var(--subtle); }
+.bookmark-group .bookmark-institution { color: var(--muted); font-size: .875rem; }
 .bookmark-group h2 { margin-top: .25rem; font-size: 1.15rem; overflow-wrap: anywhere; }
-.bookmark-record { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, auto) auto; gap: .4rem 1rem; align-items: start; padding: .75rem .9rem; }
-.bookmark-record + .bookmark-record { border-top: 1px solid var(--divider); }
-.bookmark-context { display: grid; gap: .2rem; justify-items: start; overflow-wrap: anywhere; }
-.bookmark-context > p:last-child, .bookmark-values dt { color: var(--muted); font-size: .875rem; }
-.bookmark-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; font-variant-numeric: tabular-nums; }
-.bookmark-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .1rem 1rem; font-size: .875rem; }
-.bookmark-links a { display: inline-flex; align-items: center; min-height: 2rem; text-decoration: underline; }
+.bookmark-coverage { display: grid; gap: .2rem; padding: .55rem .9rem; border-top: 1px solid var(--divider); font-size: .875rem; }
+.bookmark-coverage > p { color: var(--muted); }
+.bookmark-coverage ul, .bookmark-coverage li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; }
+.bookmark-coverage a { display: inline-flex; align-items: center; min-height: 2.25rem; }
 @media (max-width: 62rem) {
   .bookmarks-nav { min-width: 2.65rem; padding: 0; }
   .bookmarks-nav > span { display: none; }
@@ -880,8 +881,5 @@ output.field-note, output.results-placeholder { display: block; }
 @media (max-width: 46rem) {
   .bookmarks-nav, .bookmark-toggle { inline-size: 2.75rem; block-size: 2.75rem; }
   .bookmarks-nav { box-shadow: 2px 2px var(--shadow); }
-  .bookmark-record { grid-template-columns: minmax(0, 1fr) auto; }
-  .bookmark-record > .bookmark-toggle { grid-column: 2; grid-row: 1; }
-  .bookmark-values { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 8rem)); }
-  .bookmark-links a { min-height: 2.75rem; }
+  .bookmark-coverage a { min-height: 2.75rem; }
 }

@@ -1,46 +1,20 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
-const key = "crux:bookmarks:v1";
+const key = "crux:bookmarks:v2";
 const changed = "crux:bookmarks:change";
-const nullable = z.string().nullable();
 const bookmarkSchema = z.object({
-	cutoff_id: z.string(),
 	institution_slug: z.string(),
 	institution_name: z.string(),
 	programme_slug: z.string(),
 	programme_name: z.string(),
-	examination_slug: z.string(),
-	examination_name: z.string(),
-	counselling_slug: z.string(),
-	counselling_name: z.string(),
-	admission_year: z.number().int(),
-	round_id: z.string(),
-	round_label: z.string(),
-	track_key: z.string(),
-	category: nullable,
-	quota: nullable,
-	gender_pool: nullable,
-	pwd_status: nullable,
-	seat_pool_attributes: z.string().refine((text) => {
-		try {
-			return z.record(z.string(), z.unknown()).safeParse(JSON.parse(text))
-				.success;
-		} catch {
-			return false;
-		}
-	}),
-	opening_value: nullable,
-	closing_value: nullable,
-	opening_rank_list: nullable,
-	closing_rank_list: nullable,
-	cutoff_kind: nullable,
-	max_marks: nullable,
-	source_url: z.url({ protocol: /^https?$/ }),
-	source_locator: nullable,
 });
 
 export type Bookmark = z.infer<typeof bookmarkSchema>;
+
+export function bookmarkKey(institution: string, programme: string) {
+	return `${institution}/${programme}`;
+}
 
 type Snapshot = {
 	status: "loading" | "ready" | "unavailable";
@@ -66,7 +40,12 @@ function read(): Snapshot {
 			if (parsed.success) {
 				snapshot = {
 					status: "ready",
-					items: new Map(parsed.data.map((item) => [item.cutoff_id, item])),
+					items: new Map(
+						parsed.data.map((item) => [
+							bookmarkKey(item.institution_slug, item.programme_slug),
+							item,
+						]),
+					),
 				};
 			}
 		}
@@ -98,11 +77,12 @@ export async function updateBookmark(bookmark: Bookmark, save: boolean) {
 	function write() {
 		const current = read();
 		if (current.status !== "ready") return false;
-		if (current.items.has(bookmark.cutoff_id) === save) return true;
+		const id = bookmarkKey(bookmark.institution_slug, bookmark.programme_slug);
+		if (current.items.has(id) === save) return true;
 
 		const next = new Map(current.items);
-		if (save) next.set(bookmark.cutoff_id, bookmarkSchema.parse(bookmark));
-		else next.delete(bookmark.cutoff_id);
+		if (save) next.set(id, bookmarkSchema.parse(bookmark));
+		else next.delete(id);
 		window.localStorage.setItem(key, JSON.stringify([...next.values()]));
 		window.dispatchEvent(new Event(changed));
 		return true;

@@ -13,8 +13,8 @@ const startingPoints = [
 		question: "Have your rank or score?",
 		description:
 			"Enter your result and seat pool to see which programmes it matched in past rounds.",
-		action: "Check my result",
-		to: "/cigtc",
+		action: "Check my rank or score",
+		to: "/cutoff-check",
 		accent: "yellow",
 	},
 	{
@@ -25,23 +25,51 @@ const startingPoints = [
 		to: "/cnsls",
 		accent: "lavender",
 	},
+	{
+		question: "Making a counselling shortlist?",
+		description:
+			"Save programmes as you browse, then revisit their published counselling coverage from this browser.",
+		action: "Open bookmarks",
+		to: "/bookmarks",
+		accent: "green",
+	},
 ] as const;
 
 const questions = [
 	{
-		question: "Why can one exam have several sets of cutoffs?",
+		question: "Which rank should I use for JoSAA cutoffs?",
 		answer:
-			"An exam gives you a rank or score. A counselling process uses results to allocate seats, and several processes can use the same exam. JEE Main, for example, is used by JoSAA, CSAB and WBJEE counselling. Each process publishes its own rounds.",
+			"Use the JEE Advanced rank shown on the published record for IIT programmes and the JEE Main rank for NITs, IIITs and other participating GFTIs. Match the rank list as well as the exam. An OPEN cutoff may use the Common Rank List, while a reserved seat cutoff may use its category rank list.",
 	},
 	{
-		question: "What if a cutoff value or year is missing?",
+		question: "How do I compare JoSAA and CSAB for the same programme?",
 		answer:
-			"A dash means Crux has no value for that entry. If an entire year or round is missing, Crux has no imported coverage for that selection. Check the counselling authority’s site for its published records.",
+			"Open the programme’s cutoff history and switch counselling processes. Compare records with the same admission year, rank list and seat pool. Read the round labels within each process, since the same round number can refer to a different stage.",
 	},
 	{
-		question: "Can I share the filters I picked?",
+		question: "Which cutoff should I use for Home State or a female-only seat?",
 		answer:
-			"Yes. Explorer and historical match filters are saved in the page URL. Copy it to share the same selection or bookmark it for later.",
+			"Select the published quota and gender pool you want to check, then match the category, PwD status and rank list too. For example, a Home State, gender-neutral closing rank represents a different seat pool from an Other State, female-only closing rank.",
+	},
+	{
+		question: "How do I check a BITSAT score against past cutoffs?",
+		answer:
+			"Choose BITSAT in the cutoff checker and use the published score scale. Your score meets the historical threshold if it equals or exceeds the closing score on that scale.",
+	},
+	{
+		question: "What does “Met some cutoffs” mean for a programme?",
+		answer:
+			"Your result met at least one comparable published closing cutoff for that pathway. Expand View cutoffs to see the matched rounds and their official sources. Check current eligibility and quota rules separately.",
+	},
+	{
+		question: "Why is there no All India summary for a college’s latest year?",
+		answer:
+			"Crux may have no comparable OPEN, non-PwD All India closing ranks for that exam and year. If another quota has published ranks for the same year, select it in the college summary to see those values.",
+	},
+	{
+		question: "Where can I find the programmes I saved before counselling?",
+		answer:
+			"Open Bookmarks in the same browser. Each saved programme lists the counselling processes with published cutoffs and links to the relevant history.",
 	},
 ];
 
@@ -181,7 +209,7 @@ export function HomeQuestions() {
 			aria-labelledby="home-questions-heading"
 		>
 			<div className="home-section-heading">
-				<h2 id="home-questions-heading">Common questions</h2>
+				<h2 id="home-questions-heading">Common queries</h2>
 			</div>
 			<div className="home-question-list">
 				{questions.map(({ question, answer }) => (

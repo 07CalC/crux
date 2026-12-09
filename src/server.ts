@@ -28,7 +28,7 @@ export default {
 				env.ASSETS &&
 				(request.method === "GET" || request.method === "HEAD") &&
 				!url.search &&
-				(/^(?:\/inst|\/cnsls|\/cigtc)(?:\/|$)/.test(url.pathname) ||
+				(/^(?:\/inst|\/cnsls|\/cutoff-check)(?:\/|$)/.test(url.pathname) ||
 					/^\/exams\/[^/]+\/cutoffs\/?$/.test(url.pathname))
 			) {
 				// Filtered URLs are rendered by TanStack Start.

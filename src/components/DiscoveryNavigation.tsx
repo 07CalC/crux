@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { getSiteNavigation } from "../features/exams/exam-page";
 import ThemeToggle from "./ThemeToggle";
 
+const cutoffCheckLabel = "Check my rank or score";
+
 const groups = [
 	{ key: "exams", label: "Exams", to: "/exams" },
 	{ key: "counsellings", label: "Counsellings", to: "/cnsls" },
@@ -77,7 +79,7 @@ export function DiscoveryNavigation({
 				setExpanded(undefined);
 			}
 		}
-		const narrowScreen = window.matchMedia("(max-width: 46rem)");
+		const narrowScreen = window.matchMedia("(max-width: 64rem)");
 		const closeDrawer = () => {
 			if (narrowScreen.matches) setExpanded(undefined);
 			else drawer.current?.close();
@@ -157,6 +159,11 @@ export function DiscoveryNavigation({
 						</li>
 					);
 				})}
+				<li>
+					<Link to="/cutoff-check" className="nav-link cutoff-check-nav">
+						{cutoffCheckLabel}
+					</Link>
+				</li>
 			</ul>
 			<div className="nav-actions">
 				{children}
@@ -199,6 +206,13 @@ export function DiscoveryNavigation({
 						Close
 					</button>
 				</div>
+				<Link
+					to="/cutoff-check"
+					className="nav-link mobile-discovery-direct"
+					onClick={() => drawer.current?.close()}
+				>
+					{cutoffCheckLabel}
+				</Link>
 				{groups.map((group) => (
 					<details key={group.key} className="mobile-discovery-group">
 						<summary>{group.label}</summary>

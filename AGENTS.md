@@ -78,7 +78,7 @@ Show the lowest and highest published closing ranks for OPEN, non-PwD, All India
 
 Below the cutoff table, show the best published opening cutoff and least selective published closing cutoff for each year across all programmes, counsellings and rounds. For ranks, show the smallest opening rank and largest closing rank. For scores and percentiles, show the highest opening value and lowest closing value. Build the chart and latest-year closing summary from the published metric. Show the score scale where applicable and keep different metrics and score scales separate. Preserve the selected exam, seat pool, gender and rank list. Default to OPEN, Gender-neutral seats outside the PwD pool when that coverage is available. Let students choose a seat pool and gender when applicable, leave gaps for missing years or values, and reveal exact values on hover, keyboard focus and tap.
 
-Offer a prominent “Can I get into this college?” action to check published closing cutoffs. Require a result, its examination, its ranking system and the complete published seat pool for each entry. Keep submitted entries in the URL. Within each compatible selection, sort programmes by their average closing rank across comparable published rounds, lowest first. Sort score and percentile results highest first. Show programmes that meet every comparable closing cutoff for at least one matching pathway first, followed by partial matches. Within each group, sort comparable results by average closing cutoff and keep incompatible ranking systems separate. Show each programme once, with all matching exam results, counsellings, seat pools and tracks beneath it. Keep the sorting averages out of the display. Use green for pathways where the result met every comparable published cutoff and yellow where it met some. Explain both as historical matches and show only the matched rounds, with official sources.
+Offer a prominent “Check my rank or score” action to check published closing cutoffs. Require a result, its examination, its ranking system and the complete published seat pool for each entry. Keep submitted entries in the URL. Within each compatible selection, sort programmes by their average closing rank across comparable published rounds, lowest first. Sort score and percentile results highest first. Show programmes that meet every comparable closing cutoff for at least one matching pathway first, followed by partial matches. Within each group, sort comparable results by average closing cutoff and keep incompatible ranking systems separate. Show each programme once, with all matching exam results, counsellings, seat pools and tracks beneath it. Keep the sorting averages out of the display. Use green for pathways where the result met every comparable published cutoff and yellow where it met some. Explain both as historical matches and show only the matched rounds, with official sources.
 
 Offer the same historical cutoff check across all covered colleges. Keep results, keyword and match-strength filters, and pagination shareable. Use the exam cutoff explorer layout. Put submitted results and filters on the left and the search toolbar, active filters and independently scrollable match table on the right on wide screens. Keep the table headers and pagination visible. Stack the controls and matches on smaller screens. Show each institutional programme once with links to its college and programme pages, and paginate programme matches on the server. Eligibility and quota rules can differ by college and must be checked separately from numeric cutoff matches.
 
@@ -124,7 +124,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 │       └── /:programme
 ├── /cnsls
 │   └── /:counselling
-├── /cigtc
+├── /cutoff-check
 │   └── /:institution
 ├── /bookmarks
 ├── /sources
@@ -143,14 +143,14 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 | `/inst/:institution/:programme` | Institutional programme cutoff history by exam |
 | `/cnsls` | Counselling directory with an optional exam filter |
 | `/cnsls/:counselling` | Counselling overview with links to cutoffs by exam and year |
-| `/cigtc` | Compare entered results with published closing cutoffs across colleges |
-| `/cigtc/:institution` | Compare entered results with a college's published closing cutoffs |
+| `/cutoff-check` | Compare entered results with published closing cutoffs across colleges |
+| `/cutoff-check/:institution` | Compare entered results with a college's published closing cutoffs |
 | `/bookmarks` | Browser-local shortlist of institutional programmes |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |
 | `/privacy` | Browser preferences, shared URLs, hosting and privacy contact |
 
-Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Preserve legacy exam-scoped college and counselling URLs with permanent redirects that retain the exam and existing query parameters. Generate public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
+Use stable slugs and meaningful page titles. Discovery pages should link to the corresponding exam and cutoff state. Preserve legacy exam-scoped college and counselling URLs with permanent redirects that retain the exam and existing query parameters. Redirect legacy `/cigtc` URLs to `/cutoff-check` and retain their search parameters. Generate public pages at build time from validated imported coverage. A new build publishes added or corrected data. Do not create empty pages for unsupported datasets.
 
 ## Design philosophy
 
@@ -207,7 +207,7 @@ Use approximately 2px borders, 4px hard offset shadows and 0–4px corner radii 
 
 ### Global navigation and homepage
 
-Keep the global header small with the Crux logo, exam discovery, global search and theme control. Use in-page links for Colleges, Counsellings and Cutoffs throughout the exam section. Secondary links such as About and Sources can live in the footer or a compact menu.
+Keep the global header small with the Crux logo, exam discovery, the rank and score checker, global search and theme control. Use in-page links for Colleges, Counsellings and Cutoffs throughout the exam section. Secondary links such as About and Sources can live in the footer or a compact menu.
 
 The homepage should immediately explain what Crux does and offer a direct choice of exams with published coverage. Link from exam discovery to the college and counselling directories with relevant exam context. Avoid giant campus photographs, testimonials, fake trust badges, promotional claims and unverified statistics. Display dataset counts only when derived from real data.
 

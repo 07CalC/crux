@@ -283,7 +283,7 @@ export async function buildExamCatalog(databaseUrl: string) {
 }
 
 function examPagePaths(exams: CatalogExam[]) {
-	const paths = new Set(["/", "/exams", "/inst", "/cigtc", "/about", "/privacy", "/sources"]);
+	const paths = new Set(["/", "/exams", "/inst", "/cutoff-check", "/about", "/privacy", "/sources"]);
 	for (const exam of exams) {
 		const base = `/exams/${encodeURIComponent(exam.slug)}`;
 		paths.add(base);
@@ -291,7 +291,7 @@ function examPagePaths(exams: CatalogExam[]) {
 		for (const college of exam.colleges) {
 			const collegePath = `/inst/${encodeURIComponent(college.slug)}`;
 			paths.add(collegePath);
-			paths.add(`/cigtc/${encodeURIComponent(college.slug)}`);
+			paths.add(`/cutoff-check/${encodeURIComponent(college.slug)}`);
 		}
 		for (const counselling of exam.counsellings) {
 			paths.add("/cnsls");

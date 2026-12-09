@@ -33,10 +33,10 @@ function Home() {
 						</p>
 						<div className="home-actions">
 							<Link
-								to="/cigtc"
+								to="/cutoff-check"
 								className="button button-accent college-match-cta"
 							>
-								Check my results <span aria-hidden="true">→</span>
+								Check my rank or score <span aria-hidden="true">→</span>
 							</Link>
 							<a href="#home-exams" className="button college-match-cta">
 								Browse exams <span aria-hidden="true">↓</span>
@@ -87,8 +87,8 @@ function Home() {
 			<HomeStartingPoints />
 			<HomeCutoffGuide />
 			<HomeSources />
-			<HomeQuestions />
 			<HomeCommunities />
+			<HomeQuestions />
 		</main>
 	);
 }

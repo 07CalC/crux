@@ -220,11 +220,6 @@ export function CollegeMatch({
 
 	return (
 		<main className="page-wrap explore college-match-workspace">
-			<h1 className="sr-only">
-				{college
-					? "Can I get into this college?"
-					: "Which colleges can I get into?"}
-			</h1>
 			<div className="explore-layout">
 				{matches && (
 					<div className="results-tools">
@@ -282,7 +277,7 @@ export function CollegeMatch({
 					aria-label="Exam results and filters"
 				>
 					<div className="filter-heading">
-						<h2>Your exam results</h2>
+						<h1>Check my rank or score</h1>
 					</div>
 					<section
 						className="filter-body"
@@ -305,7 +300,7 @@ export function CollegeMatch({
 								</Link>
 								<Link
 									className="reset-link"
-									to="/cigtc"
+									to="/cutoff-check"
 									search={{ result: matches ? result : undefined }}
 								>
 									Check all colleges

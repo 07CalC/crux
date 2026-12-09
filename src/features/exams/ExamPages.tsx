@@ -127,11 +127,11 @@ function ExamPageContent({
 					<CollegeContext college={page.college} />
 					<ExamFilter exam={page.exam} exams={page.exams} />
 					<Link
-						to="/cigtc/$institution"
+						to="/cutoff-check/$institution"
 						params={{ institution: page.college.slug }}
 						className="button button-accent college-match-cta"
 					>
-						Can I get into this college? <span aria-hidden="true">→</span>
+						Check my rank or score <span aria-hidden="true">→</span>
 					</Link>
 					<CollegeSummary
 						key={`summary/${page.exam.slug}/${page.college.slug}`}
@@ -172,8 +172,8 @@ function ExamDirectoryPage({ page }: { page: ExamDirectory }) {
 				title={examPageTitle(page)}
 				description="Explore past cutoffs, participating colleges and counselling processes by exam."
 			>
-				<Link to="/cigtc" className="button">
-					Check my results <span aria-hidden="true">→</span>
+				<Link to="/cutoff-check" className="button">
+					Check my rank or score <span aria-hidden="true">→</span>
 				</Link>
 			</DirectoryHeader>
 			{page.exams.length ? (

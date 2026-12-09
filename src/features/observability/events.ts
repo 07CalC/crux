@@ -33,6 +33,7 @@ export function analyticsRoute(pathname: string): AnalyticsRoute {
 		case "cnsls":
 			return parts[1] ? "counselling" : "counsellings";
 		case "cigtc":
+		case "cutoff-check":
 			return parts[1] ? "college_checker" : "checker";
 		case "sources":
 		case "about":

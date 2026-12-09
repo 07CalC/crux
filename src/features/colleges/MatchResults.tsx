@@ -51,7 +51,7 @@ export function MatchResults({
 		programmes.set(key, matches);
 	}
 
-	const to = institution ? "/cigtc/$institution" : "/cigtc";
+	const to = institution ? "/cutoff-check/$institution" : "/cutoff-check";
 	const params = institution ? { institution } : undefined;
 	const result = encodeMatchResults(submitted);
 	const count = institution ? 3 : 4;
@@ -373,7 +373,7 @@ function MatchPagination({
 	filters: MatchFilters;
 }) {
 	const lastPage = Math.ceil(total / matchPageSize);
-	const to = institution ? "/cigtc/$institution" : "/cigtc";
+	const to = institution ? "/cutoff-check/$institution" : "/cutoff-check";
 	const params = institution ? { institution } : undefined;
 	return (
 		<nav className="pagination" aria-label="Match results pages">

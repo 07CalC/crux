@@ -17,6 +17,8 @@ import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as CigtcIndexRouteImport } from './routes/cigtc.index'
 import { Route as CigtcInstitutionRouteImport } from './routes/cigtc.$institution'
 import { Route as CnslsIndexRouteImport } from './routes/cnsls.index'
+import { Route as CutoffCheckIndexRouteImport } from './routes/cutoff-check.index'
+import { Route as CutoffCheckInstitutionRouteImport } from './routes/cutoff-check.$institution'
 import { Route as ExamsIndexRouteImport } from './routes/exams.index'
 import { Route as ExamsExamRouteImport } from './routes/exams.$exam'
 import { Route as InstIndexRouteImport } from './routes/inst.index'
@@ -71,6 +73,16 @@ const CigtcInstitutionRoute = CigtcInstitutionRouteImport.update({
 const CnslsIndexRoute = CnslsIndexRouteImport.update({
   id: '/cnsls/',
   path: '/cnsls/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CutoffCheckIndexRoute = CutoffCheckIndexRouteImport.update({
+  id: '/cutoff-check/',
+  path: '/cutoff-check/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CutoffCheckInstitutionRoute = CutoffCheckInstitutionRouteImport.update({
+  id: '/cutoff-check/$institution',
+  path: '/cutoff-check/$institution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExamsIndexRoute = ExamsIndexRouteImport.update({
@@ -162,9 +174,11 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
+  '/cutoff-check/$institution': typeof CutoffCheckInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
   '/cigtc/': typeof CigtcIndexRoute
   '/cnsls/': typeof CnslsIndexRoute
+  '/cutoff-check/': typeof CutoffCheckIndexRoute
   '/exams/': typeof ExamsIndexRoute
   '/inst/': typeof InstIndexRoute
   '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
@@ -187,8 +201,10 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
+  '/cutoff-check/$institution': typeof CutoffCheckInstitutionRoute
   '/cigtc': typeof CigtcIndexRoute
   '/cnsls': typeof CnslsIndexRoute
+  '/cutoff-check': typeof CutoffCheckIndexRoute
   '/exams': typeof ExamsIndexRoute
   '/inst': typeof InstIndexRoute
   '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
@@ -212,9 +228,11 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sources': typeof SourcesRoute
   '/cigtc/$institution': typeof CigtcInstitutionRoute
+  '/cutoff-check/$institution': typeof CutoffCheckInstitutionRoute
   '/exams/$exam': typeof ExamsExamRouteWithChildren
   '/cigtc/': typeof CigtcIndexRoute
   '/cnsls/': typeof CnslsIndexRoute
+  '/cutoff-check/': typeof CutoffCheckIndexRoute
   '/exams/': typeof ExamsIndexRoute
   '/inst/': typeof InstIndexRoute
   '/cnsls/$counselling/$year': typeof CnslsCounsellingYearRoute
@@ -239,9 +257,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sources'
     | '/cigtc/$institution'
+    | '/cutoff-check/$institution'
     | '/exams/$exam'
     | '/cigtc/'
     | '/cnsls/'
+    | '/cutoff-check/'
     | '/exams/'
     | '/inst/'
     | '/cnsls/$counselling/$year'
@@ -264,8 +284,10 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sources'
     | '/cigtc/$institution'
+    | '/cutoff-check/$institution'
     | '/cigtc'
     | '/cnsls'
+    | '/cutoff-check'
     | '/exams'
     | '/inst'
     | '/cnsls/$counselling/$year'
@@ -288,9 +310,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sources'
     | '/cigtc/$institution'
+    | '/cutoff-check/$institution'
     | '/exams/$exam'
     | '/cigtc/'
     | '/cnsls/'
+    | '/cutoff-check/'
     | '/exams/'
     | '/inst/'
     | '/cnsls/$counselling/$year'
@@ -314,9 +338,11 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SourcesRoute: typeof SourcesRoute
   CigtcInstitutionRoute: typeof CigtcInstitutionRoute
+  CutoffCheckInstitutionRoute: typeof CutoffCheckInstitutionRoute
   ExamsExamRoute: typeof ExamsExamRouteWithChildren
   CigtcIndexRoute: typeof CigtcIndexRoute
   CnslsIndexRoute: typeof CnslsIndexRoute
+  CutoffCheckIndexRoute: typeof CutoffCheckIndexRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
   InstIndexRoute: typeof InstIndexRoute
   CnslsCounsellingYearRoute: typeof CnslsCounsellingYearRoute
@@ -381,6 +407,20 @@ declare module '@tanstack/react-router' {
       path: '/cnsls'
       fullPath: '/cnsls/'
       preLoaderRoute: typeof CnslsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cutoff-check/': {
+      id: '/cutoff-check/'
+      path: '/cutoff-check'
+      fullPath: '/cutoff-check/'
+      preLoaderRoute: typeof CutoffCheckIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cutoff-check/$institution': {
+      id: '/cutoff-check/$institution'
+      path: '/cutoff-check/$institution'
+      fullPath: '/cutoff-check/$institution'
+      preLoaderRoute: typeof CutoffCheckInstitutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/exams/': {
@@ -528,9 +568,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SourcesRoute: SourcesRoute,
   CigtcInstitutionRoute: CigtcInstitutionRoute,
+  CutoffCheckInstitutionRoute: CutoffCheckInstitutionRoute,
   ExamsExamRoute: ExamsExamRouteWithChildren,
   CigtcIndexRoute: CigtcIndexRoute,
   CnslsIndexRoute: CnslsIndexRoute,
+  CutoffCheckIndexRoute: CutoffCheckIndexRoute,
   ExamsIndexRoute: ExamsIndexRoute,
   InstIndexRoute: InstIndexRoute,
   CnslsCounsellingYearRoute: CnslsCounsellingYearRoute,

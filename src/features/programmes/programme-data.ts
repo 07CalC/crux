@@ -20,6 +20,7 @@ export interface ProgrammeCutoff
 	> {
 	id: string;
 	source: string;
+	source_locator: string | null;
 }
 
 export interface ProgrammeRound {

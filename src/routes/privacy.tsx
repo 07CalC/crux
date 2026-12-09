@@ -41,8 +41,10 @@ function Privacy() {
 			</p>
 			<h2>Browser preferences</h2>
 			<p>
-				Crux saves your theme preference in your browser. You can remove it by
-				clearing site data in your browser settings.
+				Crux saves your theme preference and cutoff bookmarks in your browser.
+				Your saved list is available in that browser profile. You can remove
+				individual bookmarks from the Bookmarks page or clear all saved data
+				through your browser settings.
 			</p>
 			<h2>Hosting, request data and external sites</h2>
 			<p>

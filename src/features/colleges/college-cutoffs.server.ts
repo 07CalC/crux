@@ -5,6 +5,9 @@ import type { CutoffRow } from "../explorer/explorer.server";
 export interface CollegeCutoff
 	extends Pick<
 		CutoffRow,
+		| "cutoff_id"
+		| "source_url"
+		| "source_locator"
 		| "programme_slug"
 		| "programme_name"
 		| "counselling_name"
@@ -43,7 +46,7 @@ export async function readCollegeYear({
 		await client.connect();
 		const { rows } = await client.query<CollegeCutoff>(
 			`
-			SELECT programme_slug, programme_name, counselling_slug, counselling_name,
+			SELECT cutoff_id, source_url, source_locator, programme_slug, programme_name, counselling_slug, counselling_name,
 				round_id, round_slug, round_label, track_key, seat_pool_id, category, quota, gender_pool,
 				pwd_status, seat_pool_attributes::text, opening_value, closing_value,
 				opening_rank_list, closing_rank_list, cutoff_kind, max_marks

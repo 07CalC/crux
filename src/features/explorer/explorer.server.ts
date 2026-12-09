@@ -13,6 +13,9 @@ export interface CutoffRow {
 	examination_slug: string;
 	examination_name: string;
 	counselling_name: string;
+	counselling_slug: string;
+	round_id: string;
+	seat_pool_attributes: string;
 	admission_year: number;
 	round_label: string;
 	track_key: string;
@@ -117,8 +120,8 @@ export async function readExplorer(exam: string, search: ExplorerSearch) {
 		const result = await client.query<CutoffRow>(
 			`
       SELECT cutoff_id, institution_slug, institution_name, institution_type, programme_slug,
-        programme_name, examination_slug, examination_name, counselling_name, admission_year,
-        round_label, track_key, category, quota, gender_pool, pwd_status, opening_value, closing_value,
+        programme_name, examination_slug, examination_name, counselling_name, counselling_slug, admission_year,
+        round_id, round_label, track_key, category, quota, gender_pool, pwd_status, seat_pool_attributes::text, opening_value, closing_value,
         opening_rank_list, closing_rank_list, cutoff_kind, max_marks, source_url, source_label, source_locator
       FROM cutoff_details
       ${results.clause}

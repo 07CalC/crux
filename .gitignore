@@ -15,5 +15,6 @@ __unconfig*
 todos.json
 .archive
 /src/features/exams/exam-catalog.generated.json
+*.duckdb
 
 /public/_crux/data-coverage.json

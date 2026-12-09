@@ -3,6 +3,8 @@ import {
 	LoadingState,
 	usePendingNavigation,
 } from "../../components/LoadingState";
+import { BookmarkButton } from "../bookmarks/BookmarkButton";
+import type { Bookmark } from "../bookmarks/bookmarks";
 import { CollegeContext } from "../colleges/CollegeContext";
 import { CollegeCutoffTrends } from "../colleges/CollegeCutoffTrends";
 import { seatPoolLabel } from "../colleges/college-seat-pool";
@@ -164,7 +166,24 @@ export function ProgrammePage({ page }: { page: ProgrammePageData }) {
 				<p className="programme-table-hint">
 					Scroll the table to see more columns.
 				</p>
-				<SeatPoolCutoffs round={round} pending={updating} />
+				<SeatPoolCutoffs
+					round={round}
+					pending={updating}
+					context={{
+						institution_slug: college.slug,
+						institution_name: college.name,
+						programme_slug: programme.slug,
+						programme_name: programme.name,
+						examination_slug: exam.slug,
+						examination_name: exam.name,
+						counselling_slug: counselling.slug,
+						counselling_name: counselling.name,
+						admission_year: year,
+						round_id: round.id,
+						round_label: round.name,
+						track_key: track,
+					}}
+				/>
 			</section>
 			<CollegeCutoffTrends
 				key={`${exam.slug}/${counselling?.slug}/${track}`}
@@ -187,9 +206,11 @@ export function ProgrammePage({ page }: { page: ProgrammePageData }) {
 function SeatPoolCutoffs({
 	round,
 	pending,
+	context,
 }: {
 	round: ProgrammeRound & { cutoffs: ProgrammeCutoff[] };
 	pending: boolean;
+	context: Omit<Bookmark, keyof ProgrammeCutoff | "cutoff_id" | "source_url">;
 }) {
 	return (
 		<section
@@ -207,6 +228,9 @@ function SeatPoolCutoffs({
 				<thead>
 					<tr>
 						<th scope="col">Seat pool</th>
+						<th scope="col" data-column="bookmark">
+							<span className="sr-only">Bookmark</span>
+						</th>
 						<th scope="col" data-column="opening">
 							Opening
 						</th>
@@ -218,7 +242,7 @@ function SeatPoolCutoffs({
 				</thead>
 				<tbody>
 					{round.cutoffs.map((row) => {
-						const context = [
+						const poolContext = [
 							row.quota,
 							row.gender_pool,
 							row.pwd_status === "non-pwd" ? row.pwd_status : null,
@@ -227,10 +251,20 @@ function SeatPoolCutoffs({
 							<tr key={row.id}>
 								<th scope="row">
 									{seatPoolLabel(row)}
-									{context.length > 0 && (
-										<span className="cell-note">{context.join(" · ")}</span>
+									{poolContext.length > 0 && (
+										<span className="cell-note">{poolContext.join(" · ")}</span>
 									)}
 								</th>
+								<td data-column="bookmark">
+									<BookmarkButton
+										bookmark={{
+											...context,
+											...row,
+											cutoff_id: row.id,
+											source_url: row.source,
+										}}
+									/>
+								</td>
 								<td data-column="opening">
 									<CutoffValue
 										value={row.opening_value}

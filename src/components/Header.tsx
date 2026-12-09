@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { BookmarkIcon } from "../features/bookmarks/BookmarkButton";
 import type { getSiteNavigation } from "../features/exams/exam-page";
 import { GlobalSearch, SearchTrigger } from "../features/search/GlobalSearch";
 import { DiscoveryNavigation } from "./DiscoveryNavigation";
@@ -22,6 +23,15 @@ export default function Header({
 				</Link>
 				<DiscoveryNavigation navigation={navigation}>
 					<SearchTrigger />
+					<Link
+						to="/bookmarks"
+						className="button bookmarks-nav"
+						aria-label="Bookmarks"
+						title="Bookmarks"
+					>
+						<BookmarkIcon />
+						<span>Bookmarks</span>
+					</Link>
 					<div className="desktop-theme">
 						<ThemeToggle />
 					</div>

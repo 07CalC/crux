@@ -100,6 +100,12 @@ The URL is the source of truth for exploration filters. Students can bookmark a 
 
 No account is required.
 
+### Cutoff bookmarks
+
+Students can save individual published cutoffs from the exam explorer and the institution and programme tables. Each bookmark preserves the institution, programme, examination, counselling, year, round, track, complete seat pool, cutoff values, ranking systems and official source as a snapshot. Use the cutoff record ID to deduplicate saves across views.
+
+Keep bookmark data strictly in browser storage. The Bookmarks page groups saved cutoffs by institutional programme and lets students revisit the programme and official source or remove saved cutoffs.
+
 ### Data transparency
 
 Every cutoff should be traceable to its official source. Crux should clearly identify the admission year, round, ranking system and applicable seat pool, and link to the original published data.
@@ -122,6 +128,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 │   └── /:counselling
 ├── /cigtc
 │   └── /:institution
+├── /bookmarks
 ├── /sources
 ├── /about
 └── /privacy
@@ -140,6 +147,7 @@ Keep exam, college and counselling discovery in their own sections. Reuse the cu
 | `/cnsls/:counselling` | Counselling overview with links to cutoffs by exam and year |
 | `/cigtc` | Compare entered results with published closing cutoffs across colleges |
 | `/cigtc/:institution` | Compare entered results with a college's published closing cutoffs |
+| `/bookmarks` | Browser-local shortlist of published cutoffs |
 | `/sources` | Dataset coverage and official source links |
 | `/about` | Purpose, limitations and data methodology |
 | `/privacy` | Browser preferences, shared URLs, hosting and privacy contact |

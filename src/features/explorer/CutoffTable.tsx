@@ -7,6 +7,7 @@ import {
 	useReactTable,
 	type VisibilityState,
 } from "@tanstack/react-table";
+import { BookmarkButton } from "../bookmarks/BookmarkButton";
 import { CutoffValue } from "./CutoffValue";
 import type { CutoffRow } from "./explorer.server";
 import { label } from "./labels";
@@ -25,6 +26,12 @@ export function CutoffTable({
 	fullTable: boolean;
 }) {
 	const columns: ColumnDef<CutoffRow>[] = [
+		{
+			id: "bookmark",
+			header: () => <span className="sr-only">Bookmark</span>,
+			enableHiding: false,
+			cell: ({ row }) => <BookmarkButton bookmark={row.original} />,
+		},
 		{
 			id: "institution",
 			header: "Institution",
@@ -217,6 +224,7 @@ export function CutoffTable({
 							<div className="cutoff-compact-value">
 								<span className="cell-note">Closing cutoff</span>
 								{renderColumn(row, "closing")}
+								{renderColumn(row, "bookmark")}
 							</div>
 						</div>
 						<CutoffDetails row={row} columns={detailColumns} />

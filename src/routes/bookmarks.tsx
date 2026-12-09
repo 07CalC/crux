@@ -14,14 +14,17 @@ import {
 	type ProgrammeCoverageEntry,
 	programmeCoveragePath,
 } from "../features/bookmarks/programme-coverage";
+import { pageHead } from "../seo";
 
 export const Route = createFileRoute("/bookmarks")({
-	head: () => ({
-		meta: [
-			{ title: "Bookmarks | Crux" },
-			{ name: "robots", content: "noindex, follow" },
-		],
-	}),
+	head: () =>
+		pageHead({
+			path: "/bookmarks",
+			title: "Bookmarks",
+			description:
+				"Open your saved college programmes and find their published cutoff history.",
+			noIndex: true,
+		}),
 	component: Bookmarks,
 });
 

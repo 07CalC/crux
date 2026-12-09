@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BookmarkIcon } from "../features/bookmarks/BookmarkButton";
 import type { getSiteNavigation } from "../features/exams/exam-page";
 import { GlobalSearch, SearchTrigger } from "../features/search/GlobalSearch";
+import { CruxLogo } from "./CruxLogo";
 import { DiscoveryNavigation } from "./DiscoveryNavigation";
 import { LoadingState, usePendingNavigation } from "./LoadingState";
 import ThemeToggle from "./ThemeToggle";
@@ -15,12 +16,7 @@ export default function Header({
 	return (
 		<header className="site-header">
 			<nav className="page-wrap site-nav" aria-label="Main navigation">
-				<Link to="/" className="wordmark">
-					<span className="crux-mark" aria-hidden="true">
-						#
-					</span>
-					Crux
-				</Link>
+				<CruxLogo />
 				<DiscoveryNavigation navigation={navigation}>
 					<SearchTrigger />
 					<Link

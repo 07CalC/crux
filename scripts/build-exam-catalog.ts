@@ -4,6 +4,7 @@ import { type ProgrammeCoverage, type ProgrammeCoverageEntry, programmeCoverageP
 import { quotaAliases } from "../src/features/colleges/quota-aliases";
 import type { CatalogCollege, CatalogExam, ExplorerDatasetOptions } from "../src/features/exams/catalog";
 import { coveragePath, type PublishedCoverage } from "../src/features/observability/events.ts";
+import { siteUrl } from "../src/site.ts";
 import { readHomePreviews } from "./build-home-previews.ts";
 
 type CollegeSummary = Pick<CatalogCollege, "coverage" | "closingCutoffsByQuota" | "cutoffTrends" | "sources">;
@@ -279,24 +280,40 @@ export async function buildExamCatalog(databaseUrl: string) {
 	await mkdir(new URL(".", coverageAsset), { recursive: true });
 	await writeFile(coverageAsset, JSON.stringify({ builtAt: new Date().toISOString(), datasets }));
 	await writeFile(new URL(`../public${programmeCoveragePath}`, import.meta.url), JSON.stringify(programmeCoverage));
-	return examPagePaths(exams);
+	const { publicPaths, checkerPaths } = examPagePaths(exams);
+	const sitemapPaths = new Set(publicPaths);
+	for (const programmeKey of Object.keys(programmeCoverage)) {
+		const path = programmeKey.split("/").map(encodeURIComponent).join("/");
+		sitemapPaths.add(`/inst/${path}`);
+	}
+	const urls = [...sitemapPaths].sort().map((path) => `  <url><loc>${siteUrl(path)}</loc></url>`);
+	await writeFile(
+		new URL("../public/sitemap.xml", import.meta.url),
+		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
+	);
+	await writeFile(
+		new URL("../public/robots.txt", import.meta.url),
+		`User-agent: *\nAllow: /\nSitemap: ${siteUrl("/sitemap.xml")}\n`,
+	);
+	return [...publicPaths, ...checkerPaths].map((path) => ({ path }));
 }
 
 function examPagePaths(exams: CatalogExam[]) {
-	const paths = new Set(["/", "/exams", "/inst", "/cutoff-check", "/about", "/privacy", "/sources"]);
+	const publicPaths = new Set(["/", "/exams", "/inst", "/cutoff-check", "/about", "/privacy", "/sources"]);
+	const checkerPaths = new Set<string>();
 	for (const exam of exams) {
 		const base = `/exams/${encodeURIComponent(exam.slug)}`;
-		paths.add(base);
-		paths.add(`${base}/cutoffs`);
+		publicPaths.add(base);
+		publicPaths.add(`${base}/cutoffs`);
 		for (const college of exam.colleges) {
-			const collegePath = `/inst/${encodeURIComponent(college.slug)}`;
-			paths.add(collegePath);
-			paths.add(`/cutoff-check/${encodeURIComponent(college.slug)}`);
+			const slug = encodeURIComponent(college.slug);
+			publicPaths.add(`/inst/${slug}`);
+			checkerPaths.add(`/cutoff-check/${slug}`);
 		}
 		for (const counselling of exam.counsellings) {
-			paths.add("/cnsls");
-			paths.add(`/cnsls/${encodeURIComponent(counselling.slug)}`);
+			publicPaths.add("/cnsls");
+			publicPaths.add(`/cnsls/${encodeURIComponent(counselling.slug)}`);
 		}
 	}
-	return Array.from(paths, (path) => ({ path }));
+	return { publicPaths, checkerPaths };
 }

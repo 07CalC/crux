@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>@media (prefers-color-scheme: dark) { path { stroke: #fffdf5; } }</style>
+  <path fill="none" stroke="#000" stroke-width="8" transform="rotate(45 32 32)"
+    d="M23 9v46m18-46v46M9 23h46M9 41h46"/>
+</svg>

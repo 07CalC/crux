@@ -59,8 +59,8 @@ main { min-height: 65vh; }
 .page-wrap { width: min(100% - 3rem, 93rem); margin-inline: auto; }
 .site-header { background: var(--surface); border-bottom: 2px solid var(--border); }
 .site-nav { display: flex; align-items: center; gap: clamp(.6rem, 2vw, 1.6rem); min-height: 3.75rem; }
-.wordmark { display: inline-flex; align-items: center; gap: .6rem; color: inherit; font-size: 1.45rem; font-weight: 850; text-decoration: none; letter-spacing: -.045em; }
-.crux-mark { display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 1.5rem; line-height: 1; border: 2px solid var(--border); background: var(--crux-yellow); color: var(--crux-black); box-shadow: 2px 2px var(--shadow); }
+.wordmark { display: inline-flex; align-items: center; gap: .4rem; color: inherit; font-size: 1.45rem; font-weight: 850; text-decoration: none; letter-spacing: -.045em; }
+.crux-mark { display: block; flex: none; width: 1.8rem; height: 1.8rem; background: currentColor; mask: url("/brand/crux-mark.svg") center / contain no-repeat; }
 .nav-link { padding: .45rem .125rem; font-size: .95rem; font-weight: 700; text-decoration: underline; text-decoration-color: transparent; }
 .nav-link:hover, .nav-link[aria-current="page"] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .nav-actions { display: flex; align-items: center; gap: clamp(.35rem, 1.5vw, .85rem); margin-inline-start: auto; }
@@ -88,7 +88,7 @@ main { min-height: 65vh; }
 .global-search-results a:focus-visible { outline-offset: -2px; }
 @media (max-width: 38rem) {
   .site-nav .wordmark { gap: .3rem; font-size: 1.2rem; }
-  .site-nav .crux-mark { width: 1.65rem; height: 1.65rem; font-size: 1.25rem; }
+  .site-nav .crux-mark { width: 1.65rem; height: 1.65rem; }
 }
 .desktop-discovery { display: flex; align-items: center; gap: .25rem; }
 .discovery-group { position: relative; }
@@ -121,9 +121,18 @@ main { min-height: 65vh; }
 .mobile-discovery-group summary { padding: .7rem; font-weight: 800; cursor: pointer; }
 .mobile-discovery-group summary:focus-visible { outline-offset: -2px; }
 .mobile-discovery-group .discovery-links a { padding-inline-start: 1.25rem; }
+.project-github { gap: .45rem; }
+.project-github svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.desktop-github { min-width: 2.65rem; padding-inline: .55rem; }
+.project-star-count { font-variant-numeric: tabular-nums; }
 .mobile-discovery-theme { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem; }
+@media (64rem < width <= 75rem) {
+  .site-nav { gap: .75rem; }
+  .nav-actions .global-search-trigger { min-width: 0; }
+  .nav-actions .global-search-trigger kbd { display: none; }
+}
 @media (max-width: 64rem) {
-  .desktop-discovery, .desktop-theme { display: none; }
+  .desktop-discovery, .desktop-theme, .desktop-github { display: none; }
   .nav-actions :is(.global-search-trigger, .mobile-discovery-trigger) { display: inline-grid; place-content: center; width: 2.75rem; min-width: 0; min-height: 2.75rem; padding: 0; box-shadow: 2px 2px var(--shadow); }
   .nav-actions .global-search-trigger > :is(span, kbd) { display: none; }
   .nav-actions .global-search-trigger .nav-icon { display: block; }
@@ -137,6 +146,9 @@ main { min-height: 65vh; }
 .footer-nav h2 { margin-bottom: .3rem; border-bottom: 1px solid var(--divider); padding-bottom: .45rem; font-size: .95rem; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 2.55rem; padding-block: .2rem; font-size: .875rem; overflow-wrap: anywhere; }
 .footer-nav a:is(:hover, :focus-visible, [aria-current="page"]) { text-decoration: underline; }
+.footer-support { border-top: 1px solid var(--divider); background: var(--subtle); }
+.footer-support p { max-width: 77rem; padding-block: .8rem; font-size: .875rem; }
+.footer-support a { font-weight: 750; text-decoration: underline; }
 @media (max-width: 49rem) {
   .footer-content { grid-template-columns: minmax(0, 1fr); }
 }
@@ -227,7 +239,6 @@ main { min-height: 65vh; }
 .home-sources-steps h3 { font-size: 1.125rem; }
 .home-sources-steps p { margin-top: .4rem; color: var(--muted); }
 .home-sources-layout .button-accent { gap: .45rem; }
-.home-questions { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
 .home-question-list { border: 2px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--shadow); }
 .home-question-list details + details { border-top: 1px solid var(--divider); }
 .home-question-list summary { padding: .75rem .9rem; font-weight: 750; cursor: pointer; }
@@ -238,7 +249,7 @@ main { min-height: 65vh; }
   .home-start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 48rem) {
-  .home-start-grid, .home-cutoff-guide, .home-sources-steps, .home-questions { grid-template-columns: minmax(0, 1fr); }
+  .home-start-grid, .home-cutoff-guide, .home-sources-steps { grid-template-columns: minmax(0, 1fr); }
   .home-sources-steps li + li { border-inline-start: 0; border-top: 1px solid var(--divider); }
 }
 .home-community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }

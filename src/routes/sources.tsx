@@ -1,12 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getPublishedSources } from "../features/exams/exam-page";
 import { SourceCards } from "../features/sources/SourceCards";
+import { pageHead } from "../seo";
 
 export const Route = createFileRoute("/sources")({
 	loader: () => getPublishedSources(),
 	staleTime: Infinity,
 	preloadStaleTime: Infinity,
-	head: () => ({ meta: [{ title: "Data sources | Crux" }] }),
+	head: () =>
+		pageHead({
+			path: "/sources",
+			title: "Official Cutoff Data Sources",
+			description:
+				"Find the official admission cutoff reports behind Crux, with links by counselling process, exam and year.",
+		}),
 	component: Sources,
 });
 

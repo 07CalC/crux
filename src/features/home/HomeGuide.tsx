@@ -205,7 +205,7 @@ export function HomeSources() {
 export function HomeQuestions() {
 	return (
 		<section
-			className="page-wrap home-section home-questions"
+			className="page-wrap home-section"
 			aria-labelledby="home-questions-heading"
 		>
 			<div className="home-section-heading">

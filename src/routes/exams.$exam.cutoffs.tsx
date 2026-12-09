@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Explore, ExploreError } from "../features/explorer/Explore";
 import { getExplorer } from "../features/explorer/explorer";
 import { explorerSearch } from "../features/explorer/search";
+import { hasFilters, pageHead } from "../seo";
 
 export const Route = createFileRoute("/exams/$exam/cutoffs")({
 	validateSearch: explorerSearch,
@@ -13,19 +14,16 @@ export const Route = createFileRoute("/exams/$exam/cutoffs")({
 			examName: parent?.loaderData?.exam?.name ?? params.exam,
 		};
 	},
-	head: ({ match, loaderData }) => ({
-		meta: [
-			{ title: `${loaderData?.examName ?? "Exam"} cutoffs | Crux` },
-			{
-				name: "description",
-				content:
-					"Browse historical admission cutoffs and their official sources.",
-			},
-			...(Object.values(match.search).some((value) => value !== undefined)
-				? [{ name: "robots", content: "noindex, follow" }]
-				: []),
-		],
-	}),
+	head: ({ match, loaderData }) => {
+		if (!loaderData) return {};
+		const { examName } = loaderData;
+		return pageHead({
+			path: match.pathname,
+			title: `${examName} Previous-Year Cutoffs`,
+			description: `Find published ${examName} opening and closing cutoffs. Filter by counselling, admission year, round, college, programme and seat pool.`,
+			noIndex: hasFilters(explorerSearch.parse(match.search)),
+		});
+	},
 	errorComponent: ExploreError,
 	component: Cutoffs,
 });

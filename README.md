@@ -6,6 +6,8 @@ Crux is a free, search-first website for exploring previous-year college admissi
 
 The goal is simple: a student comes with a question, finds the answer, and leaves.
 
+If Crux helped you find a cutoff, [star the project on GitHub](https://github.com/07CalC/crux).
+
 ## Scope
 
 For v1 crux will support the following examinations and counsellings:

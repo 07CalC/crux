@@ -5,6 +5,7 @@ import {
 	collegeMatchSearch,
 	decodeMatchResults,
 } from "../features/colleges/college-match-search";
+import { hasFilters, pageHead } from "../seo";
 
 export const Route = createFileRoute("/cutoff-check/")({
 	validateSearch: collegeMatchSearch,
@@ -23,22 +24,16 @@ export const Route = createFileRoute("/cutoff-check/")({
 			: undefined;
 		return { comparison, submitted };
 	},
-	head: ({ match }) => ({
-		meta: [
-			{ title: "Check my rank or score | Crux" },
-			{
-				name: "description",
-				content:
-					"Compare exam results with historical closing cutoffs across colleges and programmes.",
-			},
-			...(match.search.result ||
-			match.search.page ||
-			match.search.q ||
-			match.search.strength
-				? [{ name: "robots", content: "noindex, follow" }]
-				: []),
-		],
-	}),
+	head: ({ loaderData, match }) => {
+		if (!loaderData) return {};
+		return pageHead({
+			path: match.pathname,
+			title: "College Cutoff Checker by Rank or Score",
+			description:
+				"Compare your entrance exam rank or score with published closing cutoffs across colleges and programmes.",
+			noIndex: hasFilters(collegeMatchSearch.parse(match.search)),
+		});
+	},
 	errorComponent: MatchError,
 	component: Page,
 });

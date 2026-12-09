@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "../seo";
 
 export const Route = createFileRoute("/about")({
-	head: () => ({ meta: [{ title: "About | Crux" }] }),
+	head: () =>
+		pageHead({
+			path: "/about",
+			title: "About Crux",
+			description:
+				"Learn how Crux collects and presents official college admission cutoffs, and how to interpret historical results.",
+		}),
 	component: About,
 });
 

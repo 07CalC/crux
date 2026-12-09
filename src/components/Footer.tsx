@@ -1,19 +1,14 @@
 import { Link } from "@tanstack/react-router";
-
-const repository = "https://github.com/07CalC/crux";
+import { projectRepository } from "../site";
+import { CruxLogo } from "./CruxLogo";
 
 export default function Footer() {
 	return (
 		<footer className="site-footer">
 			<div className="page-wrap footer-content">
 				<div className="footer-brand">
-					<Link to="/" className="wordmark">
-						<span className="crux-mark" aria-hidden="true">
-							#
-						</span>
-						Crux
-					</Link>
-					<p>Historical admission cutoffs across India.</p>
+					<CruxLogo />
+					<p>admission cutoff made easy</p>
 				</div>
 				<nav className="footer-nav" aria-label="Footer navigation">
 					<section aria-labelledby="footer-explore">
@@ -48,10 +43,12 @@ export default function Footer() {
 						<h2 id="footer-project">Project</h2>
 						<ul>
 							<li>
-								<a href={repository}>GitHub</a>
+								<a href={projectRepository}>GitHub</a>
 							</li>
 							<li>
-								<a href={`${repository}/blob/main/LICENSE`}>Software license</a>
+								<a href={`${projectRepository}/blob/main/LICENSE`}>
+									Software license
+								</a>
 							</li>
 							<li>
 								<a href="mailto:hello@vinm.me">Contact</a>
@@ -59,6 +56,12 @@ export default function Footer() {
 						</ul>
 					</section>
 				</nav>
+			</div>
+			<div className="footer-support">
+				<p className="page-wrap">
+					Crux is free to use. If you find it helpful,{" "}
+					<a href={projectRepository}>give us a star on GitHub</a>.
+				</p>
 			</div>
 		</footer>
 	);

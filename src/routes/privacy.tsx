@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "../seo";
 
 export const Route = createFileRoute("/privacy")({
-	head: () => ({ meta: [{ title: "Privacy policy | Crux" }] }),
+	head: () =>
+		pageHead({
+			path: "/privacy",
+			title: "Privacy policy",
+			description:
+				"See how Crux handles browser preferences, shared cutoff links and site analytics.",
+		}),
 	component: Privacy,
 });
 

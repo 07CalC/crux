@@ -9,11 +9,35 @@ import {
 	HomeSources,
 	HomeStartingPoints,
 } from "../features/home/HomeGuide";
+import { homeDescription, homeTitle, pageHead } from "../seo";
+import { siteUrl } from "../site";
 
 export const Route = createFileRoute("/")({
 	loader: () => getHomePage(),
 	staleTime: Infinity,
 	preloadStaleTime: Infinity,
+	head: () => {
+		const head = pageHead({
+			path: "/",
+			title: homeTitle,
+			socialTitle: "Find your place | Crux",
+			description: homeDescription,
+		});
+		return {
+			...head,
+			scripts: [
+				{
+					type: "application/ld+json",
+					children: JSON.stringify({
+						"@context": "https://schema.org",
+						"@type": "WebSite",
+						name: "Crux",
+						url: siteUrl("/"),
+					}),
+				},
+			],
+		};
+	},
 	component: Home,
 });
 
@@ -25,11 +49,11 @@ function Home() {
 				<div className="page-wrap home-hero-layout">
 					<div className="home-hero-copy">
 						<h1 id="home-title">
-							Find your <mark>cutoff.</mark>
+							Find your <mark>cutoff</mark>
 						</h1>
 						<p>
-							Explore past admission cutoffs across India. Check your rank or
-							score against published results, or browse by exam and college.
+							Explore college admission cutoffs by exam, college and programme.
+							See how your rank or score compares with published results.
 						</p>
 						<div className="home-actions">
 							<Link

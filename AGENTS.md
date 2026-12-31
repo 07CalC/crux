@@ -18,8 +18,9 @@ For v1, Crux will support the following examinations and counselling processes:
 | CSAB | JEE Main |
 | WBJEE | WBJEE, JEE Main |
 | BITSAT (BITS admissions) | BITSAT |
+| MCC UG Counselling | NEET UG |
 
-Coverage will expand as more official datasets are collected and validated. Each build publishes sections for exams with imported data. Available years, rounds, examination relationships and filters must reflect that data. Medical admissions and other disciplines are future extensions, not v1 requirements.
+Coverage will expand as more official datasets are collected and validated. Each build publishes sections for exams with imported data. Available years, rounds, examination relationships and filters must reflect that data. NEET UG coverage comes from MCC’s published opening and closing rank reports.
 
 ## Features
 
@@ -292,6 +293,7 @@ Use parameterized queries, server-side filtering and pagination. Whitelist sorta
 - Treat the official results table as the source of truth for the selected year and round. Keep every published cutoff row, including DASA quotas on the combined CSAB portal. Exclude published rows only when an explicit product requirement calls for it.
 - Read quota, seat category and gender values from the source. Preserve the published labels in the source CSVs and derive database keys mechanically where possible. Do not use hardcoded lists to decide which published values to accept. Use documented mappings only to preserve meaning, such as the rank lists JoSAA defines for specific categories. If the rank list cannot be established, keep the cutoff and leave its rank list unknown.
 - Check the exported row counts against the official table when changing an importer. Verify a previously unseen quota or category and replay the migration against existing data to confirm it preserves college IDs and avoids duplicating or overwriting old cutoffs.
+- For MCC UG counselling, retain the published opening and closing ranks as All India Ranks across seat categories. Preserve fractional ranks and leave gender unset when the report has no gender column.
 - For WBJEE counselling, publish only WBJEE examination coverage before 2023. From 2023 onward, keep published JEE Main seats under JEE Main. Classify pharmacy programmes in the Pharmacy discipline, including pharmacy rows in combined reports.
 
 ### Database IDs

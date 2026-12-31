@@ -12,6 +12,8 @@ const labels: Record<string, string> = {
 	"gender-neutral": "Gender-neutral",
 	"female-only-including-supernumerary": "Female-only (incl. supernumerary)",
 	crl: "CRL",
+	air: "AIR",
+	obc: "OBC",
 	iit: "IIT",
 	nit: "NIT",
 	iiit: "IIIT",

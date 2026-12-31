@@ -96,6 +96,12 @@ Run `bun scripts/scrape.ts bitsat` to download the 2022–2026 final cutoffs. Ad
 
 Run `bun scripts/scrape.ts wbjee` to fetch the reports linked from the [official WBJEE archive](https://wbjeeb.nic.in/ewbjee/), or add a year to process its reports. The command checks each report against its published row count and writes CSVs and checksum manifests under `.crux/source/wbjee/` and SQL migrations under `.crux/migrations/`. Use `--stage scrape` to save CSVs only or `--stage migration` to rebuild SQL from saved CSVs offline.
 
+## Scrape NEET UG cutoffs
+
+Run `bun scripts/scrape.ts neet-ug` to fetch the [official MCC opening and closing rank reports](https://admissions.nic.in/admiss/admissions/orcr) for 2021–2025. Add a year, such as `bun scripts/scrape.ts neet-ug 2025`, to process one year. The reports cover MCC seats for MBBS, BDS and B.Sc. Nursing, with both ranks on the NEET All India rank list.
+
+The command writes one CSV and checksum manifest per published round under `.crux/source/neet-ug/` and SQL migrations under `.crux/migrations/`. Use `--stage scrape` to save CSVs and manifests, or `--stage migration` to rebuild SQL offline from the saved rounds.
+
 ## Build
 
 Set `DATABASE_URL` to a PostgreSQL database with applied migrations and imported cutoff records. Run `bun run build` to generate the exam catalog and prerender the public exam, college and counselling pages. Rebuild after publishing new or corrected cutoff data so the pages reflect the new coverage.

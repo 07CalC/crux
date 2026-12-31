@@ -15,12 +15,58 @@ import {
 	slug,
 } from "./cutoff-data.ts";
 import {
+	website as mccWebsite,
+	type NeetUgRow,
+	discipline as neetDiscipline,
+	disciplines as neetDisciplines,
+	neetRank,
+	seatCategory as neetSeatCategory,
+	readRound as readNeetRound,
+	validateRow as validateNeetRow,
+} from "./neet-ug/data.ts";
+import {
 	classify,
 	readRound,
 	type Track,
-	wbjeeRank,
 	type WbjeeRow,
+	wbjeeRank,
 } from "./wbjee/data.ts";
+
+const counsellings = {
+	josaa: {
+		label: "JoSAA",
+		authority: "Joint Seat Allocation Authority",
+		website: "https://josaa.nic.in/",
+	},
+	csab: {
+		label: "CSAB",
+		authority: "Central Seat Allocation Board",
+		website: "https://csab.nic.in/",
+	},
+	bitsat: {
+		label: "BITS Admissions",
+		authority: "Birla Institute of Technology and Science, Pilani",
+		website: pageUrl,
+	},
+	wbjee: {
+		label: "WBJEE Counselling",
+		authority: "West Bengal Joint Entrance Examinations Board",
+		website: "https://wbjeeb.nic.in/ewbjee/",
+	},
+	"mcc-ug": {
+		label: "MCC UG Counselling",
+		authority:
+			"Medical Counselling Committee, Directorate General of Health Services",
+		website: mccWebsite,
+	},
+};
+const examNames: Record<string, string> = {
+	"jee-advanced": "JEE Advanced",
+	"jee-main": "JEE Main",
+	bitsat: "BITSAT",
+	wbjee: "WBJEE",
+	"neet-ug": "NEET UG",
+};
 
 function literal(value: string) {
 	return `E'${value.replaceAll("\\", "\\\\").replaceAll("'", "''")}'`;
@@ -36,44 +82,32 @@ export function createMigration(
 	round: number,
 	source: string,
 	revision: string,
-	rows: (SourceRow | BitsatRow | WbjeeRow)[],
-	counselling: "josaa" | "csab" | "bitsat" | "wbjee" = "josaa",
+	rows: (SourceRow | BitsatRow | WbjeeRow | NeetUgRow)[],
+	counselling: keyof typeof counsellings = "josaa",
 	track: Track = "main",
 ) {
 	const csab = counselling === "csab";
 	const bitsat = counselling === "bitsat";
 	const wbjee = counselling === "wbjee";
-	const label = wbjee
-		? "WBJEE Counselling"
-		: bitsat
-			? "BITS Admissions"
-			: csab
-				? "CSAB"
-				: "JoSAA";
-	const boardRound =
-		wbjee && rows[0] && "round_label" in rows[0]
-			? readRound(rows[0].round_label)
-			: null;
-	if (wbjee && (!boardRound || boardRound.order !== round)) {
-		throw new Error(`Invalid WBJEE round ${round}`);
+	const mcc = counselling === "mcc-ug";
+	const { label, authority, website } = counsellings[counselling];
+	const sourceRoundLabel =
+		rows[0] && "round_label" in rows[0] ? rows[0].round_label : null;
+	const boardRound = sourceRoundLabel
+		? mcc
+			? readNeetRound(year, sourceRoundLabel)
+			: wbjee
+				? readRound(sourceRoundLabel)
+				: null
+		: null;
+	if ((wbjee || mcc) && boardRound?.order !== round) {
+		throw new Error(`Invalid ${label} round ${round}`);
 	}
-	const authority = bitsat
-		? "Birla Institute of Technology and Science, Pilani"
-		: csab
-			? "Central Seat Allocation Board"
-			: wbjee
-				? "West Bengal Joint Entrance Examinations Board"
-				: "Joint Seat Allocation Authority";
-	const website = bitsat
-		? pageUrl
-		: csab
-			? "https://csab.nic.in/"
-			: wbjee
-				? "https://wbjeeb.nic.in/ewbjee/"
-				: "https://josaa.nic.in/";
 	const roundLabel =
-		boardRound && "round_label" in rows[0]
-			? rows[0].round_label
+		boardRound && sourceRoundLabel
+			? mcc
+				? sourceRoundLabel.trim()
+				: sourceRoundLabel
 			: bitsat
 				? "Final"
 				: `${csab ? "Special Round" : "Round"} ${round}`;
@@ -81,7 +115,15 @@ export function createMigration(
 	const publicationLabel = bitsat
 		? `BITSAT ${academicYear(year)} final cutoff scores`
 		: `${label}${track === "pharmacy" ? " (Pharmacy)" : ""} ${year} ${roundLabel} opening and closing ranks`;
-	const scope = `${counselling}_import_scope`;
+	const scope = `${counselling.replaceAll("-", "_")}_import_scope`;
+	const disciplines = mcc
+		? neetDisciplines
+		: wbjee
+			? [
+					["engineering", "Engineering"],
+					["pharmacy", "Pharmacy"],
+				]
+			: [["engineering", "Engineering"]];
 
 	const allocated = new Set<string>();
 	function id(prefix: string, bytes: number) {
@@ -138,22 +180,31 @@ export function createMigration(
 				);
 			}
 		}
-		const isWbjeeRow = "stream" in row;
+		const hasRoundLabel = "round_label" in row;
+		const isNeetRow = hasRoundLabel && row.institution_type === "MCC";
+		const isWbjeeRow = hasRoundLabel && row.institution_type === "WBJEE";
 		if (
+			mcc !== isNeetRow ||
 			wbjee !== isWbjeeRow ||
-			(isWbjeeRow &&
-				(row.institution_type !== "WBJEE" || row.round_label !== roundLabel))
+			(hasRoundLabel && row.round_label !== sourceRoundLabel)
 		) {
 			throw new Error(`Unexpected ${label} source row ${row.source_row}`);
 		}
+		if (isNeetRow) validateNeetRow(row);
 		const wbjeeFields = isWbjeeRow
 			? readField("examination", () => classify(row, year, track))
 			: null;
-		const institutionTypeInfo = wbjeeFields
-			? null
-			: institutionTypes[institutionType(row.institution_type)];
+		const institutionTypeInfo =
+			wbjeeFields || isNeetRow
+				? null
+				: institutionTypes[institutionType(row.institution_type)];
 		const type = institutionTypeInfo?.slug ?? null;
-		const exam = wbjeeFields?.exam ?? institutionTypeInfo?.exam;
+		const exam = isNeetRow
+			? "neet-ug"
+			: (wbjeeFields?.exam ?? institutionTypeInfo?.exam);
+		const discipline = isNeetRow
+			? neetDiscipline(row)
+			: (wbjeeFields?.discipline ?? null);
 		if (!exam)
 			throw new Error(
 				`Missing examination in ${label} source row ${row.source_row}`,
@@ -172,7 +223,7 @@ export function createMigration(
 		if (
 			!institution ||
 			!programme ||
-			!row.institution_code ||
+			(!isNeetRow && !row.institution_code) ||
 			!/^[1-9]\d*$/.test(row.source_row)
 		) {
 			throw new Error(
@@ -203,7 +254,7 @@ export function createMigration(
 		if (
 			existingProgramme &&
 			(existingProgramme.name !== row.programme ||
-				existingProgramme.discipline !== (wbjeeFields?.discipline ?? null))
+				existingProgramme.discipline !== discipline)
 		) {
 			throw new Error(`Two ${label} programmes share the slug ${programmeKey}`);
 		}
@@ -213,7 +264,7 @@ export function createMigration(
 				institution,
 				slug: programme,
 				name: row.programme,
-				discipline: wbjeeFields?.discipline ?? null,
+				discipline,
 			});
 
 		const {
@@ -223,6 +274,7 @@ export function createMigration(
 		} = isScore
 			? { category: null, pwd_status: null, list: null }
 			: readField("seat category", () => {
+					if (isNeetRow) return neetSeatCategory(row.seat_category);
 					const seat = seatCategory(row.seat_category);
 					return wbjeeFields
 						? {
@@ -258,7 +310,13 @@ export function createMigration(
 				attributes,
 			});
 		exams.add(exam);
-		const readRank = csab ? csabRank : wbjee ? wbjeeRank : rank;
+		const readRank = isNeetRow
+			? neetRank
+			: csab
+				? csabRank
+				: wbjee
+					? wbjeeRank
+					: rank;
 		const opening = isScore
 			? { value: null, list: null }
 			: readField("opening rank", () => readRank(row.opening_rank, list));
@@ -287,24 +345,18 @@ export function createMigration(
 			opening_raw: isScore ? null : row.opening_rank || null,
 			closing_raw: (isScore ? row.closing_score : row.closing_rank) || null,
 			max_marks: isScore ? row.max_marks : null,
-			locator: wbjeeFields
-				? `Year ${year}, ${roundLabel}, results row ${row.source_row}`
-				: isScore
-					? `Academic year ${academicYear(year)}, results row ${row.source_row} (${row.source_campus})`
-					: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
+			locator:
+				wbjeeFields || isNeetRow
+					? `Year ${year}, ${roundLabel}, results row ${row.source_row}`
+					: isScore
+						? `Academic year ${academicYear(year)}, results row ${row.source_row} (${row.source_campus})`
+						: `Year ${year}, round ${round}, all institutions, results row ${row.source_row} (institute ${row.institution_code})`,
 		};
 	});
 	const examRows = [...exams].map((exam) => ({
 		id: id("exm", 8),
 		slug: exam,
-		name:
-			exam === "bitsat"
-				? "BITSAT"
-				: exam === "wbjee"
-					? "WBJEE"
-					: exam === "jee-advanced"
-						? "JEE Advanced"
-						: "JEE Main",
+		name: examNames[exam],
 		coverage: id("cov", 10),
 	}));
 	const examData = records(
@@ -325,7 +377,7 @@ export function createMigration(
 BEGIN;
 
 INSERT INTO disciplines (id, slug, name)
-VALUES (${literal(id("dsc", 8))}, 'engineering', 'Engineering')${wbjee ? `, (${literal(id("dsc", 8))}, 'pharmacy', 'Pharmacy')` : ""}
+VALUES ${disciplines.map(([slug, name]) => `(${literal(id("dsc", 8))}, ${literal(slug)}, ${literal(name)})`).join(", ")}
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO counsellings (id, slug, name, authority, website)
@@ -376,13 +428,13 @@ ON CONFLICT (slug) ${
 SET institution_type = COALESCE(institutions.institution_type, EXCLUDED.institution_type)`
 	};
 
--- Match technology degrees in the published duration and degree label.
+-- Associate programmes with their discipline where known.
 INSERT INTO institution_programmes (id, institution_id, discipline_id, slug, name)
 SELECT data.id, i.id, d.id, data.slug, data.name
 FROM ${records([...programmes.values()], "id text, institution text, slug text, name text, discipline text")}
 JOIN institutions i ON i.slug = data.institution
 LEFT JOIN disciplines d ON d.slug = ${
-		wbjee
+		wbjee || mcc
 			? "data.discipline"
 			: `'engineering'
     AND data.name ~* '[(][0-9]+ years?, [^)]*(of technology|in technology|[bm][.] *tech)'`

@@ -22,6 +22,7 @@ const examMarks: Record<string, [string, string]> = {
 	"jee-advanced": ["JEE", "A"],
 	bitsat: ["BITS", "AT"],
 	wbjee: ["WB", "JEE"],
+	"neet-ug": ["NEET", "UG"],
 };
 
 type ExamDirectory = Extract<ExamPageData, { kind: "exams" }>;
@@ -195,7 +196,15 @@ function ExamFilter({
 	const navigate = useNavigate({ from: "/inst/$institution/" });
 	const updating = usePendingNavigation() === "results";
 	if (!exams.length) return null;
-	if (exams.length === 1) return <p>{exams[0]?.name}</p>;
+	if (exams.length === 1) {
+		return (
+			<p>
+				<span className="entity-tag" data-entity={exam.slug}>
+					{exam.name}
+				</span>
+			</p>
+		);
+	}
 
 	return (
 		<form
@@ -304,6 +313,7 @@ function ExamOverview({
 			</section>
 			<Link
 				className="button button-accent exam-overview-cutoffs"
+				data-entity={page.exam.slug}
 				to="/exams/$exam/cutoffs"
 				params={params}
 				search={{}}

@@ -171,6 +171,15 @@ main { min-height: 65vh; }
 .home-coverage > div + div { border-inline-start: 1px solid var(--divider); }
 .home-coverage dt { color: var(--muted); font-size: .8rem; }
 .home-coverage dd { font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 850; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.home-lookup { min-width: 0; border: 2px solid var(--border); background: var(--surface); box-shadow: 6px 6px var(--shadow); }
+.home-lookup h2 { padding: clamp(.85rem, 2vw, 1.35rem); border-bottom: 2px solid var(--border); background: var(--crux-blue); color: var(--crux-black); font-size: clamp(1.4rem, 2.8vw, 2.1rem); letter-spacing: -.045em; }
+.home-lookup-controls { display: grid; gap: 1.2rem; padding: clamp(.85rem, 2vw, 1.35rem); }
+.home-lookup-trigger.button { justify-content: start; gap: .65rem; width: 100%; min-height: 3.2rem; background: var(--canvas); text-align: start; white-space: normal; }
+.home-lookup-trigger kbd { flex: none; margin-inline-start: auto; padding: .1rem .3rem; border: 1px solid var(--divider); color: var(--muted); font: inherit; font-size: .7rem; white-space: nowrap; }
+.home-lookup-exams h3 { margin-bottom: .55rem; font-size: .9rem; }
+.home-lookup-exams ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.home-lookup-exams .button[data-entity] { justify-content: space-between; gap: .45rem; width: 100%; height: 100%; min-height: 2.75rem; background: var(--tag-fill, var(--surface)); color: var(--tag-ink, var(--foreground)); white-space: normal; }
+.home-lookup-exams .button:hover { text-decoration: underline; }
 .home-preview { min-width: 0; border: 2px solid var(--border); background: var(--surface); box-shadow: 6px 6px var(--shadow); }
 .home-preview-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; background: var(--subtle); border-bottom: 2px solid var(--border); }
 .home-preview-header h3 { font-size: 1.25rem; }
@@ -281,6 +290,7 @@ main { min-height: 65vh; }
 @media (max-width: 57rem) {
   .home-hero-layout { grid-template-columns: minmax(0, 1fr); }
   .home-hero-copy { max-width: 38rem; }
+  .home-lookup-trigger kbd { display: none; }
   .home-sources-flow { grid-template-columns: minmax(0, 1fr); width: min(100%, 36rem); margin-inline: auto; gap: .85rem; }
   .home-source-arrow { justify-self: center; width: 1.5rem; height: 2px; margin: .72rem 0; transform: rotate(90deg); }
 }
@@ -741,11 +751,13 @@ a.directory-card:is(:hover, :active) { box-shadow: none; }
 .record-link { font-weight: 700; }
 .cell-note { display: block; color: var(--muted); font-size: .8125rem; margin-top: .2rem; }
 .entity-tag { display: inline-block; border: 1px solid var(--tag-border, var(--border)); padding: .025rem .32rem; background: var(--tag-fill, var(--subtle)); color: var(--tag-ink, var(--foreground)); font-size: .8125rem; font-weight: 750; white-space: nowrap; }
-:is(.entity-tag, .exam-card, .exam-overview-banner):is([data-entity="jee-main"], [data-entity="iiit"], [data-entity="jee-advanced"], [data-entity="iit"], [data-entity="nit"], [data-entity="gfti"], [data-entity="bitsat"], [data-entity="wbjee"]) { --tag-ink: var(--crux-black); --tag-border: var(--crux-black); }
+:is(.entity-tag, .exam-card, .exam-overview-banner, .home-lookup-exams .button):is([data-entity="jee-main"], [data-entity="iiit"], [data-entity="jee-advanced"], [data-entity="iit"], [data-entity="nit"], [data-entity="gfti"], [data-entity="bitsat"], [data-entity="wbjee"], [data-entity="neet-ug"]) { --tag-ink: var(--crux-black); --tag-border: var(--crux-black); }
 [data-entity="jee-main"], [data-entity="iiit"] { --tag-fill: var(--crux-yellow); }
 [data-entity="jee-advanced"], [data-entity="iit"] { --tag-fill: var(--crux-coral); }
 [data-entity="nit"], [data-entity="bitsat"] { --tag-fill: var(--crux-blue); }
-[data-entity="gfti"], [data-entity="wbjee"] { --tag-fill: var(--crux-green); }
+[data-entity="gfti"], [data-entity="wbjee"], [data-entity="neet-ug"] { --tag-fill: var(--crux-green); }
+:is(.discovery-links, .global-search-results) a[data-entity] { border-inline-start: .25rem solid var(--tag-fill, transparent); }
+.button.button-accent.exam-overview-cutoffs[data-entity] { background: var(--tag-fill, var(--crux-yellow)); }
 .table-hint { display: none; margin-bottom: .4rem; color: var(--muted); font-size: .875rem; }
 .pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; padding-top: .85rem; color: var(--muted); font-size: .875rem; }
 .page-links { display: flex; gap: .4rem; }

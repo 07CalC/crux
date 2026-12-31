@@ -8,6 +8,7 @@ import {
 	HomeSources,
 	HomeStartingPoints,
 } from "../features/home/HomeGuide";
+import { SearchTrigger } from "../features/search/GlobalSearch";
 import { homeDescription, homeTitle, pageHead } from "../seo";
 import { siteUrl } from "../site";
 
@@ -47,10 +48,10 @@ function Home() {
 		<main className="home">
 			<section className="home-hero" aria-labelledby="home-title">
 				<div className="page-wrap home-hero-layout">
-					<h1 id="home-title">
-						Find your <mark>cutoff</mark>
-					</h1>
 					<div className="home-hero-copy">
+						<h1 id="home-title">
+							Find your <mark>cutoff</mark>
+						</h1>
 						<p>
 							Explore college admission cutoffs by exam, college and programme.
 							See how your rank or score compares with published results.
@@ -83,6 +84,41 @@ function Home() {
 							</dl>
 						)}
 					</div>
+					<section
+						className="home-lookup"
+						aria-labelledby="home-lookup-heading"
+					>
+						<h2 id="home-lookup-heading">Look up a cutoff</h2>
+						<div className="home-lookup-controls">
+							<SearchTrigger
+								className="button home-lookup-trigger"
+								label="Search colleges and programmes"
+							/>
+							{featuredExams.length > 0 && (
+								<nav
+									aria-labelledby="home-lookup-exams"
+									className="home-lookup-exams"
+								>
+									<h3 id="home-lookup-exams">Go to exam cutoffs</h3>
+									<ul>
+										{featuredExams.map((exam) => (
+											<li key={exam.slug}>
+												<Link
+													to="/exams/$exam/cutoffs"
+													params={{ exam: exam.slug }}
+													className="button"
+													data-entity={exam.slug}
+												>
+													{exam.name}
+													<span aria-hidden="true">→</span>
+												</Link>
+											</li>
+										))}
+									</ul>
+								</nav>
+							)}
+						</div>
+					</section>
 				</div>
 			</section>
 			<section
@@ -101,7 +137,7 @@ function Home() {
 						</Link>
 						{exams.length > featuredExams.length && (
 							<Link to="/exams" className="button">
-									See more exams
+								See more exams
 							</Link>
 						)}
 					</div>

@@ -64,7 +64,12 @@ function DiscoveryLinks({
 			{navigation?.[group.key].slice(0, 6).map(({ slug, name }) => (
 				<li key={slug}>
 					{group.key === "exams" ? (
-						<Link to="/exams/$exam" params={{ exam: slug }} onClick={close}>
+						<Link
+							to="/exams/$exam"
+							params={{ exam: slug }}
+							data-entity={slug}
+							onClick={close}
+						>
 							{name}
 						</Link>
 					) : group.key === "counsellings" ? (

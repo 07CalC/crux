@@ -6,12 +6,18 @@ import type { SearchResult } from "./search-data";
 const dialogId = "global-search";
 const openSearch = "crux:open-search";
 
-export function SearchTrigger() {
+export function SearchTrigger({
+	label = "Search",
+	className = "button global-search-trigger",
+}: {
+	label?: string;
+	className?: string;
+}) {
 	return (
 		<button
 			type="button"
-			className="button global-search-trigger"
-			aria-label="Search"
+			className={className}
+			aria-label={label}
 			aria-haspopup="dialog"
 			aria-controls={dialogId}
 			onClick={() => window.dispatchEvent(new Event(openSearch))}
@@ -20,7 +26,7 @@ export function SearchTrigger() {
 				<circle cx="10" cy="10" r="6" />
 				<path d="m14.5 14.5 5.5 5.5" />
 			</svg>
-			<span>Search</span>
+			<span>{label}</span>
 			<kbd>Ctrl / ⌘ K</kbd>
 		</button>
 	);
@@ -64,7 +70,12 @@ function ResultLink({
 	}
 	if (result.group === "Exams") {
 		return (
-			<Link to="/exams/$exam" params={{ exam: params }} onClick={close}>
+			<Link
+				to="/exams/$exam"
+				params={{ exam: params }}
+				data-entity={params}
+				onClick={close}
+			>
 				{content}
 			</Link>
 		);

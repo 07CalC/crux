@@ -34,6 +34,7 @@ import {
 	matchMetricLabel,
 	matchResultLabel,
 	matchSeatLabel,
+	matchStrengthLabels,
 } from "./match-labels";
 
 function entriesFromResults(submitted: MatchEntry[], options?: MatchOption[]) {
@@ -429,8 +430,10 @@ export function CollegeMatch({
 											defaultValue={filters.strength ?? ""}
 										>
 											<option value="">All matches</option>
-											<option value="full">Met all cutoffs</option>
-											<option value="partial">Met some cutoffs</option>
+											<option value="full">{matchStrengthLabels.full}</option>
+											<option value="partial">
+												{matchStrengthLabels.partial}
+											</option>
 										</select>
 									</label>
 								</fieldset>

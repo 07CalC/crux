@@ -3,6 +3,11 @@ import { cutoffMetricLabel } from "./college-cutoff-metric";
 import type { MatchOption } from "./college-match";
 import { seatPoolLabel } from "./college-seat-pool";
 
+export const matchStrengthLabels = {
+	full: "All cutoffs on a pathway",
+	partial: "Some cutoffs only",
+} as const;
+
 export function matchMetricLabel(option: MatchOption) {
 	return option.kind === "rank"
 		? `${cutoffMetricLabel(option)} rank`

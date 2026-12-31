@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExamLinks } from "../features/exams/ExamPages";
 import { getHomePage } from "../features/exams/exam-page";
 import { HomeCommunities } from "../features/home/HomeCommunities";
-import { HomeCutoffPreview } from "../features/home/HomeCutoffPreview";
 import {
 	HomeCutoffGuide,
 	HomeQuestions,
@@ -43,14 +42,15 @@ export const Route = createFileRoute("/")({
 
 function Home() {
 	const { exams, previews, collegeCount, yearCount } = Route.useLoaderData();
+	const featuredExams = exams.slice(0, 4);
 	return (
 		<main className="home">
 			<section className="home-hero" aria-labelledby="home-title">
 				<div className="page-wrap home-hero-layout">
+					<h1 id="home-title">
+						Find your <mark>cutoff</mark>
+					</h1>
 					<div className="home-hero-copy">
-						<h1 id="home-title">
-							Find your <mark>cutoff</mark>
-						</h1>
 						<p>
 							Explore college admission cutoffs by exam, college and programme.
 							See how your rank or score compares with published results.
@@ -83,7 +83,6 @@ function Home() {
 							</dl>
 						)}
 					</div>
-					<HomeCutoffPreview options={previews} />
 				</div>
 			</section>
 			<section
@@ -100,17 +99,22 @@ function Home() {
 						<Link to="/cnsls" className="button">
 							Counsellings
 						</Link>
+						{exams.length > featuredExams.length && (
+							<Link to="/exams" className="button">
+									See more exams
+							</Link>
+						)}
 					</div>
 				</div>
-				{exams.length ? (
-					<ExamLinks exams={exams} showYears />
+				{featuredExams.length ? (
+					<ExamLinks exams={featuredExams} showYears />
 				) : (
 					<p>Exam coverage is currently unavailable.</p>
 				)}
 			</section>
+			<HomeSources previews={previews} />
 			<HomeStartingPoints />
 			<HomeCutoffGuide />
-			<HomeSources />
 			<HomeCommunities />
 			<HomeQuestions />
 		</main>

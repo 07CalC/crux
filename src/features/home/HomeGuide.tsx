@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import type { getHomePage } from "../exams/exam-page";
+import { HomeCutoffPreview } from "./HomeCutoffPreview";
 
 const startingPoints = [
 	{
@@ -57,9 +59,9 @@ const questions = [
 			"Choose BITSAT in the cutoff checker and use the published score scale. Your score meets the historical threshold if it equals or exceeds the closing score on that scale.",
 	},
 	{
-		question: "What does “Met some cutoffs” mean for a programme?",
+		question: "What does a yellow counselling badge mean?",
 		answer:
-			"Your result met at least one comparable published closing cutoff for that pathway. Expand View cutoffs to see the matched rounds and their official sources. Check current eligibility and quota rules separately.",
+			"Your result met some comparable published closing cutoffs for that counselling. A green badge means it met every comparable cutoff for at least one pathway. Open View cutoffs to see the matched rounds and official sources.",
 	},
 	{
 		question: "Why is there no All India summary for a college’s latest year?",
@@ -155,40 +157,66 @@ export function HomeCutoffGuide() {
 	);
 }
 
-export function HomeSources() {
+export function HomeSources({
+	previews,
+}: {
+	previews: Awaited<ReturnType<typeof getHomePage>>["previews"];
+}) {
 	return (
 		<section className="home-sources" aria-labelledby="home-sources-heading">
 			<div className="page-wrap home-section home-sources-layout">
 				<div className="home-section-heading">
-					<h2 id="home-sources-heading">From official reports to Crux</h2>
+					<h2 id="home-sources-heading">From scattered reports to one table</h2>
 					<p>
-						Crux is a free, independent reference for published cutoffs across
-						India. The original publication is linked from each record.
+						Crux brings published cutoffs from counselling portals and PDFs
+						together, with a link to the original source on every row.
 					</p>
 				</div>
-				<ul className="home-sources-steps">
-					<li>
-						<h3>Read the published tables</h3>
-						<p>
-							Crux collects opening and closing cutoffs from official admissions
-							portals.
+				<div className="home-sources-flow">
+					<div className="home-source-inputs" aria-hidden="true">
+						<div className="home-source-portal">
+							<div className="home-source-portal-bar">Counselling portal</div>
+							<div className="home-source-portal-filters">
+								<span>Year ▾</span>
+								<span>Round ▾</span>
+								<span>Category ▾</span>
+							</div>
+							<div className="home-source-portal-grid">
+								<span>College</span>
+								<span>Programme</span>
+								<span>Quota</span>
+								<span>Rank</span>
+								<i />
+								<i />
+								<i />
+								<i />
+							</div>
+						</div>
+						<div className="home-source-pdf">
+							<span>PDF</span>
+							<strong>Round results</strong>
+							<div className="home-source-pdf-lines">
+								<i />
+								<i />
+								<i />
+								<i />
+							</div>
+						</div>
+					</div>
+					<span className="home-source-arrow" aria-hidden="true" />
+					<div className="wordmark home-source-crux">
+						<span className="crux-mark" aria-hidden="true" />
+						Crux
+					</div>
+					<span className="home-source-arrow" aria-hidden="true" />
+					{previews.length ? (
+						<HomeCutoffPreview options={previews} />
+					) : (
+						<p className="home-preview home-preview-empty">
+							Cutoff preview is currently unavailable.
 						</p>
-					</li>
-					<li>
-						<h3>Keep the admission context</h3>
-						<p>
-							Records retain their year, round, ranking system, and published
-							seat pool.
-						</p>
-					</li>
-					<li>
-						<h3>Check the original when it matters</h3>
-						<p>
-							Follow the source link on a cutoff row to verify the numbers
-							before submitting choices.
-						</p>
-					</li>
-				</ul>
+					)}
+				</div>
 				<div className="home-actions">
 					<Link to="/sources" className="button button-accent">
 						Browse data sources <span aria-hidden="true">→</span>

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { LoadingState } from "../../components/LoadingState";
 import { NotFoundState } from "../../components/NotFoundState";
 import { BookmarkButton } from "../bookmarks/BookmarkButton";
@@ -12,7 +12,13 @@ import {
 	matchPageSize,
 } from "./college-match";
 import { encodeMatchResults, type MatchFilters } from "./college-match-search";
-import { matchResultLabel, matchSeatLabel } from "./match-labels";
+import {
+	matchResultLabel,
+	matchSeatLabel,
+	matchStrengthLabels,
+} from "./match-labels";
+
+type MatchStrength = keyof typeof matchStrengthLabels;
 
 export function MatchResults({
 	rows,
@@ -59,12 +65,7 @@ export function MatchResults({
 		{ key: "q", name: filters.q },
 		{
 			key: "strength",
-			name:
-				filters.strength === "full"
-					? "Met all cutoffs"
-					: filters.strength === "partial"
-						? "Met some cutoffs"
-						: undefined,
+			name: filters.strength && matchStrengthLabels[filters.strength],
 		},
 	].filter(({ name }) => name !== undefined);
 	return (
@@ -116,6 +117,21 @@ export function MatchResults({
 						: "Historical matches. Check current eligibility and quota rules before applying."}
 				</p>
 			)}
+			{rows.length > 0 && (
+				<ul
+					className="college-match-badges college-match-key"
+					aria-label="Counselling badge key"
+				>
+					<li>
+						<MatchBadge strength="full">{matchStrengthLabels.full}</MatchBadge>
+					</li>
+					<li>
+						<MatchBadge strength="partial">
+							{matchStrengthLabels.partial}
+						</MatchBadge>
+					</li>
+				</ul>
+			)}
 			{rows.length ? (
 				<section
 					className="table-scroll"
@@ -139,8 +155,8 @@ export function MatchResults({
 								<th scope="col" data-column="programme">
 									Programme
 								</th>
-								<th scope="col" data-column="match">
-									Historical match
+								<th scope="col" data-column="counsellings">
+									Counsellings
 								</th>
 								<th scope="col" data-column="details">
 									Cutoffs
@@ -150,10 +166,7 @@ export function MatchResults({
 						<tbody>
 							{[...programmes].map(([key, matches]) => {
 								const first = matches[0];
-								const option = options.get(first.option);
-								const exam = option?.exam;
-								const stronger =
-									first.observations.length === first.comparableRounds;
+								const exam = options.get(first.option)?.exam;
 								const open = expanded === key;
 								const detailsId = `match-pathways/${key}`;
 								return (
@@ -197,23 +210,8 @@ export function MatchResults({
 													/>
 												</div>
 											</td>
-											<td data-column="match">
-												<span
-													className="college-match-status"
-													data-match={stronger ? "stronger" : "partial"}
-												>
-													{stronger ? "Met all cutoffs" : "Met some cutoffs"}
-												</span>
-												{option && (
-													<span className="cell-note">
-														<span className="entity-tag" data-entity={exam}>
-															{option.examName}
-														</span>
-														{" · "}
-														{first.observations.length}/{first.comparableRounds}{" "}
-														rounds
-													</span>
-												)}
+											<td data-column="counsellings">
+												<MatchCounsellings matches={matches} />
 											</td>
 											<td data-column="details">
 												<button
@@ -288,6 +286,56 @@ export function MatchResults({
 	);
 }
 
+function MatchCounsellings({ matches }: { matches: CollegeMatch[] }) {
+	const counsellings = new Map<
+		string,
+		{ name: string; strength: MatchStrength }
+	>();
+	for (const match of matches) {
+		const strength = matchStrength(match);
+		if (strength === "full" || !counsellings.has(match.counselling)) {
+			counsellings.set(match.counselling, {
+				name: match.counsellingName,
+				strength,
+			});
+		}
+	}
+
+	return (
+		<ul className="college-match-badges">
+			{[...counsellings].map(([slug, { name, strength }]) => (
+				<li key={slug}>
+					<MatchBadge strength={strength}>
+						{name}
+						<span className="sr-only"> ({matchStrengthLabels[strength]})</span>
+					</MatchBadge>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function matchStrength(match: CollegeMatch): MatchStrength {
+	return match.observations.length === match.comparableRounds
+		? "full"
+		: "partial";
+}
+
+function MatchBadge({
+	strength,
+	children,
+}: {
+	strength: MatchStrength;
+	children: ReactNode;
+}) {
+	return (
+		<span className="college-match-badge" data-strength={strength}>
+			<span aria-hidden="true">{strength === "full" ? "✓" : "◐"}</span>
+			<span>{children}</span>
+		</span>
+	);
+}
+
 function MatchPathway({
 	match,
 	option,
@@ -300,23 +348,18 @@ function MatchPathway({
 	initiallyOpen: boolean;
 }) {
 	const matched = match.observations.length;
-	const stronger = matched === match.comparableRounds;
 	const seat = matchSeatLabel(option);
 	return (
 		<details className="college-match-result" open={initiallyOpen}>
 			<summary>
 				<span className="college-match-pathway-title">
-					<strong>{option.examName}</strong> · {match.counsellingName}
+					<strong>{match.counsellingName}</strong> · {option.examName}
 					{match.track !== "main" && ` · ${label(match.track)}`}
 				</span>
-				<span
-					className="college-match-status"
-					data-match={stronger ? "stronger" : "partial"}
-				>
-					{stronger ? "Met all cutoffs" : "Met some cutoffs"}
-				</span>
 				<span className="college-match-round-count">
-					{matched} of {match.comparableRounds} matched
+					<MatchBadge strength={matchStrength(match)}>
+						{matched} of {match.comparableRounds} matched
+					</MatchBadge>
 				</span>
 			</summary>
 			<div className="college-match-evidence">

@@ -23,7 +23,7 @@
     {
       "binding": "HYPERDRIVE",
       "id": "97b9d9b993014a928f7b5197977c059b",
-      "localConnectionString": "postgresql://crux-admin:crux@localhost:5432/dev"
+      "localConnectionString": "postgresql://crux:postgres@localhost:5432/crux"
     }
   ],
   "previews": {
@@ -31,7 +31,7 @@
       {
         "binding": "HYPERDRIVE",
         "id": "97b9d9b993014a928f7b5197977c059b",
-        "localConnectionString": "postgresql://crux-admin:crux@localhost:5432/dev"
+        "localConnectionString": "postgresql://crux:postgres@localhost:5432/crux"
       }
     ],
   }

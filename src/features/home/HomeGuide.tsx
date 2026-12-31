@@ -1,6 +1,35 @@
 import { Link } from "@tanstack/react-router";
-import type { getHomePage } from "../exams/exam-page";
-import { HomeCutoffPreview } from "./HomeCutoffPreview";
+
+const sampleRows = [
+	{
+		exam: "jee-advanced",
+		examLabel: "JEE Adv",
+		programme: "Electrical Engineering",
+		meta: "JoSAA · OPEN · AI",
+		value: "490",
+	},
+	{
+		exam: "jee-main",
+		examLabel: "JEE Main",
+		programme: "Computer Science & Engg.",
+		meta: "JoSAA · OPEN · HS",
+		value: "1,840",
+	},
+	{
+		exam: "neet-ug",
+		examLabel: "NEET UG",
+		programme: "MBBS",
+		meta: "MCC · OPEN · AI",
+		value: "1,250",
+	},
+	{
+		exam: "bitsat",
+		examLabel: "BITSAT",
+		programme: "B.E. Computer Science",
+		meta: "Score · Final round",
+		value: "315",
+	},
+] as const;
 
 const startingPoints = [
 	{
@@ -157,11 +186,7 @@ export function HomeCutoffGuide() {
 	);
 }
 
-export function HomeSources({
-	previews,
-}: {
-	previews: Awaited<ReturnType<typeof getHomePage>>["previews"];
-}) {
+export function HomeSources() {
 	return (
 		<section className="home-sources" aria-labelledby="home-sources-heading">
 			<div className="page-wrap home-section home-sources-layout">
@@ -209,13 +234,25 @@ export function HomeSources({
 						Crux
 					</div>
 					<span className="home-source-arrow" aria-hidden="true" />
-					{previews.length ? (
-						<HomeCutoffPreview options={previews} />
-					) : (
-						<p className="home-preview home-preview-empty">
-							Cutoff preview is currently unavailable.
-						</p>
-					)}
+					<div className="home-source-outputs" aria-hidden="true">
+						{sampleRows.map((row) => (
+							<div
+								key={row.exam}
+								className="home-source-row"
+								data-row={row.exam}
+							>
+								<span className="entity-tag" data-entity={row.exam}>
+									{row.examLabel}
+								</span>
+								<span className="home-source-row-main">
+									<strong>{row.programme}</strong>
+									<span>{row.meta}</span>
+								</span>
+								<span className="home-source-row-value">{row.value}</span>
+								<span className="home-source-row-link">↗</span>
+							</div>
+						))}
+					</div>
 				</div>
 				<div className="home-actions">
 					<Link to="/sources" className="button button-accent">

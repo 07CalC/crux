@@ -2,13 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExamLinks } from "../features/exams/ExamPages";
 import { getHomePage } from "../features/exams/exam-page";
 import { HomeCommunities } from "../features/home/HomeCommunities";
+import { HomeCutoffPreview } from "../features/home/HomeCutoffPreview";
 import {
 	HomeCutoffGuide,
 	HomeQuestions,
 	HomeSources,
 	HomeStartingPoints,
 } from "../features/home/HomeGuide";
-import { SearchTrigger } from "../features/search/GlobalSearch";
 import { homeDescription, homeTitle, pageHead } from "../seo";
 import { siteUrl } from "../site";
 
@@ -84,41 +84,7 @@ function Home() {
 							</dl>
 						)}
 					</div>
-					<section
-						className="home-lookup"
-						aria-labelledby="home-lookup-heading"
-					>
-						<h2 id="home-lookup-heading">Look up a cutoff</h2>
-						<div className="home-lookup-controls">
-							<SearchTrigger
-								className="button home-lookup-trigger"
-								label="Search colleges and programmes"
-							/>
-							{featuredExams.length > 0 && (
-								<nav
-									aria-labelledby="home-lookup-exams"
-									className="home-lookup-exams"
-								>
-									<h3 id="home-lookup-exams">Go to exam cutoffs</h3>
-									<ul>
-										{featuredExams.map((exam) => (
-											<li key={exam.slug}>
-												<Link
-													to="/exams/$exam/cutoffs"
-													params={{ exam: exam.slug }}
-													className="button"
-													data-entity={exam.slug}
-												>
-													{exam.name}
-													<span aria-hidden="true">→</span>
-												</Link>
-											</li>
-										))}
-									</ul>
-								</nav>
-							)}
-						</div>
-					</section>
+					<HomeCutoffPreview options={previews} />
 				</div>
 			</section>
 			<section
@@ -148,7 +114,7 @@ function Home() {
 					<p>Exam coverage is currently unavailable.</p>
 				)}
 			</section>
-			<HomeSources previews={previews} />
+			<HomeSources />
 			<HomeStartingPoints />
 			<HomeCutoffGuide />
 			<HomeCommunities />

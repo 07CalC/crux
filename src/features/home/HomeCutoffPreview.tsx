@@ -48,7 +48,7 @@ export function HomeCutoffPreview({
 	return (
 		<section className="home-preview" aria-labelledby="home-preview-heading">
 			<header className="home-preview-header">
-				<h3 id="home-preview-heading">Cutoff preview</h3>
+				<h2 id="home-preview-heading">Cutoff preview</h2>
 				<span>{data.year}</span>
 			</header>
 			<fieldset className="home-preview-exams">
@@ -66,7 +66,7 @@ export function HomeCutoffPreview({
 				))}
 			</fieldset>
 			<div className="home-preview-dataset" aria-live="polite">
-				<h4>
+				<h3>
 					<Link
 						to="/inst/$institution"
 						params={{ institution: data.institution }}
@@ -74,7 +74,7 @@ export function HomeCutoffPreview({
 					>
 						{data.institutionName}
 					</Link>
-				</h4>
+				</h3>
 				<p>
 					{data.counsellingName} · {data.roundName}
 					{data.track !== "main" && ` · ${label(data.track)}`}

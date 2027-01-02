@@ -277,7 +277,17 @@ main { min-height: 65vh; }
 @media (max-width: 48rem) {
   .home-start-grid, .home-cutoff-guide { grid-template-columns: minmax(0, 1fr); }
 }
-.home-community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.home-community-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.home-community-grid > li { flex: 0 0 100%; min-width: 0; }
+@media (min-width: 36rem) {
+  .home-community-grid > li { flex-basis: calc((100% - .75rem) / 2); }
+}
+@media (min-width: 52rem) {
+  .home-community-grid > li { flex-basis: calc((100% - 1.5rem) / 3); }
+}
+@media (min-width: 80rem) {
+  .home-community-grid > li { flex-basis: calc((100% - 3rem) / 5); }
+}
 .home-community-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .45rem .6rem; height: 100%; padding: .8rem; border: 2px solid var(--border); box-shadow: 3px 3px var(--shadow); color: var(--crux-black); background: var(--crux-lavender); }
 .home-community-link[data-platform="reddit"] { background: var(--crux-coral); }
 .home-community-link:is(:hover, :active) { box-shadow: 1px 1px var(--shadow); }

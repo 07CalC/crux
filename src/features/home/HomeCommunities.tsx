@@ -25,6 +25,12 @@ const communities = [
 		description: "Chemistry doubt-solving and study discussions.",
 		href: "https://discord.gg/jvEcxybBEP",
 	},
+	{
+		name: "neetfam",
+		platform: "Discord",
+		description: "Connect with other students preparing for NEET.",
+		href: "https://discord.gg/kXsVZuTedj",
+	},
 ];
 
 export function HomeCommunities() {
